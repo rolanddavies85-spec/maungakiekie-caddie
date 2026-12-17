@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Maungakiekie Caddie</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0b1a10">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Caddie">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="top">
+  <button class="nav" id="prev" aria-label="Previous hole">‹</button>
+  <div class="hinfo">
+    <div class="hno">HOLE <span id="hno">1</span></div>
+    <div class="hsub" id="hsub">Par 4</div>
+  </div>
+  <div class="scorechip" id="scorechip" aria-label="Round score">–</div>
+  <button class="nav" id="next" aria-label="Next hole">›</button>
+</header>
+<div id="holes" class="holes" aria-label="Hole selector"></div>
+
+<main>
+<section id="v-caddie" class="view active">
+  <div class="mapwrap" id="mapwrap">
+    <canvas id="map"></canvas>
+    <div class="hud" id="hud"></div>
+    <div class="condchip" id="condchip"></div>
+    <div class="badge" id="badge"></div>
+    <div class="notes" id="notes"></div>
+  </div>
+  <div class="actionbar" id="actionbar">
+    <div class="arow main">
+      <button id="btn-club" class="clubbtn"><small>CLUB ▾</small><span id="clubname">–</span></button>
+      <button id="btn-mark" class="markbtn"><span id="marktxt">Mark Ball (Shot 1)</span><small id="marksub"></small></button>
+    </div>
+  </div>
+  <div class="lastshot" id="lastshot" hidden></div>
+  <div class="liebar">
+    <div class="seg" id="seg-lie"><button data-lie="fairway" class="on">Fairway</button><button data-lie="rough">Rough</button><button data-lie="bunker">Bunker</button></div>
+  </div>
+  <div class="toolbar">
+    <div class="seg" id="seg-place"><button data-v="ball" class="on">Tap: Ball</button><button data-v="target">Tap: Target</button></div>
+    <button id="btn-more" class="tb sm" aria-label="Details">⋯</button>
+  </div>
+  <div class="actionbar sub">
+    <div class="arow">
+      <button id="btn-pen" class="sec">+1 Pen</button>
+      <button id="btn-undo" class="sec">Undo</button>
+      <button id="btn-finish" class="sec fin">On Green / Finish</button>
+    </div>
+  </div>
+</section>
+
+<section id="v-score" class="view"></section>
+
+<section id="v-setup" class="view">
+  <h2>Conditions</h2>
+  <div class="card" id="condcard"></div>
+  <h2>Club bag</h2>
+  <div class="card" id="bagcard"></div>
+  <h2>Options</h2>
+  <div class="card" id="optcard"></div>
+  <footer class="attr">Imagery © Esri, Maxar, Earthstar Geographics · Map data © OpenStreetMap contributors, ODbL · Elevation: LINZ CC BY 4.0 · Weather: Open-Meteo.com · Guidance only</footer>
+</section>
+</main>
+
+<div id="sheet" class="sheet" hidden><div class="sbk" data-act="close"></div><div class="spanel" id="spanel"></div></div>
+<div id="toast" class="toast" hidden></div>
+
+<nav id="tabs">
+  <button data-tab="caddie" class="on"><i>⛳</i>Caddie</button>
+  <button data-tab="score"><i>📋</i>Score</button>
+  <button data-tab="setup"><i>⚙</i>Bag &amp; Settings</button>
+</nav>
+<script src="app.js"></script>
+</body>
+</html>
