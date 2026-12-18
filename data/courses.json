@@ -1,6 +1,4 @@
 {
- "schemaVersion": 1,
- "updatedAt": "2026-12-18T22:46:42Z",
  "courses": [
   {
    "id": "maungakiekie",
@@ -545,6 +543,19 @@
    "schemaVersion": 1,
    "rev": "a945ce3657",
    "bytes": 210250
+  },
+  {
+   "id": "golden-downs",
+   "name": "Golden Downs",
+   "short": "Golden Downs",
+   "region": "Top of South",
+   "holes": 9,
+   "course": "data/golden-downs/course.json",
+   "dem": "data/golden-downs/dem.bin",
+   "center": [
+    -41.4896,
+    172.8507
+   ]
   },
   {
    "id": "akaroa",

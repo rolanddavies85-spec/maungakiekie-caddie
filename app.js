@@ -487,6 +487,10 @@ function renderBg() {
   const gr = gf.createRadialGradient(bw / 2, bh / 2, Math.min(bw, bh) * 0.35, bw / 2, bh / 2, Math.hypot(bw, bh) * 0.6); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,.35)'); gf.fillStyle = gr; gf.fillRect(0, 0, bw, bh);
   gf.globalCompositeOperation = 'destination-out'; gf.drawImage(corridorMask(bw, bh, RS), 0, 0); gf.globalCompositeOperation = 'source-over';
   g.drawImage(sharp, 0, 0); g.drawImage(far, 0, 0); }
+/* v12: Chaikin corner-cutting (2 iterations, closed rings) so OSM bunker polygons draw as natural curved sand traps; cached per feature */
+function chaikin(r, it = 2) { let p = r.length > 1 && r[0][0] === r[r.length - 1][0] && r[0][1] === r[r.length - 1][1] ? r.slice(0, -1) : r.slice(); if (p.length < 3) return r;
+  for (let k = 0; k < it; k++) { const q = []; for (let i = 0; i < p.length; i++) { const a = p[i], b = p[(i + 1) % p.length]; q.push([.75 * a[0] + .25 * b[0], .75 * a[1] + .25 * b[1]], [.25 * a[0] + .75 * b[0], .25 * a[1] + .75 * b[1]]); } p = q; } return p; }
+const smoothRings = f => f._sm || (f._sm = f.rings.map(r => chaikin(r)));
 function polyPath(c, rings) { c.beginPath(); for (const r of rings) { r.forEach((p, i) => { const [x, y] = xy2s(p[0], p[1]); i ? c.lineTo(x, y) : c.moveTo(x, y); }); c.closePath(); } }
 function label(c, txt, x, y, o = {}) { c.font = (o.w || '800') + ' ' + (o.sz || 13) + 'px -apple-system,Helvetica,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
   const w = c.measureText(txt).width + 8; c.fillStyle = o.bg || 'rgba(0,0,0,.72)'; c.beginPath(); c.roundRect ? c.roundRect(x - w / 2, y - 10, w, 20, 6) : c.rect(x - w / 2, y - 10, w, 20); c.fill();
@@ -514,11 +518,17 @@ function draw() {
   for (const i of h.n_tee) fill(F.tee[i].rings, AE ? 'rgba(60,200,90,.14)' : 'rgba(40,160,70,.85)', AE ? 'rgba(255,255,255,.55)' : '#0c4a1b', 1);
   for (const i of h.n_water) fill(F.water[i].rings, AE ? 'rgba(60,140,235,.18)' : 'rgba(60,140,235,.82)', '#bfe0ff', 1.5);
   for (const i of h.n_green) fill(F.green[i].rings, AE ? (i === h.green ? 'rgba(80,240,100,.16)' : 'rgba(80,240,100,.06)') : (i === h.green ? 'rgba(80,240,100,.92)' : 'rgba(80,240,100,.5)'), AE ? 'rgba(255,255,255,.8)' : '#0d6a22', AE ? 1.2 : 1.5);
-  { const it = intelFor(h); for (const b of it.bunkers) { const t = b.bi.ok ? Math.min(1, b.bi.depth / 1.8) : 0;   // deeper bunker = darker inner shadow + bolder rim
-      fill(b.f.rings, AE ? 'rgba(255,240,170,.10)' : 'rgba(245,226,150,.96)', null);
-      if (t > 0.08) { ctx.save(); polyPath(ctx, b.f.rings); ctx.clip('evenodd'); ctx.lineJoin = 'round';
-        ctx.strokeStyle = 'rgba(30,16,0,' + (0.10 + 0.14 * t).toFixed(3) + ')'; ctx.lineWidth = 2 * (3 + 8 * t); ctx.stroke(); ctx.strokeStyle = 'rgba(30,16,0,' + (0.16 + 0.30 * t).toFixed(3) + ')'; ctx.lineWidth = 2 * (1.2 + 3.6 * t); ctx.stroke(); ctx.restore(); }
-      polyPath(ctx, b.f.rings); ctx.strokeStyle = AE ? 'rgba(255,238,160,' + (0.72 + 0.26 * t).toFixed(2) + ')' : '#9b8532'; ctx.lineWidth = 1 + 1.7 * t; ctx.stroke(); }
+  { const it = intelFor(h); for (const b of it.bunkers) { const dep = b.bi.ok ? b.bi.depth : 0, tier = dep >= 1.2 ? 2 : dep >= 0.6 ? 1 : 0, sm = smoothRings(b.f);
+      ctx.save(); polyPath(ctx, sm); ctx.fillStyle = AE ? 'rgba(255,236,170,.12)' : 'rgba(240,222,160,.96)'; ctx.fill('evenodd');   // depth-graded inner shadow, clipped to the curved shape
+      if (dep > 0) { ctx.clip('evenodd'); ctx.lineJoin = 'round'; const a = [[.10, 5, .14, 1.6], [.18, 8, .24, 2.4], [.28, 11, .42, 3.4]][tier];
+        ctx.strokeStyle = 'rgba(70,40,5,' + a[0] + ')'; ctx.lineWidth = 2 * a[1]; ctx.stroke(); ctx.strokeStyle = 'rgba(50,28,0,' + a[2] + ')'; ctx.lineWidth = 2 * a[3]; ctx.stroke(); }
+      ctx.restore();
+      polyPath(ctx, sm); ctx.lineJoin = 'round'; ctx.strokeStyle = AE ? 'rgba(214,184,120,.85)' : '#b59a58'; ctx.lineWidth = 1.1 + .5 * tier; ctx.stroke();   // subtle warm sand edge
+      if (tier === 2 && b.bi.ok && b.bi.steep !== false) { const gx = h.gc[0], gy = h.gc[1], cc = centroid(b.f.rings[0]); ctx.save(); ctx.strokeStyle = 'rgba(255,250,225,.9)'; ctx.lineWidth = 1.8; ctx.lineCap = 'round';   // crisp lip highlight on the green-facing rim
+        for (const r of sm) { let ar = 0; for (let k = 0; k < r.length; k++) { const p = r[k], q = r[(k + 1) % r.length]; ar += p[0] * q[1] - q[0] * p[1]; } const sg = ar > 0 ? 1 : -1;
+          for (let k = 0; k < r.length; k++) { const p = r[k], q = r[(k + 1) % r.length], ex = q[0] - p[0], ey = q[1] - p[1], L = hyp(ex, ey) || 1, nx = sg * ey / L, ny = -sg * ex / L, mx = (p[0] + q[0]) / 2, my = (p[1] + q[1]) / 2, gl = hyp(gx - mx, gy - my) || 1;
+            if (nx * (gx - mx) / gl + ny * (gy - my) / gl > .55) { const [x1, y1] = xy2s(p[0], p[1]), [x2, y2] = xy2s(q[0], q[1]); ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); } } } ctx.restore(); }
+      if (st.greenView && dep >= 0.8) { const [bx, by] = xy2s(centroid(b.f.rings[0])[0], centroid(b.f.rings[0])[1]); label(ctx, dep.toFixed(1) + 'm', bx, by, { sz: 10, bg: 'rgba(60,34,0,.6)', fg: '#ffeab0' }); } }
     if (S.lidarBunkers) for (const d of it.lid) { polyPath(ctx, d.rings); ctx.fillStyle = 'rgba(255,170,40,.07)'; ctx.fill(); ctx.setLineDash([5, 4]); ctx.strokeStyle = d.depth >= 0.6 ? 'rgba(255,176,40,.9)' : 'rgba(255,176,40,.55)'; ctx.lineWidth = 1.5; ctx.stroke(); ctx.setLineDash([]);   // shallow dips (<0.6 m) are drawn fainter: lower confidence
       const [tx_, ty_] = xy2s(d.c[0], d.c[1]); label(ctx, '~' + d.depth.toFixed(1) + 'm', tx_, ty_, { sz: 10, bg: 'rgba(60,34,0,.62)', fg: '#ffc766' }); } }
   // lidar green slope: full break-arrow grid + landing ring only in the green view; main view gets one tiny fall arrow beside the pin
