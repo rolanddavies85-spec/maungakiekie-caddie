@@ -1,0 +1,28 @@
+{
+ "courses": [
+  {
+   "id": "maungakiekie",
+   "name": "Maungakiekie",
+   "short": "Maungakiekie",
+   "holes": 18,
+   "course": "data/course.json",
+   "dem": "data/dem.bin",
+   "center": [
+    -36.92311,
+    174.72635
+   ]
+  },
+  {
+   "id": "whangamata-titoki",
+   "name": "Whangamata — Titoki",
+   "short": "Titoki",
+   "holes": 18,
+   "course": "data/whangamata-titoki/course.json",
+   "dem": "data/whangamata-titoki/dem.bin",
+   "center": [
+    -37.2201,
+    175.86021
+   ]
+  }
+ ]
+}
