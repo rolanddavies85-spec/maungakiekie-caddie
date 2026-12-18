@@ -1,10 +1,9 @@
-const CACHE = 'caddie-v14';
-// Core shell + Maungakiekie (default) precached; Titoki course.json/dem.bin and courses.json are cached on first
-// successful fetch (runtime cache below) so install stays fast. Titoki is also pre-warmed after install, best-effort.
+const CACHE = 'caddie-v15';
+// Install precaches the shell, courses.json and Maungakiekie (default) only. Every other course's course.json/dem.bin
+// is cached lazily by the runtime fetch handler below the first time it is opened, so install stays fast at 16 courses.
 const ASSETS = ['./', 'index.html', 'style.css', 'app.js', 'manifest.json', 'data/courses.json', 'data/course.json', 'data/dem.bin',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
-const LATER = ['data/whangamata-titoki/course.json', 'data/whangamata-titoki/dem.bin'];
-self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS).then(() => { c.addAll(LATER).catch(() => {}); })).then(() => self.skipWaiting())); });
+self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });

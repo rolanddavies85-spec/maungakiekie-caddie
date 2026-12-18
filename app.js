@@ -683,7 +683,7 @@ const curCourse = () => COURSES.find(c => c.id === CID) || COURSES[0];
 function roundSummary(id) { const r = id === CID ? R : loadRound(id), n = Object.values(r.holes).filter(o => o.done).length; if (!n) return ''; const hs = (id === CID ? HOLES : (COURSE_CACHE[id] || {}).HOLES), sc = Object.values(r.holes).reduce((a, o) => a + (o.done ? o.strokes : 0), 0);
   let par = 0; if (hs) Object.keys(r.holes).forEach(k => { if (r.holes[k].done && hs[k - 1]) par += hs[k - 1].par; }); return ' · round: ' + n + ' hole' + (n === 1 ? '' : 's') + (par ? ' (' + relStr(sc - par) + ')' : ''); }
 const courseBtns = () => COURSES.map(c => '<button class="crs ' + (c.id === CID ? 'on' : '') + '" data-course="' + c.id + '"><b>' + c.name + '</b><small>' + c.holes + ' holes' + roundSummary(c.id) + '</small><i>' + (c.id === CID ? '✓' : '') + '</i></button>').join('');
-function openCourses() { sh = { t: 'course' }; openSheet('<h2>Course</h2><div class="crslist">' + courseBtns() + '</div><button class="sec" data-act="close" style="width:100%;margin-top:8px">Close</button>'); }
+function openCourses() { sh = { t: 'course' }; openSheet('<h2>Course</h2><div class="crslist crsscroll">' + courseBtns() + '</div><button class="sec" data-act="close" style="width:100%;margin-top:8px">Close</button>'); }
 function renderCourseUI() { const cp = $('cpill'); if (cp && COURSES.length) cp.textContent = curCourse().name + (COURSES.length > 1 ? ' ▾' : ''); const cc = $('coursecard'); if (cc) cc.innerHTML = '<div class="crslist">' + courseBtns() + '</div>'; }
 
 async function boot() {

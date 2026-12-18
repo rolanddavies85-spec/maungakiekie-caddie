@@ -14,7 +14,7 @@
   },
   {
    "id": "whangamata-titoki",
-   "name": "Whangamata — Titoki",
+   "name": "Whangamata \u2014 Titoki",
    "short": "Titoki",
    "holes": 18,
    "course": "data/whangamata-titoki/course.json",
@@ -22,6 +22,18 @@
    "center": [
     -37.2201,
     175.86021
+   ]
+  },
+  {
+   "id": "omokoroa",
+   "name": "Omokoroa",
+   "short": "Omokoroa",
+   "holes": 18,
+   "course": "data/omokoroa/course.json",
+   "dem": "data/omokoroa/dem.bin",
+   "center": [
+    -37.6425,
+    176.0285
    ]
   }
  ]
