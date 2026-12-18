@@ -1,4 +1,4 @@
-const CACHE = 'caddie-v18';
+const CACHE = 'caddie-v19';
 // Install precaches the shell, courses.json and Maungakiekie (default) only. Every other course's course.json/dem.bin
 // is cached lazily by the runtime fetch handler below the first time it is opened, so install stays fast at 16 courses.
 const ASSETS = ['./', 'index.html', 'style.css', 'app.js', 'manifest.json', 'data/courses.json', 'data/course.json', 'data/dem.bin',
