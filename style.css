@@ -267,3 +267,30 @@ table.sc tr.sum:last-child td{background:#1a5a2c;font-size:17px}
 .grid button{border-radius:var(--r)}
 .toast{bottom:calc(372px + var(--sab));pointer-events:none;background:rgba(0,0,0,.92)}
 .bagrow:not(.rec){border-radius:0}
+
+/* ===== v6: compact mobile, map-first ===== */
+header{padding:calc(var(--sat) + 2px) 8px 2px;gap:6px}
+header .nav{width:48px;min-height:38px;font-size:26px}
+.hinfo{display:flex;align-items:baseline;justify-content:center;gap:8px;cursor:pointer;min-height:38px;align-items:center}
+.hno{font-size:18px}.hsub{font-size:13px}
+.scorechip{min-width:84px;min-height:0;font-size:13px;padding:4px 6px}
+.mapwrap{flex:1 1 0;min-height:300px;height:auto}
+.hud{left:6px;top:6px;min-width:0;max-width:none;padding:3px 9px 4px;border-width:1.5px;border-radius:10px;display:flex;align-items:baseline;gap:7px}
+.hud .num{font-size:26px;line-height:1.05}.hud .num small{font-size:12px}.hud .club{font-size:15px}
+.condchip{top:6px;right:6px}
+.notes{padding:2px 8px;font-size:12px;line-height:1.2}
+.notes>div:nth-child(n+2){display:none}
+.badge{font-size:11px;padding:2px 7px}
+.actionbar{padding:5px 6px 0}.actionbar.sub{padding:5px 6px 5px}
+.clubbtn,.markbtn{min-height:46px}
+.clubbtn{flex:0 0 32%}.clubbtn small{font-size:9.5px}.clubbtn span{font-size:16px}
+.markbtn{font-size:16px}.markbtn small{font-size:11px}
+.lastshot{margin:5px 6px 0;min-height:32px;padding:0 3px 0 10px;font-size:13px}
+button.bad{min-height:26px;font-size:12px}
+.liebar{padding:5px 6px 0}.liebar .seg button,.seg button{min-height:32px;font-size:13px}
+.arow .sec{min-height:34px;font-size:13px}.arow .sec.mo{flex:0 0 48px;font-size:18px}
+nav#tabs{padding:3px 8px calc(3px + var(--sab));gap:6px}
+nav#tabs button{min-height:40px;flex-direction:row;gap:6px;font-size:13px}
+nav#tabs button i{font-size:16px}
+.toast{bottom:calc(190px + var(--sab))}
+.sheet .grid button.big{min-height:48px}

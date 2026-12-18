@@ -17,14 +17,13 @@
 <body>
 <header id="top">
   <button class="nav" id="prev" aria-label="Previous hole">‹</button>
-  <div class="hinfo">
+  <div class="hinfo" id="hinfo" role="button" aria-label="Jump to hole">
     <div class="hno">HOLE <span id="hno">1</span></div>
     <div class="hsub" id="hsub">Par 4</div>
   </div>
   <div class="scorechip" id="scorechip" aria-label="Round score">–</div>
   <button class="nav" id="next" aria-label="Next hole">›</button>
 </header>
-<div id="holes" class="holes" aria-label="Hole selector"></div>
 
 <main>
 <section id="v-caddie" class="view active">
@@ -45,15 +44,12 @@
   <div class="liebar">
     <div class="seg" id="seg-lie"><button data-lie="fairway" class="on">Fairway</button><button data-lie="rough">Rough</button><button data-lie="bunker">Bunker</button></div>
   </div>
-  <div class="toolbar">
-    <div class="seg" id="seg-place"><button data-v="ball" class="on">Tap: Ball</button><button data-v="target">Tap: Target</button></div>
-    <button id="btn-more" class="tb sm" aria-label="Details">⋯</button>
-  </div>
   <div class="actionbar sub">
     <div class="arow">
       <button id="btn-pen" class="sec">+1 Pen</button>
       <button id="btn-undo" class="sec">Undo</button>
-      <button id="btn-finish" class="sec fin">On Green / Finish</button>
+      <button id="btn-finish" class="sec fin">Finish</button>
+      <button id="btn-more" class="sec mo" aria-label="More">⋯</button>
     </div>
   </div>
 </section>
@@ -77,7 +73,7 @@
 <nav id="tabs">
   <button data-tab="caddie" class="on"><i>⛳</i>Caddie</button>
   <button data-tab="score"><i>📋</i>Score</button>
-  <button data-tab="setup"><i>⚙</i>Bag &amp; Settings</button>
+  <button data-tab="setup"><i>⚙</i>Settings</button>
 </nav>
 <script src="app.js"></script>
 </body>

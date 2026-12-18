@@ -27,7 +27,7 @@ S.gpsOn = true; // GPS is always on (no toggle)
 let bag = LS.get('bag2', null); if (!Array.isArray(bag) || !bag.length) bag = JSON.parse(JSON.stringify(DEFAULT_BAG));
 const saveS = () => LS.set('settings2', S), saveBag = () => LS.set('bag2', bag);
 
-const st = { ball: null, cur: null, club: null, target: null, test: false, place: 'ball', zoom: 'hole', gps: null, gpsValid: false, wx: LS.get('wx', null), wxStatus: '', calc: null, bgKey: '', lie: 'fairway', arrows: 0 };
+const st = { ball: null, cur: null, club: null, target: null, test: false, place: 'auto', zoom: 'hole', gps: null, gpsValid: false, wx: LS.get('wx', null), wxStatus: '', calc: null, bgKey: '', lie: 'fairway', arrows: 0 };
 let C = null, DEM = null, HOLES = [], cv, ctx, W = 0, H = 0, DPR = 1, bg = null, view = null;
 window.__caddie = { learned, xy2s: (x, y) => xy2s(x, y), S, st, get round() { return R; }, get calc() { return st.calc; }, get bag() { return bag; } };
 
@@ -258,7 +258,7 @@ function computeView() {
   const minSpan = S.zoom === 'shot' ? 90 : 150; if (v1 - v0 < minSpan) { const m = (v0 + v1) / 2; v0 = m - minSpan / 2; v1 = m + minSpan / 2; }
   const w = u1 - u0, hh = v1 - v0, sc = Math.min(W / w, (H - TOPPAD - BOTPAD) / hh);
   view = { sc, cu: (u0 + u1) / 2, cv: (v0 + v1) / 2, f }; }
-const TOPPAD = 128; let BOTPAD = 26, NB = 0; const YC = () => TOPPAD + (H - TOPPAD - BOTPAD) / 2;
+const TOPPAD = 60; let BOTPAD = 26, NB = 0; const YC = () => TOPPAD + (H - TOPPAD - BOTPAD) / 2;
 const uv2s = (u, v) => [W / 2 + (u - view.cu) * view.sc, YC() - (v - view.cv) * view.sc];
 const xy2s = (x, y) => { const [u, v] = view.f.toUV(x, y); return uv2s(u, v); };
 function s2xy(px, py) { return view.f.toXY(view.cu + (px - W / 2) / view.sc, view.cv - (py - YC()) / view.sc); }
@@ -271,12 +271,11 @@ const xy2ll = (x, y) => [LAT0 + y / 110574, LON0 + x / (111320 * Math.cos(LAT0 *
 const ll2tile = (lat, lon, z) => { const n = 2 ** z, r = lat * Math.PI / 180; return [(lon + 180) / 360 * n, (1 - Math.asinh(Math.tan(r)) / Math.PI) / 2 * n]; };
 const tile2ll = (tx, ty, z) => { const n = 2 ** z; return [Math.atan(Math.sinh(Math.PI * (1 - 2 * ty / n))) * 180 / Math.PI, tx / n * 360 - 180]; };
 function tileKick() { if (tileRaf) return; tileRaf = requestAnimationFrame(() => { tileRaf = 0; if (st.calc) draw(); }); }
-async function loadTile(k, z, x, y) { const url = TILE_URL(z, x, y), t = { img: null, err: false }; tiles.set(k, t);
-  try { if (tileCache === null) tileCache = ('caches' in window) ? await caches.open('caddie-tiles') : false;
-    let res = tileCache ? await tileCache.match(url) : null;
-    if (!res) { res = await fetch(url, { mode: 'cors' }); if (!res.ok) throw new Error('tile'); if (tileCache) tileCache.put(url, res.clone()).catch(() => {}); }
-    t.img = await createImageBitmap(await res.blob()); } catch (e) { t.err = true; setTimeout(() => { if (t.err) tiles.delete(k); }, 15000); }
-  tileKick(); }
+function loadTile(k, z, x, y) { const t = { img: null, err: false }, im = new Image(); tiles.set(k, t);
+  im.onload = () => { t.img = im; renderTileNow(); };
+  im.onerror = () => { t.err = true; setTimeout(() => { if (t.err) tiles.delete(k); }, 8000); };
+  im.src = TILE_URL(z, x, y); }
+function renderTileNow() { if (st.calc) draw(); }
 function drawTiles() {
   const cs = [[0, 0], [W, 0], [0, H], [W, H]].map(([px, py]) => { const [x, y] = s2xy(px, py); return xy2ll(x, y); });
   const z = Math.max(16, Math.min(19, Math.ceil(Math.log2(156543.03 * Math.cos(LAT0 * Math.PI / 180) * view.sc * DPR / 1.15))));
@@ -319,7 +318,7 @@ function draw() {
   ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(bg, 0, 0, W, H);
   let aerial = false; if (sat) { try { drawTiles(); aerial = tiles.size > 0 && [...tiles.values()].some(t => t.img); } catch (e) { aerial = false; } }
   if (aerial) { ctx.fillStyle = 'rgba(0,0,0,.10)'; ctx.fillRect(0, 0, W, H); }
-  const tg = ctx.createLinearGradient(0, 0, 0, 120); tg.addColorStop(0, 'rgba(0,0,0,.45)'); tg.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = tg; ctx.fillRect(0, 0, W, 120);
+  const tg = ctx.createLinearGradient(0, 0, 0, 56); tg.addColorStop(0, 'rgba(0,0,0,.45)'); tg.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = tg; ctx.fillRect(0, 0, W, 56);
   const fill = (rings, col, stroke, lw) => { polyPath(ctx, rings); if (col) { ctx.fillStyle = col; ctx.fill('evenodd'); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw || 1; ctx.lineJoin = 'round'; ctx.stroke(); } };
   if (aerial) { // clean accents: outlines only so the real grass stays visible
     for (const i of h.n_fairway) fill(F.fairway[i].rings, 'rgba(255,255,255,.03)', 'rgba(255,255,255,.32)', 1);
@@ -408,13 +407,12 @@ function draw() {
   const sbm = view.sc * 50 > 40 ? 50 : 100; ctx.fillStyle = '#fff'; ctx.shadowColor = 'rgba(0,0,0,.7)'; ctx.shadowBlur = 3; ctx.fillRect(W - 10 - sbm * view.sc, H - NB - 12, sbm * view.sc, 3); ctx.font = '700 11px sans-serif'; ctx.textAlign = 'right'; ctx.textBaseline = 'alphabetic'; ctx.fillText(sbm + ' m', W - 10, H - NB - 17); ctx.shadowBlur = 0;
   // wind arrow on map
   const wd = c.wind, toB = (wd.from + 180) % 360, sa = (toB - h.ang * 180 / Math.PI) * Math.PI / 180;
-  ctx.save(); ctx.translate(W - 40, 92); ctx.rotate(sa); ctx.strokeStyle = '#6bd0ff'; ctx.fillStyle = '#6bd0ff'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(0, 18); ctx.lineTo(0, -12); ctx.stroke();
+  ctx.save(); ctx.translate(W - 30, 66); ctx.rotate(sa); ctx.strokeStyle = '#6bd0ff'; ctx.fillStyle = '#6bd0ff'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(0, 18); ctx.lineTo(0, -12); ctx.stroke();
   ctx.beginPath(); ctx.moveTo(0, -22); ctx.lineTo(9, -8); ctx.lineTo(-9, -8); ctx.fill(); ctx.restore(); }
 
 /* ---------- UI render ---------- */
 function updateHeader() { const h = curHole(); $('hno').textContent = h.ref; $('hsub').textContent = 'Par ' + h.par + ' · ' + fmt(dU(h.len_m)) + ' ' + dUnit();
-  document.querySelectorAll('#holes button').forEach(b => { b.classList.toggle('on', +b.dataset.h === S.hole); b.classList.toggle('done', !!hdOf(+b.dataset.h).done); });
-  const m = summ(); $('scorechip').innerHTML = m.thru ? relStr(m.d) + ' thru ' + m.thru : 'Score –'; }
+    const m = summ(); $('scorechip').innerHTML = m.thru ? relStr(m.d) + ' thru ' + m.thru : 'Score –'; }
 function breakdown(c) { const u = v => sg(dU(v / YD)), parts = [u(c.slopeAdj) + ' slope', u(c.windAdj) + ' wind'], r = v => Math.round(dU(v / YD)) !== 0;
   if (r(c.tempAdj)) parts.push(u(c.tempAdj) + (c.air.c >= 21 ? ' warm' : c.air.c <= 19 ? ' cold' : ' air')); if (r(c.lieAdj)) parts.push(u(c.lieAdj) + ' ' + c.lie); if (r(c.condAdj)) parts.push(u(c.condAdj) + ' ' + c.cond);
   return parts.join(' '); }
@@ -434,8 +432,7 @@ function detailsHTML() {
   return html + '</div>'; }
 function updatePanel() {
   const c = st.calc, h = curHole(), wd = c.wind, ho = hdOf(S.hole);
-  $('hud').innerHTML = '<div class="pl">' + (c.mode === 'tee' ? 'LAYUP / TEE' : c.mode === 'target' ? 'TO TARGET' : 'TO GREEN') + ' · PLAYS LIKE</div><div class="num">' + fmt(dU(c.plays / YD)) + '<small> ' + dUnit() + '</small></div>' +
-    '<div class="club">' + (c.rec ? c.rec.n : '–') + (c.short ? ' (max)' : '') + '</div><div class="brk">' + fmt(dU(c.dist)) + ' ' + breakdown(c) + '</div>';
+  $('hud').innerHTML = '<div class="num">' + fmt(dU(c.plays / YD)) + '<small> ' + dUnit() + '</small></div><div class="club">' + (c.rec ? c.rec.n : '–') + (c.short ? ' (max)' : '') + '</div>';
   const cc = $('condchip'); cc.className = 'condchip ' + c.cond; cc.textContent = cap(c.cond);
   document.querySelectorAll('#seg-lie button').forEach(x => x.classList.toggle('on', x.dataset.lie === c.lie));
   const lines = []; if (c.tip) lines.push('<div class="tip">' + c.tip.text + '</div>');
@@ -450,9 +447,9 @@ function updatePanel() {
   const n = ho.shots.length + 1, mv = st.cur ? hyp(st.cur.x - st.ball.x, st.cur.y - st.ball.y) : 0;
   $('marktxt').textContent = 'Mark Ball (Shot ' + n + ')'; $('marksub').textContent = ho.done ? 'Hole finished · ' + ho.strokes + ' strokes' : (mv > 3 ? 'ball is ' + fmt(dU(mv)) + ' ' + dUnit() + ' away' : 'Strokes ' + (ho.shots.length + ho.pen) + (ho.pen ? ' (' + ho.pen + ' pen)' : ''));
   $('btn-pen').textContent = '+1 Pen' + (ho.pen ? ' (' + ho.pen + ')' : '');
-  $('btn-finish').textContent = ho.done ? 'Edit Score' : 'On Green / Finish';
+  $('btn-finish').textContent = ho.done ? 'Edit Score' : 'Finish';
   renderLast();
-  document.querySelectorAll('#seg-place button').forEach(x => x.classList.toggle('on', x.dataset.v === st.place)); }
+}
 const compass = d => ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'][Math.round(d / 45) % 8] + ' ' + Math.round(d) + '°';
 function renderLast() { const el = $('lastshot'), o = hdOf(S.hole), s = o.shots[o.shots.length - 1];
   if (!s) { el.hidden = true; return; } el.hidden = false;
@@ -529,6 +526,8 @@ function sheetClick(e) { const t = e.target.closest('[data-act]'); if (!t) retur
   if (a === 'close') closeSheet();
   else if (a === 'club') { st.club = t.dataset.n || null; closeSheet(); update(); }
   else if (a === 'zoom') { S.zoom = S.zoom === 'hole' ? 'shot' : 'hole'; closeSheet(); update(); }
+  else if (a === 'hole') { closeSheet(); setHole(+t.dataset.h); }
+  else if (a === 'place') { st.place = { auto: 'ball', ball: 'target', target: 'auto' }[st.place]; closeSheet(); update(); }
   else if (a === 'clrt') { st.target = null; closeSheet(); update(); }
   else if (a === 'clrc') { st.cur = curFromGps(); st.test = false; closeSheet(); update(); }
   else if (a === 'putts') { const v = +t.dataset.v; sh.putts = v === 4 && sh.putts >= 4 ? sh.putts + 1 : v; renderFinish(); }
@@ -565,18 +564,17 @@ function scoreClick(e) { const bb = e.target.closest('[data-bad]'); if (bb) { co
 
 function wire() {
   $('prev').onclick = () => setHole(S.hole - 1); $('next').onclick = () => setHole(S.hole + 1);
-  $('holes').innerHTML = Array.from({ length: 18 }, (_, i) => '<button data-h="' + (i + 1) + '">' + (i + 1) + '</button>').join('');
-  $('holes').onclick = e => { const b = e.target.closest('button'); if (b) setHole(+b.dataset.h); };
+  $('hinfo').onclick = () => openSheet('<h2>Go to hole</h2><div class="grid g5">' + Array.from({ length: 18 }, (_, i) => '<button class="big ' + (i + 1 === S.hole ? 'on' : '') + '" data-act="hole" data-h="' + (i + 1) + '">' + (i + 1) + '</button>').join('') + '</div><button class="sec" data-act="close" style="width:100%;margin-top:6px">Close</button>');
   document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => showTab(b.dataset.tab));
   cv.addEventListener('click', e => { const r = cv.getBoundingClientRect(), [x, y] = s2xy(e.clientX - r.left, e.clientY - r.top);
-    if (st.place === 'ball') { st.cur = { x, y, src: 'tap' }; st.test = true; } else st.target = { x, y }; update(); });
-  $('seg-place').onclick = e => { const b = e.target.closest('button'); if (b) { st.place = b.dataset.v; update(); } };
+    const live = st.cur && st.cur.src === 'gps' && !st.test, pm = st.place === 'auto' ? (live ? 'target' : 'ball') : st.place;
+    if (pm === 'ball') { st.cur = { x, y, src: 'tap' }; st.test = true; } else st.target = { x, y }; update(); });
   $('lastshot').onclick = e => { if (e.target.closest('#btn-bad')) { const o = hdOf(S.hole); toggleBad(S.hole, o.shots.length - 1); } };
   $('badge').onclick = () => { if (st.test) { st.test = false; st.cur = curFromGps(); update(); } };
   $('btn-mark').onclick = markBall; $('btn-pen').onclick = addPen; $('btn-undo').onclick = undo; $('btn-finish').onclick = () => openFinish(S.hole);
   $('btn-club').onclick = openClubs;
   $('seg-lie').onclick = e => { const b = e.target.closest('button'); if (b) { st.lie = b.dataset.lie; update(); } };
-  $('btn-more').onclick = () => openSheet('<h2>Shot details</h2>' + detailsHTML() + '<div class="grid g2"><button data-act="clrt">✕ Clear target</button><button data-act="clrc">↺ Reset ball pos</button></div><button data-act="zoom" style="width:100%;margin-bottom:6px">Map zoom: ' + (S.zoom === 'shot' ? 'Shot → Hole' : 'Hole → Shot') + '</button><button class="sec" data-act="close" style="width:100%">Close</button>');
+  $('btn-more').onclick = () => openSheet('<h2>Shot details</h2>' + detailsHTML() + '<div class="grid g2"><button data-act="clrt">✕ Clear target</button><button data-act="clrc">↺ Reset ball pos</button></div><button data-act="place" style="width:100%;margin-bottom:6px">Map tap sets: ' + { auto: 'Auto', ball: 'Ball', target: 'Target' }[st.place] + '</button><button data-act="zoom" style="width:100%;margin-bottom:6px">Map zoom: ' + (S.zoom === 'shot' ? 'Shot → Hole' : 'Hole → Shot') + '</button><button class="sec" data-act="close" style="width:100%">Close</button>');
   $('sheet').addEventListener('click', sheetClick);
   $('v-score').addEventListener('click', scoreClick);
   const setup = $('v-setup');
