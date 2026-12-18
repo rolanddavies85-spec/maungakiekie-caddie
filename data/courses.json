@@ -350,6 +350,32 @@
    ]
   },
   {
+   "id": "mangawhai",
+   "name": "Mangawhai",
+   "short": "Mangawhai",
+   "region": "Northland",
+   "holes": 18,
+   "course": "data/mangawhai/course.json",
+   "dem": "data/mangawhai/dem.bin",
+   "center": [
+    -36.0971,
+    174.5818
+   ]
+  },
+  {
+   "id": "northland",
+   "name": "Northland",
+   "short": "Northland",
+   "region": "Northland",
+   "holes": 18,
+   "course": "data/northland/course.json",
+   "dem": "data/northland/dem.bin",
+   "center": [
+    -35.6712,
+    174.2785
+   ]
+  },
+  {
    "id": "clarks-beach",
    "name": "Clarks Beach",
    "short": "Clarks Beach",
@@ -390,6 +416,45 @@
    "center": [
     -36.642,
     174.5152
+   ]
+  },
+  {
+   "id": "mercury-bay",
+   "name": "Mercury Bay",
+   "short": "Mercury Bay",
+   "region": "Auckland",
+   "holes": 18,
+   "course": "data/mercury-bay/course.json",
+   "dem": "data/mercury-bay/dem.bin",
+   "center": [
+    -36.8313,
+    175.6675
+   ]
+  },
+  {
+   "id": "muriwai",
+   "name": "Muriwai",
+   "short": "Muriwai",
+   "region": "Auckland",
+   "holes": 18,
+   "course": "data/muriwai/course.json",
+   "dem": "data/muriwai/dem.bin",
+   "center": [
+    -36.8187,
+    174.4257
+   ]
+  },
+  {
+   "id": "north-shore",
+   "name": "North Shore",
+   "short": "North Shore",
+   "region": "Auckland",
+   "holes": 27,
+   "course": "data/north-shore/course.json",
+   "dem": "data/north-shore/dem.bin",
+   "center": [
+    -36.7456,
+    174.685
    ]
   },
   {
@@ -437,6 +502,32 @@
    "center": [
     -37.2938,
     175.3769
+   ]
+  },
+  {
+   "id": "huntly",
+   "name": "Huntly",
+   "short": "Huntly",
+   "region": "Waikato",
+   "holes": 18,
+   "course": "data/huntly/course.json",
+   "dem": "data/huntly/dem.bin",
+   "center": [
+    -37.4977,
+    175.1509
+   ]
+  },
+  {
+   "id": "lakes-resort",
+   "name": "Lakes Resort",
+   "short": "Lakes",
+   "region": "Waikato",
+   "holes": 18,
+   "course": "data/lakes-resort/course.json",
+   "dem": "data/lakes-resort/dem.bin",
+   "center": [
+    -37.0659,
+    175.8352
    ]
   },
   {
@@ -504,6 +595,45 @@
    ]
   },
   {
+   "id": "lake-view",
+   "name": "Lake View",
+   "short": "Lake View",
+   "region": "Bay of Plenty",
+   "holes": 18,
+   "course": "data/lake-view/course.json",
+   "dem": "data/lake-view/dem.bin",
+   "center": [
+    -38.0685,
+    176.1512
+   ]
+  },
+  {
+   "id": "mount-maunganui",
+   "name": "Mount Maunganui",
+   "short": "Mount Maunganui",
+   "region": "Bay of Plenty",
+   "holes": 18,
+   "course": "data/mount-maunganui/course.json",
+   "dem": "data/mount-maunganui/dem.bin",
+   "center": [
+    -37.6694,
+    176.2168
+   ]
+  },
+  {
+   "id": "omanu",
+   "name": "Omanu",
+   "short": "Omanu",
+   "region": "Bay of Plenty",
+   "holes": 18,
+   "course": "data/omanu/course.json",
+   "dem": "data/omanu/dem.bin",
+   "center": [
+    -37.6694,
+    176.2168
+   ]
+  },
+  {
    "id": "awatoto-golf-public-course",
    "name": "Awatoto Golf Public Course",
    "short": "Awatoto Golf Public Course",
@@ -555,6 +685,32 @@
    "bytes": 380013
   },
   {
+   "id": "napier",
+   "name": "Napier",
+   "short": "Napier",
+   "region": "Gisborne & Hawke's Bay",
+   "holes": 18,
+   "course": "data/napier/course.json",
+   "dem": "data/napier/dem.bin",
+   "center": [
+    -39.559,
+    176.832
+   ]
+  },
+  {
+   "id": "onga-onga",
+   "name": "Onga Onga",
+   "short": "Onga Onga",
+   "region": "Gisborne & Hawke's Bay",
+   "holes": 9,
+   "course": "data/onga-onga/course.json",
+   "dem": "data/onga-onga/dem.bin",
+   "center": [
+    -39.9192,
+    176.4014
+   ]
+  },
+  {
    "id": "castlecliff",
    "name": "Castlecliff",
    "short": "Castlecliff",
@@ -582,6 +738,19 @@
    "center": [
     -40.2248,
     176.064
+   ]
+  },
+  {
+   "id": "foxton",
+   "name": "Foxton",
+   "short": "Foxton",
+   "region": "Taranaki & Manawatū",
+   "holes": 18,
+   "course": "data/foxton/course.json",
+   "dem": "data/foxton/dem.bin",
+   "center": [
+    -40.4519,
+    175.2886
    ]
   },
   {
@@ -632,6 +801,45 @@
    ]
   },
   {
+   "id": "karori",
+   "name": "Karori",
+   "short": "Karori",
+   "region": "Wellington",
+   "holes": 18,
+   "course": "data/karori/course.json",
+   "dem": "data/karori/dem.bin",
+   "center": [
+    -41.2898,
+    174.6861
+   ]
+  },
+  {
+   "id": "manor-park-golf-sanctuary",
+   "name": "Manor Park Golf Sanctuary",
+   "short": "Manor Park Golf Sanctuary",
+   "region": "Wellington",
+   "holes": 18,
+   "course": "data/manor-park-golf-sanctuary/course.json",
+   "dem": "data/manor-park-golf-sanctuary/dem.bin",
+   "center": [
+    -41.1551,
+    174.9832
+   ]
+  },
+  {
+   "id": "martinborough",
+   "name": "Martinborough",
+   "short": "Martinborough",
+   "region": "Wellington",
+   "holes": 18,
+   "course": "data/martinborough/course.json",
+   "dem": "data/martinborough/dem.bin",
+   "center": [
+    -41.228,
+    175.475
+   ]
+  },
+  {
    "id": "awatere",
    "name": "Awatere",
    "short": "Awatere",
@@ -672,6 +880,45 @@
    "center": [
     -41.289,
     173.1494
+   ]
+  },
+  {
+   "id": "motueka",
+   "name": "Motueka",
+   "short": "Motueka",
+   "region": "Top of South",
+   "holes": 18,
+   "course": "data/motueka/course.json",
+   "dem": "data/motueka/dem.bin",
+   "center": [
+    -41.1125,
+    173.0255
+   ]
+  },
+  {
+   "id": "nelson",
+   "name": "Nelson",
+   "short": "Nelson",
+   "region": "Top of South",
+   "holes": 18,
+   "course": "data/nelson/course.json",
+   "dem": "data/nelson/dem.bin",
+   "center": [
+    -41.2898,
+    173.2294
+   ]
+  },
+  {
+   "id": "nopera",
+   "name": "Nopera",
+   "short": "Nopera",
+   "region": "Top of South",
+   "holes": 9,
+   "course": "data/nopera/course.json",
+   "dem": "data/nopera/dem.bin",
+   "center": [
+    -41.1709,
+    173.9683
    ]
   },
   {
@@ -735,6 +982,32 @@
    ]
   },
   {
+   "id": "bottle-lake",
+   "name": "Bottle Lake",
+   "short": "Bottle Lake",
+   "region": "Canterbury",
+   "holes": 18,
+   "course": "data/bottle-lake/course.json",
+   "dem": "data/bottle-lake/dem.bin",
+   "center": [
+    -43.4646,
+    172.6738
+   ]
+  },
+  {
+   "id": "burnham",
+   "name": "Burnham",
+   "short": "Burnham",
+   "region": "Canterbury",
+   "holes": 18,
+   "course": "data/burnham/course.json",
+   "dem": "data/burnham/dem.bin",
+   "center": [
+    -43.6088,
+    172.3184
+   ]
+  },
+  {
    "id": "greymouth",
    "name": "Greymouth",
    "short": "Greymouth",
@@ -782,6 +1055,19 @@
    ]
   },
   {
+   "id": "whataroa",
+   "name": "Whataroa",
+   "short": "Whataroa",
+   "region": "West Coast",
+   "holes": 9,
+   "course": "data/whataroa/course.json",
+   "dem": "data/whataroa/dem.bin",
+   "center": [
+    -43.2654,
+    170.3649
+   ]
+  },
+  {
    "id": "alexandra",
    "name": "Alexandra",
    "short": "Alexandra",
@@ -809,6 +1095,45 @@
    "center": [
     -45.4602,
     170.6836
+   ]
+  },
+  {
+   "id": "balclutha",
+   "name": "Balclutha",
+   "short": "Balclutha",
+   "region": "Otago & Southland",
+   "holes": 18,
+   "course": "data/balclutha/course.json",
+   "dem": "data/balclutha/dem.bin",
+   "center": [
+    -46.2385,
+    169.7606
+   ]
+  },
+  {
+   "id": "belleknowes",
+   "name": "Belleknowes",
+   "short": "Belleknowes",
+   "region": "Otago & Southland",
+   "holes": 9,
+   "course": "data/belleknowes/course.json",
+   "dem": "data/belleknowes/dem.bin",
+   "center": [
+    -45.8736,
+    170.4884
+   ]
+  },
+  {
+   "id": "bluff",
+   "name": "Bluff",
+   "short": "Bluff",
+   "region": "Otago & Southland",
+   "holes": 9,
+   "course": "data/bluff/course.json",
+   "dem": "data/bluff/dem.bin",
+   "center": [
+    -46.544,
+    168.2808
    ]
   }
  ]

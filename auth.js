@@ -36,7 +36,7 @@ const SUPABASE_JS = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/u
     }
   }
   function renderAdminTab() { const t = $('tab-admin'); if (t) t.hidden = !isAdmin(); }
-  const refresh = () => { renderCard(); renderAdminTab(); };
+  const refresh = () => { renderCard(); renderAdminTab(); window.dispatchEvent(new Event('kaddify:auth-changed')); };
 
   /* ---------- Cloud sync: push bag + rounds + shots, pull rounds from other devices (idempotent: keyed by client_id) ---------- */
   async function syncNow() {
@@ -82,6 +82,12 @@ const SUPABASE_JS = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/u
       const { data, error } = await sb.from('profiles').update({ plan }).eq('email', em).select('email'); $('ad-msg').textContent = error ? error.message : data && data.length ? em + ' → ' + plan : 'No user with that email (they must sign in once first)'; }
   });
   window.addEventListener('kaddify:admin-open', renderAdmin);
+  /* v13 admin tee-pin hook: the app saves a pin locally (localStorage, instantly, works without Supabase); for a signed-in admin the pin is ALSO queued as a 'tee' course fix so it can be reviewed and merged into course.json */
+  window.addEventListener('kaddify:tee-override', async e => {
+    const d = e.detail; if (!sb || !user || !isAdmin() || !d || d.type !== 'pin') return;
+    try { const { error } = await sb.from('course_fixes').insert({ submitted_by: user.id, course_id: d.course, hole_no: d.hole, issue_type: 'tee', payload: { colour: d.colour, x: d.x, y: d.y, lat: d.lat, lon: d.lon } }); if (error) throw error; app().toast('Tee pin queued for review'); }
+    catch (err) { console.warn('[auth] tee pin sync failed (kept locally):', err.message || err); }
+  });
 
   /* ---------- boot ---------- */
   loadLib().then(() => {

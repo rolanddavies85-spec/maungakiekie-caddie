@@ -40,7 +40,7 @@ const DEFAULT_BAG = [
 const S = Object.assign({ units: 'm', shape: 'fade', windMode: 'auto', manual: { ms: 3, dir: 225 }, hourIdx: null, autoHole: true, gpsOn: true, hole: 1, holeBy: {}, learn: false, cond: 'auto', tempMode: 'auto', manualT: 18, lidarBunkers: true },
   LS.get('settings2', {}));
 if (!S.shapeV) { S.shapeV = 2; if (S.shape === 'fade') S.shape = 'slight'; if (S.aimBias == null) S.aimBias = true; } // v9: 'slight' (Slight fade) is the default shape
-if (!['draw', 'straight', 'slight', 'fade'].includes(S.shape)) S.shape = 'slight'; if (S.aimBias == null) S.aimBias = true; if (!S.lrReset) S.lrReset = {};
+if (!['draw', 'straight', 'slight', 'fade'].includes(S.shape)) S.shape = 'slight'; if (S.aimBias == null) S.aimBias = true; if (!S.lrReset) S.lrReset = {}; if (!S.teeBy) S.teeBy = {}; if (S.trees == null) S.trees = true;
 let bag = LS.get('bag2', null); if (!Array.isArray(bag) || !bag.length) bag = JSON.parse(JSON.stringify(DEFAULT_BAG));
 const saveS = () => LS.set('settings2', S), saveBag = () => LS.set('bag2', bag);
 
@@ -122,7 +122,7 @@ function prepCourse(c) {
   const F = c.features; for (const k in F) F[k] = F[k].map(p => ({ rings: p, dens: densify(p[0], 3) }));
   HOLES = c.holes.map(h => { const line = h.line, cum = [0]; for (let i = 1; i < line.length; i++) cum.push(cum[i - 1] + hyp(line[i][0] - line[i - 1][0], line[i][1] - line[i - 1][1]));
     const gr = F.green[h.green].rings, gc = centroid(gr[0]), tee = line[0], ang = Math.atan2(gc[0] - tee[0], gc[1] - tee[1]);
-    const o = Object.assign({}, h, { line, cum, len: cum[cum.length - 1], gr, gc, tee, ang, ca: Math.cos(ang), sa: Math.sin(ang) });
+    const o = Object.assign({}, h, { line, cum, len: cum[cum.length - 1], gr, gc, tee, ang, ca: Math.cos(ang), sa: Math.sin(ang), tee0: tee.slice(), len0: cum[cum.length - 1], teeSrc: 'map' });
     o.haz = [];
     for (const k of ['bunker', 'water']) for (const i of (h['haz_' + k] || [])) o.haz.push({ kind: k, f: F[k][i] });
     // anything bunker/water near line also counts for aiming/carry (not only assigned)
@@ -138,13 +138,15 @@ const curHole = () => HOLES[S.hole - 1];
 const wxUrl = () => 'https://api.open-meteo.com/v1/forecast?latitude=' + LAT0 + '&longitude=' + LON0 +
   '&current=wind_speed_10m,wind_direction_10m,wind_gusts_10m,temperature_2m,relative_humidity_2m,surface_pressure,precipitation' +
   '&hourly=wind_speed_10m,wind_direction_10m,wind_gusts_10m,temperature_2m,relative_humidity_2m,surface_pressure,precipitation&wind_speed_unit=ms&past_days=2&forecast_days=2&timezone=Pacific%2FAuckland';
-async function fetchWind() { const id = CID;
+const WX_TTL = 15 * 60 * 1000;   // live wind is cached per course for 15 minutes (memory + localStorage)
+async function fetchWind(force) { const id = CID;
+  if (!force && st.wx && Date.now() - st.wx.t < WX_TTL) { st.wxStatus = 'live'; renderWind(); renderCond(); update(); return; }
   try { st.wxStatus = 'Updating…'; const r = await fetch(wxUrl(), { cache: 'no-store' }); if (!r.ok) throw new Error('HTTP ' + r.status);
     const j = await r.json(); if (!j.current || !j.hourly || !j.hourly.precipitation) throw new Error('bad payload');
     if (id !== CID) return; // course switched while waiting
     st.wx = { t: Date.now(), current: j.current, hourly: j.hourly }; LS.set(ckey('wx', id), st.wx); st.wxStatus = 'live'; }
   catch (e) { if (id !== CID) return; st.wxStatus = st.wx ? 'offline (cached)' : 'offline (no data)'; }
-  renderWind(); renderCond(); update(); }
+  renderWind(); renderCond(); update(); if (sh && sh.t === 'wind') openWind(); }
 /* ---------- temperature / air density / course conditions ---------- */
 const nowHourStr = () => new Date().toLocaleString('sv-SE', { timeZone: 'Pacific/Auckland' }).replace(' ', 'T').slice(0, 13);
 function wxK() { const w = st.wx; if (!w || !w.hourly) return -1; if (S.hourIdx != null && w.hourly.time[S.hourIdx] != null) return S.hourIdx;
@@ -168,9 +170,9 @@ function airFrac(a) { return -0.0018 * (a.c - 20) + (a.p ? 0.00053 * (a.p - 1013
 const rollFor = (carryM, cond) => cond === 'firm' ? (carryM >= 190 ? 15 : carryM >= 140 ? 8 : 3) : cond === 'wet' ? (carryM >= 190 ? -6 : carryM >= 140 ? -3 : -1) : 0;
 function windNow() { // -> {ms, from, src, gust}
   if (S.windMode === 'manual') return { ms: S.manual.ms, from: S.manual.dir, src: 'manual' };
-  const w = st.wx; if (!w) return { ms: 0, from: 0, src: 'none' };
+  const w = st.wx; if (!w) return st.wxStatus === 'offline (no data)' ? { ms: S.manual.ms, from: S.manual.dir, src: 'manual (offline)' } : { ms: 0, from: 0, src: 'none' };   // live fetch failed and nothing cached: fall back to the manual wind
   if (S.hourIdx != null && w.hourly && w.hourly.time[S.hourIdx] != null) { const k = S.hourIdx; return { ms: w.hourly.wind_speed_10m[k], from: w.hourly.wind_direction_10m[k], gust: w.hourly.wind_gusts_10m[k], src: 'hour ' + w.hourly.time[k].slice(11, 16) }; }
-  return { ms: w.current.wind_speed_10m, from: w.current.wind_direction_10m, gust: w.current.wind_gusts_10m, src: st.wxStatus === 'live' ? 'live' : 'cached ' + Math.round((Date.now() - w.t) / 60000) + ' min old' };
+  return { ms: w.current.wind_speed_10m, from: w.current.wind_direction_10m, gust: w.current.wind_gusts_10m, src: st.wxStatus === 'live' ? 'live' : 'cached ' + Math.round((Date.now() - w.t) / 60000) + ' min old', t: w.t };
 }
 
 /* ---------- physics ---------- */
@@ -327,25 +329,107 @@ function greenAdvice(h, B) { const g = h.slope; if (!g) return null;
   else { text = 'Land ' + side + ' (low side) · uphill putt into the break (' + gr1(aL) + ' ' + latLab + ')' + (hazSide ? ' · hazard ' + hazSide + ', stay central' : ''); hint = 'Land ' + (hazSide ? 'centre' : side) + ' · uphill putt'; }
   if (useL && hazSide && !useA) text = 'Land centre · ' + hazSide + ' side has a hazard (' + gr1(aL) + ' ' + latLab + ')';
   const v = { pct: g.pct, along, lat, steep, text, hint, P: pt, fall: g.fall, away, toward, side, hazSide, r: 3 }; h._adv = { key, v }; return v; }
+/* ---------- v13: ball flight (launch / apex / descent by club) ---------- */
+/* [name test, launch angle deg, lift coefficient]: a point-mass flight (drag + lift) is solved for the speed that gives the requested carry, so apex and descent come out realistic per club */
+const FLIGHT = [[/^driver/i, 12.5, .17], [/wood|^[2-7]w$/i, 14, .21], [/hybrid|rescue/i, 15.5, .23], [/^[2-5] ?(iron|i)$/i, 17.5, .26], [/^[67] ?(iron|i)$/i, 21, .29], [/^[89] ?(iron|i)$/i, 27, .33], [/^(pw|pitch)/i, 31, .34]];
+function flightFor(name) { for (const [re, la, cl] of FLIGHT) if (re.test(name)) return { la, cl };
+  const m = /(\d{2})/.exec(name), loft = m ? +m[1] : /^lw|lob/i.test(name) ? 60 : /^sw|sand/i.test(name) ? 56 : /^(gw|aw|gap)/i.test(name) ? 52 : 48; return { la: Math.min(38, loft * 0.63), cl: .35 }; }
+function simFlight(v, la, cl) { const m = .04593, A = Math.PI * .02135 * .02135, k = .5 * 1.19 * A / m, cd = .235, g = 9.81, th = la * Math.PI / 180, dt = .02;
+  let x = 0, y = 0, vx = v * Math.cos(th), vy = v * Math.sin(th), apex = 0; const pts = [[0, 0]];
+  for (let i = 0; i < 700; i++) { const sp = hyp(vx, vy), ax = -k * sp * (cd * vx + cl * vy), ay = -g - k * sp * (cd * vy - cl * vx); vx += ax * dt; vy += ay * dt;
+    const nx = x + vx * dt, ny = y + vy * dt; if (ny <= 0 && vy < 0) { const t = y / ((y - ny) || 1); x = x + (nx - x) * t; pts.push([x, 0]); break; } x = nx; y = ny; apex = Math.max(apex, y); pts.push([x, y]); }
+  return { carry: x, apex, pts, desc: Math.atan2(-vy, vx) * 180 / Math.PI }; }
+const FL_CACHE = {};
+function trajectory(club, carryM) { const f = flightFor(club || ''), key = club + '|' + Math.round(carryM); if (FL_CACHE[key]) return FL_CACHE[key];
+  let lo = 8, hi = 95; for (let i = 0; i < 22; i++) { const mid = (lo + hi) / 2; if (simFlight(mid, f.la, f.cl).carry < carryM) lo = mid; else hi = mid; }
+  const r = simFlight((lo + hi) / 2, f.la, f.cl); r.la = f.la; return FL_CACHE[key] = r; }
+function ballH(tj, s) { const p = tj.pts; if (s <= 0 || s >= tj.carry) return 0; let i = 1; while (i < p.length - 1 && p[i][0] < s) i++; const a = p[i - 1], b = p[i]; return a[1] + (b[1] - a[1]) * (s - a[0]) / ((b[0] - a[0]) || 1); }
+
+/* ---------- v13: LiDAR tree canopy (trees.json per course; 404 = no tree data = every tree feature is a silent no-op) ---------- */
+let TREES = null;   // {zones:[{h, c, a, ring, rings, bb}]} for the current course, or null
+function prepTrees(j) { if (!j || !Array.isArray(j.t) || !j.t.length) return null; const zones = [];
+  for (const z of j.t) { const f = z[4]; if (!Array.isArray(f) || f.length < 6) continue; const ring = []; for (let i = 0; i + 1 < f.length; i += 2) ring.push([f[i], f[i + 1]]); ring.push(ring[0]);
+    zones.push({ h: z[0], c: [z[1], z[2]], a: z[3], ring, rings: [ring], bb: bboxOf(ring) }); }
+  return zones.length ? { zones, src: j.src } : null; }
+function treeUrl(c) { const u = MAPS_REMOTE ? MAPS_ROOT + '/' + c.id + '/trees.json' : MAPS_ROOT + '/' + String(c.course || (c.id + '/course.json')).replace(/^data\//, '').replace(/course\.json$/, 'trees.json');
+  return packRev(c) ? u + '?v=' + encodeURIComponent(packRev(c)) : u; }
+async function loadTrees(cd, k) { try { const r = await fetch(treeUrl(cd)); if (!r.ok) throw new Error('HTTP ' + r.status); const j = await r.json(); k.trees = prepTrees(j); } catch (e) { k.trees = null; }
+  if (cd.id === CID) { TREES = k.trees; HOLES.forEach(h => { delete h._tz; }); update(); } }
+function treesFor(h) { if (!TREES) return []; if (h._tz) return h._tz;
+  return h._tz = TREES.zones.filter(z => project(h.line, h.cum, z.c[0], z.c[1]).d < 52 + Math.sqrt(z.a / Math.PI)); }
+const inZone = (z, x, y) => x >= z.bb[0] && x <= z.bb[1] && y >= z.bb[2] && y <= z.bb[3] && inRing(x, y, z.ring);
+function treePen(h, x, y, r) { if (!TREES || !S.trees) return 0; let p = 0; const probes = [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]];
+  for (const z of treesFor(h)) { if (z.h < 6) continue; for (const [a, b] of probes) if (inZone(z, x + a, y + b)) p += (a === 0 && b === 0 ? 6 : 1.5) * Math.min(2, z.h / 12); } return p; }
+/* Shot-line clearance: ball height (club trajectory + ball->target elevation trend) vs DSM-derived canopy top along the aim line, ball -> target */
+function treeCheck(h, B, d, dist, zB, dz, club) { if (!TREES || !S.trees || dist < 25) return null; const T = treesFor(h); if (!T.length) return null; const tj = trajectory(club, dist);
+  const probe = u => { const hits = []; let cur = null;
+    for (let s = 8; s <= dist - 4; s += 2) { const x = B[0] + u[0] * s, y = B[1] + u[1] * s; let th = 0; for (const z of T) if (z.h > th && inZone(z, x, y)) th = z.h;
+      if (th < 5) continue; const mar = zB + dz * s / dist + ballH(tj, s) - (getZ(x, y) + th);
+      if (!cur || s - cur.last > 6) { cur = { s0: s, last: s, h: th, mar, sm: s }; hits.push(cur); } else { cur.last = s; if (th > cur.h) cur.h = th; if (mar < cur.mar) { cur.mar = mar; cur.sm = s; } } }
+    return hits; };
+  const hits = probe(d).filter(x => x.h >= 6); if (!hits.length) return null; const w = hits.reduce((a, b) => b.mar < a.mar ? b : a), u = dUnit(), at = fmt(dU(w.s0));
+  const rot = o => { const a = Math.atan2(o, dist), c = Math.cos(a), sn = Math.sin(a); return [d[0] * c + d[1] * sn, -d[0] * sn + d[1] * c]; };   // o > 0 rotates the line to the right
+  if (w.mar >= 0.5) return { kind: w.mar < 3 ? 'tight' : 'clear', h: w.h, s: w.s0, mar: w.mar, text: (w.mar < 3 ? 'Just clears ' : 'Clears ') + w.h + 'm trees at ' + at + u };
+  let side = '';
+  for (const o of [5, 8, 12, 16, 22, 30]) { const okR = probe(rot(o)).every(x => x.mar >= 1 || x.h < 6), okL = probe(rot(-o)).every(x => x.mar >= 1 || x.h < 6);
+    if (okR || okL) { const Lp = o2 => { const v = rot(o2); return [B[0] + v[0] * dist, B[1] + v[1] * dist]; }; side = okR && okL ? (onFairway(h, ...Lp(o)) >= onFairway(h, ...Lp(-o)) ? 'right' : 'left') : okR ? 'right' : 'left'; break; } }
+  return { kind: 'tough', h: w.h, s: w.s0, mar: w.mar, side, text: w.h + 'm trees at ' + at + u + ' — tough carry' + (side ? ', play ' + side : ', lay up') }; }
+
+/* ---------- v13: tee accuracy: live-GPS tee snap + admin tee pins (client-side only, never edits course files) ---------- */
+const TEE_COLOURS = [['black', 'Black', '#1f2937'], ['blue', 'Blue', '#3b82f6'], ['white', 'White', '#f8fafc'], ['yellow', 'Yellow', '#facc15'], ['red', 'Red', '#ef4444']];
+const teeCol = id => (TEE_COLOURS.find(t => t[0] === id) || [id, cap(id || 'mapped'), '#eab308']);
+let TEEPINS = LS.get('teepins', {}), TEEGPS = LS.get('teegps', {});
+const pinsOf = () => TEEPINS[CID] || {};
+const teeSel = () => S.teeBy[CID] || '';                 // '' = the mapped tee
+const isAdmin = () => !!(window.KaddifyAuth && window.KaddifyAuth.profile && window.KaddifyAuth.profile.role === 'admin');
+const gpsTeeOf = n => { const g = (TEEGPS[CID] || {})[n]; return g && Date.now() - g.t < 8 * 3600e3 ? g : null; };
+function teeTarget(h) { const g = gpsTeeOf(h.ref); if (g) return { p: [g.x, g.y], src: 'gps' };
+  const sel = teeSel(), pin = sel && ((pinsOf()[h.ref] || {})[sel] || (h.tee_pins || {})[sel]); return pin ? { p: pin, src: 'pin' } : { p: h.tee0, src: 'map' }; }
+function applyTee(h) { const t = teeTarget(h), q = [+t.p[0].toFixed(1), +t.p[1].toFixed(1)]; h.line[0] = q; h.tee = q; h.teeSrc = t.src;
+  h.cum[0] = 0; for (let i = 1; i < h.line.length; i++) h.cum[i] = h.cum[i - 1] + hyp(h.line[i][0] - h.line[i - 1][0], h.line[i][1] - h.line[i - 1][1]); h.len = h.cum[h.cum.length - 1]; delete h._tz; }
+function applyAllTees() { HOLES.forEach(applyTee); st.bgKey = ''; st.shadeKey = ''; if (st.ball && st.ball.src === 'tee' && HOLES.length) { const l = lieOf(S.hole); st.ball = l; } }
+const dispLen = h => h.teeSrc !== 'map' ? Math.round(h.len_m + (h.len - h.len0)) : ((teeSel() && h.tees_m && h.tees_m[teeSel()]) || h.len_m);
+const teesAvail = () => { const have = new Set(Object.keys(pinsOf()).flatMap(n => Object.keys(pinsOf()[n]))); HOLES.forEach(h => { Object.keys(h.tees_m || {}).forEach(k => have.add(k)); Object.keys(h.tee_pins || {}).forEach(k => have.add(k)); });
+  return TEE_COLOURS.filter(t => isAdmin() || have.has(t[0])); };
+function teeEvent(type, n, col, p) { try { const ll = xy2ll(p[0], p[1]); window.dispatchEvent(new CustomEvent('kaddify:tee-override', { detail: { type, course: CID, hole: n, colour: col, x: p[0], y: p[1], lat: +ll[0].toFixed(7), lon: +ll[1].toFixed(7) } })); } catch (e) {} }
+function saveTeePin(n, col, p) { p = [+p[0].toFixed(1), +p[1].toFixed(1)]; const c = TEEPINS[CID] || (TEEPINS[CID] = {}); (c[n] || (c[n] = {}))[col] = p; LS.set('teepins', TEEPINS); S.teeBy[CID] = col; delete (TEEGPS[CID] || {})[n]; LS.set('teegps', TEEGPS); saveS(); applyAllTees(); teeEvent('pin', n, col, p); }
+function clearTeePin(n, col) { const c = TEEPINS[CID]; if (c && c[n]) { delete c[n][col]; if (!Object.keys(c[n]).length) delete c[n]; LS.set('teepins', TEEPINS); applyAllTees(); } }
+function teeExport() { const holes = []; Object.keys(pinsOf()).map(Number).sort((a, b) => a - b).forEach(n => { const pins = pinsOf()[n], ll = {}; Object.keys(pins).forEach(k => { const q = xy2ll(pins[k][0], pins[k][1]); ll[k] = [+q[0].toFixed(7), +q[1].toFixed(7)]; }); holes.push({ ref: +n, tee_pins: pins, tee_pins_ll: ll }); });
+  return { schema: 'kaddify-tee-pins/1', course: CID, origin: [LAT0, LON0], note: 'Merge each holes[].tee_pins into the matching holes[] entry of course.json (local metres from meta.origin; colour -> [x, y]).', holes }; }
+function teeFromGps() { const h = curHole(); if (hdOf(S.hole).shots.length) return toast('Shots already logged on this hole');
+  const g = st.gps; if (!g || !st.gpsValid) return toast('No GPS fix yet – step onto the tee box and try again');
+  if (g.acc > 25) return toast('GPS is rough (±' + Math.round(g.acc) + ' m) – wait for a better fix');
+  const d = hyp(g.x - h.tee0[0], g.y - h.tee0[1]); if (d > 90) return toast('You are ' + fmt(dU(d)) + ' ' + dUnit() + ' from the mapped tee – walk to the tee box first');
+  (TEEGPS[CID] || (TEEGPS[CID] = {}))[h.ref] = { x: +g.x.toFixed(1), y: +g.y.toFixed(1), t: Date.now(), acc: Math.round(g.acc) }; LS.set('teegps', TEEGPS);
+  applyAllTees(); st.target = null; st.cur = curFromGps(); update(); toast('Tee set from your GPS · ' + fmt(dU(hyp(h.tee[0] - h.tee0[0], h.tee[1] - h.tee0[1]))) + ' ' + dUnit() + ' from the mapped tee'); }
+function resetTee() { const h = curHole(); if (TEEGPS[CID]) delete TEEGPS[CID][h.ref]; LS.set('teegps', TEEGPS); applyAllTees(); st.cur = curFromGps(); update(); toast('Tee reset to the mapped tee'); }
+
 function compute() {
   const h = curHole(), B = [st.ball.x, st.ball.y], wind = windNow(); intelFor(h);
-  const toVec = (wind.from + 180) * Math.PI / 180, wv = [Math.sin(toVec) * wind.ms, Math.cos(toVec) * wind.ms]; // wind blows toward
+  const toVec = (wind.from + 180) * Math.PI / 180, wEff = wind.ms + (wind.gust > wind.ms ? 0.2 * (wind.gust - wind.ms) : 0), wv = [Math.sin(toVec) * wEff, Math.cos(toVec) * wEff]; // wind blows toward (+20% of the gust excess)
   const pp = pinPoints(h, B), pinPt = pp.mid;
   const cond = condNow(), air = airNow(), lie = st.lie || 'fairway', clubs = bagClubs().filter(k => k.n !== 'Driver' || st.ball.src === 'tee'), maxC = clubs.length ? clubs[clubs.length - 1].c : 0, zB = getZ(B[0], B[1]);
   const pr = project(h.line, h.cum, B[0], B[1]), remRoute = h.len - pr.s + pr.d * 0.5, direct = hyp(pinPt[0] - B[0], pinPt[1] - B[1]);
+  // shot shape x crosswind: a left-to-right wind (+cross) amplifies a fade and holds a draw; a right-to-left wind holds a fade and amplifies a draw
+  const shapeMul = cross => Math.max(.55, Math.min(1.6, 1 + 0.22 * (SHAPE_K[S.shape] || 0) * Math.sign(cross)));
   const driftOf = (d, Dm) => { // lateral drift (m, +right) for aim direction d over distance Dm
-    const r = [d[1], -d[0]], lat = (wv[0] * r[0] + wv[1] * r[1]) * MPH; return lat * (Dm * YD) * 0.006 / YD; };
+    const r = [d[1], -d[0]], lat = (wv[0] * r[0] + wv[1] * r[1]) * MPH; return lat * (Dm * YD) * 0.006 / YD * shapeMul(lat); };
+  const headOf = d => -(wv[0] * d[0] + wv[1] * d[1]) * MPH;
   let mode, L, notes = [];
   if (st.target) { mode = 'target'; L = [st.target.x, st.target.y]; }
   else if (direct * YD <= maxC * 1.02 && direct <= remRoute * 1.08 + 5) { mode = 'approach'; L = pinPt; }
   else { mode = 'tee';
-    let D = maxC / YD; const remYd = remRoute * YD; if (remYd - maxC < 60 && remYd > 120) D = Math.min(D, Math.max(60, remYd - 100) / YD - rollFor(D, cond));
-    D = Math.min(D, remRoute);
+    let D = maxC / YD, windLim = true; const remYd = remRoute * YD; if (remYd - maxC < 60 && remYd > 120) { D = Math.min(D, Math.max(60, remYd - 100) / YD - rollFor(D, cond)); windLim = false; }
+    D = Math.min(D, remRoute); if (D >= remRoute) windLim = false;
     const base = atS(h.line, h.cum, pr.s + D), baseB = Math.atan2(base[0] - B[0], base[1] - B[1]); let best = null;
-    for (let a = -22; a <= 22; a += 2) { const th = baseB + a * Math.PI / 180, x = B[0] + Math.sin(th) * D, y = B[1] + Math.cos(th) * D, q = project(h.line, h.cum, x, y, pr.s, pr.s + D * 1.25);
-      const sc = q.s - q.d * 0.6 - hazPenalty(h, x, y, 0.07 * D + 2) + (onFairway(h, x, y) ? 15 : 0) - Math.abs(a) * 0.05;
-      const rl = rollFor(D, cond), sc2 = rl > 0 ? sc - hazPenalty(h, x + Math.sin(th) * rl, y + Math.cos(th) * rl, 3) * 0.7 : sc; // keep firm rollout out of hazards
-      if (!best || sc2 > best.sc) best = { sc: sc2, x, y }; }
+    for (let a = -22; a <= 22; a += 2) { const th = baseB + a * Math.PI / 180, dr = [Math.sin(th), Math.cos(th)], rr = [dr[1], -dr[0]];
+      const hd = headOf(dr), Dd = windLim ? D / Math.max(.75, Math.min(1.25, 1 + (hd >= 0 ? 0.01 : 0.005) * hd)) : D;      // headwind shortens / tailwind lengthens what the longest club reaches
+      const dw = driftOf(dr, Dd), x = B[0] + dr[0] * Dd + rr[0] * dw, y = B[1] + dr[1] * Dd + rr[1] * dw,                     // where the ball FINISHES when aimed along th (wind + shape drift)
+        q = project(h.line, h.cum, x, y, pr.s, pr.s + Dd * 1.25), rd = 0.07 * Dd + 2;
+      let sc = q.s - q.d * 0.6 - hazPenalty(h, x, y, rd) - treePen(h, x, y, rd) + (onFairway(h, x, y) ? 15 : 0) - Math.abs(a) * 0.05;
+      if (Math.abs(dw) > 1) sc -= 0.5 * hazPenalty(h, x + rr[0] * dw * 0.35, y + rr[1] * dw * 0.35, rd);                       // gust margin: a little extra push downwind
+      const rl = rollFor(Dd, cond); if (rl > 0) sc -= hazPenalty(h, x + dr[0] * rl, y + dr[1] * rl, 3) * 0.7;                  // keep firm rollout out of hazards
+      if (!best || sc > best.sc) best = { sc, x, y }; }
     L = [best.x, best.y]; }
   // aim point compensating crosswind + shot shape
   let dist = hyp(L[0] - B[0], L[1] - B[1]) || 1, d = [(L[0] - B[0]) / dist, (L[1] - B[1]) / dist];
@@ -367,7 +451,8 @@ function compute() {
   const lieF = lie === 'rough' ? (cond === 'wet' ? 0.10 : 0.07) : lie === 'bunker' && !greenside ? 0.10 : 0, wetF = cond === 'wet' && mode !== 'tee' ? 0.02 : 0, airF = airFrac(air);
   const tempAdj = distYd * airF, lieAdj = distYd * lieF, condAdj = distYd * wetF;
   if (lie === 'rough') notes.push('Rough: ~1 club extra / watch flyer'); else if (lie === 'bunker') notes.push(greenside ? 'Greenside bunker: splash, commit through the sand' : 'Fairway bunker: +10%, clean strike, extra club');
-  const plays = distYd + slopeAdj + windAdj + tempAdj + lieAdj + condAdj;
+  const crossAdj = distYd * 0.0015 * Math.abs(cross) + (Math.hypot(distYd, drift * YD) - distYd);   // crosswind: slightly shorter carry (~0.15 %/mph) + the longer, drifted flight path
+  const plays = distYd + slopeAdj + windAdj + crossAdj + tempAdj + lieAdj + condAdj;
   let roll = 0, rollWarn = ''; if (mode === 'tee') { roll = rollFor(dist, cond); if (roll > 0) { const e = [L[0] + d[0] * roll, L[1] + d[1] * roll], q = project(h.line, h.cum, e[0], e[1]);
     if (hazPenalty(h, e[0], e[1], 3) > 0) rollWarn = 'Firm: rollout (+' + fmt(dU(roll)) + ' ' + dUnit() + ') reaches a hazard'; else if (q.d > 32) rollWarn = 'Firm: rollout may run through the dogleg corner'; }
     notes.push(roll ? (roll > 0 ? 'Firm: +' : 'Wet: −') + fmt(Math.abs(dU(roll))) + ' ' + dUnit() + ' rollout' : ''); if (rollWarn) notes.push(rollWarn); }
@@ -382,8 +467,9 @@ function compute() {
   hz.sort((a, b) => a.near - b.near);
   const clubSel = (st.club && (clubs.find(k => k.n === st.club) || bag.find(k => k.n === st.club))) || rec, dsp = clubSel ? dispersion(clubSel.n, Math.min(dist, clubSel.c / YD), learned()) : dispersion('', dist, null);
   const biasAim = S.aimBias ? dsp.bias : 0, A2 = [A[0] - rv[0] * biasAim, A[1] - rv[1] * biasAim];   // start line: aim opposite the curve (fade -> aim left)
+  const av = S.aimBias ? A2 : A, al = hyp(av[0] - B[0], av[1] - B[1]) || 1, tree = treeCheck(h, B, [(av[0] - B[0]) / al, (av[1] - B[1]) / al], dist, zB, dz, clubSel ? clubSel.n : '');
   const gadv = h.slope ? greenAdvice(h, B) : null, tip = gadv && gadv.steep && hyp(B[0] - h.gc[0], B[1] - h.gc[1]) <= 140 && pr0(h, B) > 8 ? gadv : null;
-  st.calc = { mode, B, L, A, A2, dsp, biasAim, gadv, d, dist, distYd, dz, head, cross, windAdj, slopeAdj, tempAdj, lieAdj, condAdj, cond, lie, air, roll, rollWarn, greenside, tip, plays, rec, short, bear, drift, driftYd: drift * YD, pp, pinPt, hz, wind, notes: notes.filter(Boolean), zB, remRoute, clubs };
+  st.calc = { mode, B, L, A, A2, dsp, biasAim, gadv, d, dist, distYd, dz, head, cross, windAdj, slopeAdj, tempAdj, lieAdj, condAdj, cond, lie, air, roll, rollWarn, greenside, tip, plays, rec, short, bear, drift, driftYd: drift * YD, crossAdj, tree, shapeMul: shapeMul(cross), pp, pinPt, hz, wind, notes: notes.filter(Boolean), zB, remRoute, clubs };
 }
 
 /* ---------- map rendering ---------- */
@@ -483,7 +569,7 @@ function renderBg() {
   gs.setTransform(1, 0, 0, 1, 0, 0);
   // blurred + dimmed copy, revealed only outside the feathered hole corridor
   const far = document.createElement('canvas'); far.width = bw; far.height = bh; blurCanvas(sharp, far, 8);
-  const gf = far.getContext('2d'); gf.fillStyle = 'rgba(4,14,8,' + CORR.dim + ')'; gf.fillRect(0, 0, bw, bh);
+  const gf = far.getContext('2d'); gf.fillStyle = 'rgba(8,12,16,' + CORR.dim + ')'; gf.fillRect(0, 0, bw, bh);
   const gr = gf.createRadialGradient(bw / 2, bh / 2, Math.min(bw, bh) * 0.35, bw / 2, bh / 2, Math.hypot(bw, bh) * 0.6); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,.35)'); gf.fillStyle = gr; gf.fillRect(0, 0, bw, bh);
   gf.globalCompositeOperation = 'destination-out'; gf.drawImage(corridorMask(bw, bh, RS), 0, 0); gf.globalCompositeOperation = 'source-over';
   g.drawImage(sharp, 0, 0); g.drawImage(far, 0, 0); }
@@ -493,8 +579,8 @@ function chaikin(r, it = 2) { let p = r.length > 1 && r[0][0] === r[r.length - 1
 const smoothRings = f => f._sm || (f._sm = f.rings.map(r => chaikin(r)));
 function polyPath(c, rings) { c.beginPath(); for (const r of rings) { r.forEach((p, i) => { const [x, y] = xy2s(p[0], p[1]); i ? c.lineTo(x, y) : c.moveTo(x, y); }); c.closePath(); } }
 function label(c, txt, x, y, o = {}) { c.font = (o.w || '800') + ' ' + (o.sz || 13) + 'px -apple-system,Helvetica,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
-  const w = c.measureText(txt).width + 8; c.fillStyle = o.bg || 'rgba(0,0,0,.72)'; c.beginPath(); c.roundRect ? c.roundRect(x - w / 2, y - 10, w, 20, 6) : c.rect(x - w / 2, y - 10, w, 20); c.fill();
-  c.fillStyle = o.fg || '#fff'; c.fillText(txt, x, y + 1); }
+  const w = c.measureText(txt).width + 10; c.save(); c.fillStyle = o.bg || 'rgba(15,20,25,.82)'; c.beginPath(); c.roundRect ? c.roundRect(x - w / 2, y - 10, w, 20, 8) : c.rect(x - w / 2, y - 10, w, 20); c.fill(); c.lineWidth = 1; c.strokeStyle = 'rgba(255,255,255,.14)'; c.stroke(); c.restore();
+  c.fillStyle = o.fg || '#f8fafc'; c.fillText(txt, x, y + 1); }
 function drawGreenView(h) { const c = st.calc, gs = h.slope, adv = c.gadv || greenAdvice(h, c.B), F = C.features; const BRK = draw.BRK, arrowAt = draw.arrowAt;
   const [x0, x1, y0, y1] = bboxOf(h.gr[0]), step = 3.75; let n = 0, mx = 0;
   for (let x = x0 + step / 2; x < x1; x += step) for (let y = y0 + step / 2; y < y1; y += step) { if (!inPoly(x, y, h.gr) || edgeDist(h, x, y) < 0.9) continue;
@@ -502,22 +588,34 @@ function drawGreenView(h) { const c = st.calc, gs = h.slope, adv = c.gadv || gre
     if (q.pct < 0.25) { ctx.beginPath(); ctx.arc(sx, sy, 2, 0, 7); ctx.fillStyle = 'rgba(230,244,255,.7)'; ctx.fill(); continue; }
     arrowAt(sx, sy, (b0[0] - a0[0]) / l0, (b0[1] - a0[1]) / l0, Math.min(step * view.sc * 0.62, 14 + 14 * k), 1.8 + 1.4 * k, BRK(q.pct), .95); n++; mx = Math.max(mx, q.pct); }
   st.arrows = n;
-  if (adv) { const [rx, ry] = xy2s(adv.P[0], adv.P[1]), rr = adv.r * view.sc; ctx.save(); const gr = ctx.createRadialGradient(rx, ry, rr * .2, rx, ry, rr * 1.8); gr.addColorStop(0, 'rgba(70,255,120,.30)'); gr.addColorStop(.6, 'rgba(70,255,120,.14)'); gr.addColorStop(1, 'rgba(70,255,120,0)');
-    ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(rx, ry, rr * 1.8, 0, 7); ctx.fill(); ctx.shadowColor = '#3dff7a'; ctx.shadowBlur = 14; ctx.lineWidth = 3.5; ctx.strokeStyle = '#7dff9e'; ctx.beginPath(); ctx.arc(rx, ry, rr, 0, 7); ctx.stroke(); ctx.shadowBlur = 0;
+  if (adv) { const [rx, ry] = xy2s(adv.P[0], adv.P[1]), rr = adv.r * view.sc; ctx.save(); const gr = ctx.createRadialGradient(rx, ry, rr * .2, rx, ry, rr * 1.8); gr.addColorStop(0, 'rgba(234,179,8,.34)'); gr.addColorStop(.6, 'rgba(234,179,8,.16)'); gr.addColorStop(1, 'rgba(234,179,8,0)');
+    ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(rx, ry, rr * 1.8, 0, 7); ctx.fill(); ctx.shadowColor = '#eab308'; ctx.shadowBlur = 14; ctx.lineWidth = 3.5; ctx.strokeStyle = '#facc15'; ctx.beginPath(); ctx.arc(rx, ry, rr, 0, 7); ctx.stroke(); ctx.shadowBlur = 0;
     ctx.lineWidth = 1.5; ctx.strokeStyle = '#fff'; ctx.beginPath(); ctx.arc(rx, ry, rr * .12 + 2, 0, 7); ctx.stroke(); ctx.restore(); }
   const [px, py] = xy2s(h.gc[0], h.gc[1]); ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px, py - 24); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke(); ctx.beginPath(); ctx.moveTo(px, py - 24); ctx.lineTo(px + 14, py - 19); ctx.lineTo(px, py - 14); ctx.fillStyle = '#ff3b30'; ctx.fill(); ctx.beginPath(); ctx.arc(px, py, 3, 0, 7); ctx.fillStyle = '#000'; ctx.fill();
   const sbm = 10; ctx.fillStyle = '#fff'; ctx.fillRect(10, H - 8 - 3 - 50, sbm * view.sc, 3); ctx.font = '700 11px sans-serif'; ctx.textAlign = 'left'; ctx.fillText(sbm + ' m', 10, H - 8 - 56);
   const near = intelFor(h).bunkers.filter(b => b.bi.ok && b.bi.depth >= 0.3 && distToHaz({ haz: [{ kind: 'bunker', f: b.f }] }, h.gc[0], h.gc[1]) < 30).sort((a, b) => b.bi.depth - a.bi.depth)[0];
   const el = $('gcall'); if (el) el.textContent = (adv ? adv.text : 'No slope data for this green') + (near ? ' · ' + bunkerTxt(near.bi, 'Greenside bunker') : ''); }
+function treeBadge(x, y, h) { ctx.save(); ctx.font = '800 11px -apple-system,Helvetica,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; const t = h + 'm', w = ctx.measureText(t).width + 10;
+  ctx.fillStyle = 'rgba(15,20,25,.84)'; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x - w / 2, y - 9, w, 18, 9) : ctx.rect(x - w / 2, y - 9, w, 18); ctx.fill(); ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(212,168,75,.8)'; ctx.stroke(); ctx.fillStyle = '#f8fafc'; ctx.fillText(t, x, y + .5); ctx.restore(); }
+/* Hole View only: soft canopy shading + dashed outlines for the LiDAR tree clusters along this hole, with compact height badges on the tallest / most relevant ones */
+function drawTrees(h) { st.treeBadges = []; if (!TREES || !S.trees || st.greenView) return; const Z = treesFor(h); if (!Z.length) return;
+  ctx.save(); ctx.lineJoin = 'round';
+  for (const z of Z) { const sm = z._sm || (z._sm = [chaikin(z.ring)]), t = Math.min(1, z.h / 30); polyPath(ctx, sm); ctx.fillStyle = 'rgba(8,16,14,' + (0.10 + 0.20 * t).toFixed(2) + ')'; ctx.fill(); ctx.strokeStyle = 'rgba(248,250,252,' + (0.18 + 0.22 * t).toFixed(2) + ')'; ctx.lineWidth = 1; ctx.setLineDash([2, 4]); ctx.stroke(); }
+  ctx.setLineDash([]); const cands = Z.filter(z => z.h >= 12).map(z => ({ z, sc: z.h * Math.sqrt(z.a) / (1 + project(h.line, h.cum, z.c[0], z.c[1]).d / 20) })).sort((a, b) => b.sc - a.sc), placed = [];
+  for (const { z } of cands) { if (placed.length >= 6) break; const [sx, sy] = xy2s(z.c[0], z.c[1]);
+    if (sx < 20 || sx > W - 20 || sy < TOPPAD + 4 || sy > H - 66 || (sx < 215 && sy < 150) || (sx > W - 100 && sy < 120) || placed.some(q => hyp(q[0] - sx, q[1] - sy) < 56)) continue;
+    placed.push([sx, sy]); treeBadge(sx, sy, z.h); st.treeBadges.push(z.h); }
+  st.treePts = placed;
+  ctx.restore(); }
 function draw() {
   if (!C || !DEM || !st.ball || !st.calc || !W || st.anim) return; computeView(); renderBg();
   const h = curHole(), c = st.calc, F = C.features; ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.clearRect(0, 0, W, H); ctx.drawImage(bg, 0, 0, W, H);
   const fill = (rings, col, stroke, lw) => { polyPath(ctx, rings); ctx.fillStyle = col; ctx.fill('evenodd'); if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw || 1; ctx.stroke(); } };
   const AE = !!st.aerial;
   if (!AE) for (const i of h.n_fairway) fill(F.fairway[i].rings, 'rgba(120,230,100,.30)');
-  for (const i of h.n_tee) fill(F.tee[i].rings, AE ? 'rgba(60,200,90,.14)' : 'rgba(40,160,70,.85)', AE ? 'rgba(255,255,255,.55)' : '#0c4a1b', 1);
+  for (const i of h.n_tee) fill(F.tee[i].rings, AE ? 'rgba(255,255,255,.10)' : 'rgba(40,160,70,.85)', AE ? 'rgba(255,255,255,.6)' : '#0c4a1b', 1);
   for (const i of h.n_water) fill(F.water[i].rings, AE ? 'rgba(60,140,235,.18)' : 'rgba(60,140,235,.82)', '#bfe0ff', 1.5);
-  for (const i of h.n_green) fill(F.green[i].rings, AE ? (i === h.green ? 'rgba(80,240,100,.16)' : 'rgba(80,240,100,.06)') : (i === h.green ? 'rgba(80,240,100,.92)' : 'rgba(80,240,100,.5)'), AE ? 'rgba(255,255,255,.8)' : '#0d6a22', AE ? 1.2 : 1.5);
+  for (const i of h.n_green) fill(F.green[i].rings, AE ? (i === h.green ? 'rgba(255,255,255,.08)' : 'rgba(255,255,255,.04)') : (i === h.green ? 'rgba(80,240,100,.92)' : 'rgba(80,240,100,.5)'), AE ? 'rgba(255,255,255,.8)' : '#0d6a22', AE ? 1.2 : 1.5);
   { const it = intelFor(h); for (const b of it.bunkers) { const dep = b.bi.ok ? b.bi.depth : 0, tier = dep >= 1.2 ? 2 : dep >= 0.6 ? 1 : 0, sm = smoothRings(b.f);
       ctx.save(); polyPath(ctx, sm); ctx.fillStyle = AE ? 'rgba(255,236,170,.12)' : 'rgba(240,222,160,.96)'; ctx.fill('evenodd');   // depth-graded inner shadow, clipped to the curved shape
       if (dep > 0) { ctx.clip('evenodd'); ctx.lineJoin = 'round'; const a = [[.10, 5, .14, 1.6], [.18, 8, .24, 2.4], [.28, 11, .42, 3.4]][tier];
@@ -536,19 +634,20 @@ function draw() {
   const gs = h.slope, gl = c.gadv;
   const BRK = pct => pct < 1.5 ? '#e6f4ff' : pct < 3 ? '#ffc23d' : '#ff6b57';
   const arrowAt = (sx, sy, fx, fy, len, lw, col, al) => { const x1_ = sx - fx * len / 2, y1_ = sy - fy * len / 2, x2 = sx + fx * len / 2, y2 = sy + fy * len / 2, hx = len * .4, a1 = Math.atan2(fy, fx); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-    for (const pass of [0, 1]) { ctx.strokeStyle = pass ? col : 'rgba(6,40,14,.7)'; ctx.globalAlpha = pass ? al : 1; ctx.lineWidth = pass ? lw : lw + 1.8;
+    for (const pass of [0, 1]) { ctx.strokeStyle = pass ? col : 'rgba(15,20,25,.75)'; ctx.globalAlpha = pass ? al : 1; ctx.lineWidth = pass ? lw : lw + 1.8;
       ctx.beginPath(); ctx.moveTo(x1_, y1_); ctx.lineTo(x2, y2); ctx.moveTo(x2 - hx * Math.cos(a1 - .6), y2 - hx * Math.sin(a1 - .6)); ctx.lineTo(x2, y2); ctx.lineTo(x2 - hx * Math.cos(a1 + .6), y2 - hx * Math.sin(a1 + .6)); ctx.stroke(); } ctx.globalAlpha = 1; ctx.lineCap = 'butt'; };
-  draw.arrowAt = arrowAt; draw.BRK = BRK; if (st.greenView) { drawGreenView(h); return; }
+  draw.arrowAt = arrowAt; draw.BRK = BRK; st.treeBadges = []; if (st.greenView) { drawGreenView(h); return; }
+  drawTrees(h);
   // hole routing line
   ctx.setLineDash([6, 6]); ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 1.5; ctx.beginPath(); h.line.forEach((p, i) => { const [x, y] = xy2s(p[0], p[1]); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }); ctx.stroke(); ctx.setLineDash([]);
   // short dotted 100/150/200 arcs around the pin, parked to the side of the fairway (never on the aim line / target / HUD)
   const [px0, py0] = xy2s(c.pinPt[0], c.pinPt[1]), P_B = xy2s(c.B[0], c.B[1]), P_A = xy2s(c.A[0], c.A[1]), P_L = xy2s(c.L[0], c.L[1]);
   { const sd = (x, y, p, q) => { const dx = q[0] - p[0], dy = q[1] - p[1], l2 = dx * dx + dy * dy || 1, t = Math.max(0, Math.min(1, ((x - p[0]) * dx + (y - p[1]) * dy) / l2)); return hyp(x - p[0] - dx * t, y - p[1] - dy * t); };
     const pend = st.cur && hyp(st.cur.x - st.ball.x, st.cur.y - st.ball.y) > 3 ? xy2s(st.cur.x, st.cur.y) : null, mid = [(P_B[0] + P_L[0]) / 2 + 28, (P_B[1] + P_L[1]) / 2];
-    const rects = [[0, 0, 210, 132], [W - 112, 0, W, 96], [0, H - 66, 120, H], [W - 66, H - 98, W, H]]; // HUD+badge, chips, scale bar, north arrow
+    const rects = [[0, 0, 215, 150], [W - 112, 0, W, 96], [0, H - 66, 120, H], [W - 66, H - 98, W, H]]; // HUD+badge, chips, scale bar, north arrow
     const ok = (x, y, pad) => x > pad && x < W - pad && y > pad + 4 && y < H - pad && !rects.some(r => x > r[0] - pad / 2 && x < r[2] + pad / 2 && y > r[1] - pad / 2 && y < r[3] + pad / 2) &&
       sd(x, y, P_B, P_A) > 30 && sd(x, y, P_A, P_L) > 30 && hyp(x - P_L[0], y - P_L[1]) > 44 && hyp(x - P_B[0], y - P_B[1]) > 30 && hyp(x - mid[0], y - mid[1]) > 46 && hyp(x - px0, y - py0) > 40 &&
-      (!pend || (hyp(x - pend[0], y - pend[1]) > 34 && sd(x, y, P_B, pend) > 24));
+      (!pend || (hyp(x - pend[0], y - pend[1]) > 34 && sd(x, y, P_B, pend) > 24)) && !(st.treePts || []).some(q => hyp(x - q[0], y - q[1]) < 36);
     const placed = []; let pref = 1;
     for (const d of [100, 150, 200]) { const rm = isYd() ? d / YD : d, rs = rm * view.sc; if (rm > c.remRoute + 25 || rs < 30) continue;
       let lp = null; for (let i = 0; i < h.line.length - 1 && !lp; i++) { const a = h.line[i], b = h.line[i + 1], da = hyp(a[0] - c.pinPt[0], a[1] - c.pinPt[1]) - rm, db = hyp(b[0] - c.pinPt[0], b[1] - c.pinPt[1]) - rm;
@@ -562,7 +661,8 @@ function draw() {
       label(ctx, d + ' ' + dUnit(), cx, cy, { sz: 12 }); }
     st.arcs = placed.length; st.arcPts = placed; }
   // flag + tee
-  const [tx, ty] = xy2s(h.tee[0], h.tee[1]); ctx.beginPath(); ctx.arc(tx, ty, 6, 0, 7); ctx.fillStyle = '#ffd400'; ctx.fill(); ctx.strokeStyle = '#000'; ctx.lineWidth = 2; ctx.stroke();
+  const [tx, ty] = xy2s(h.tee[0], h.tee[1]), tcc = teeSel() ? teeCol(teeSel())[2] : '#eab308'; st.teeScreen = [tx, ty]; ctx.beginPath(); ctx.arc(tx, ty, 7, 0, 7); ctx.fillStyle = tcc; ctx.fill(); ctx.strokeStyle = '#0f1419'; ctx.lineWidth = 2.5; ctx.stroke();
+  ctx.beginPath(); ctx.arc(tx, ty, 10, 0, 7); ctx.strokeStyle = h.teeSrc === 'gps' ? '#38bdf8' : 'rgba(255,255,255,.9)'; ctx.lineWidth = 1.5; if (h.teeSrc === 'gps') ctx.setLineDash([3, 3]); ctx.stroke(); ctx.setLineDash([]);
   ctx.beginPath(); ctx.moveTo(px0, py0); ctx.lineTo(px0, py0 - 24); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
   ctx.beginPath(); ctx.moveTo(px0, py0 - 24); ctx.lineTo(px0 + 14, py0 - 19); ctx.lineTo(px0, py0 - 14); ctx.fillStyle = '#ff3b30'; ctx.fill();
   ctx.beginPath(); ctx.arc(px0, py0, 4, 0, 7); ctx.fillStyle = '#000'; ctx.fill();
@@ -574,14 +674,18 @@ function draw() {
     if (S.aimBias && Math.abs(c.biasAim) >= 0.7) { const [bx0, by0] = xy2s(c.B[0], c.B[1]), [a2x, a2y] = xy2s(c.A2[0], c.A2[1]); ctx.save(); ctx.setLineDash([7, 6]); ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(190,235,255,.7)'; ctx.beginPath(); ctx.moveTo(bx0, by0); ctx.lineTo(a2x, a2y); ctx.stroke(); ctx.setLineDash([]); ctx.fillStyle = 'rgba(190,235,255,.85)'; ctx.beginPath(); ctx.arc(a2x, a2y, 3.5, 0, 7); ctx.fill(); ctx.restore(); } }
   // aim line (ball -> aim point) and flight to landing target
   const [bx, by] = xy2s(c.B[0], c.B[1]), [ax, ay] = xy2s(c.A[0], c.A[1]), [lx, ly] = xy2s(c.L[0], c.L[1]);
-  ctx.lineWidth = 4; ctx.strokeStyle = '#ffd400'; ctx.shadowColor = '#000'; ctx.shadowBlur = 4; ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(ax, ay); ctx.stroke();
-  const ang = Math.atan2(ay - by, ax - bx); ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(ax - 14 * Math.cos(ang - .45), ay - 14 * Math.sin(ang - .45)); ctx.lineTo(ax - 14 * Math.cos(ang + .45), ay - 14 * Math.sin(ang + .45)); ctx.fillStyle = '#ffd400'; ctx.fill();
+  ctx.lineWidth = 4; ctx.strokeStyle = '#eab308'; ctx.shadowColor = '#000'; ctx.shadowBlur = 4; ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(ax, ay); ctx.stroke();
+  const ang = Math.atan2(ay - by, ax - bx); ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(ax - 14 * Math.cos(ang - .45), ay - 14 * Math.sin(ang - .45)); ctx.lineTo(ax - 14 * Math.cos(ang + .45), ay - 14 * Math.sin(ang + .45)); ctx.fillStyle = '#eab308'; ctx.fill();
   if (Math.hypot(ax - lx, ay - ly) > 4) { ctx.setLineDash([3, 5]); ctx.lineWidth = 3; ctx.strokeStyle = '#fff'; ctx.beginPath(); ctx.moveTo(ax, ay); ctx.quadraticCurveTo((ax + lx) / 2 + (lx - ax) * .0, (ay + ly) / 2, lx, ly); ctx.stroke(); ctx.setLineDash([]); }
   ctx.shadowBlur = 0;
+  if (Math.abs(c.drift) >= 0.8 && hyp(ax - lx, ay - ly) > 6) { const ga = Math.atan2(ly - ay, lx - ax), tip = [lx - 14 * Math.cos(ga), ly - 14 * Math.sin(ga)];   // wind-adjusted aim: where to point (AIM) vs where the ball finishes
+    ctx.save(); ctx.fillStyle = '#f8fafc'; ctx.beginPath(); ctx.moveTo(tip[0], tip[1]); ctx.lineTo(tip[0] - 9 * Math.cos(ga - .5), tip[1] - 9 * Math.sin(ga - .5)); ctx.lineTo(tip[0] - 9 * Math.cos(ga + .5), tip[1] - 9 * Math.sin(ga + .5)); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.arc(ax, ay, 6, 0, 7); ctx.fillStyle = 'rgba(15,20,25,.85)'; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = '#eab308'; ctx.stroke(); ctx.restore();
+    label(ctx, 'AIM ' + (c.drift > 0 ? '←' : '→') + ' ' + fmt(dU(Math.abs(c.drift))) + dUnit() + ' wind', ax, ay - 18, { sz: 11, fg: '#eab308' }); }
   // target marker
   ctx.lineWidth = 3; ctx.strokeStyle = '#ff9f0a'; ctx.beginPath(); ctx.arc(lx, ly, 12, 0, 7); ctx.stroke(); ctx.beginPath(); ctx.arc(lx, ly, 3, 0, 7); ctx.fillStyle = '#ff9f0a'; ctx.fill();
   [[-19, 0, -9, 0], [9, 0, 19, 0], [0, -19, 0, -9], [0, 9, 0, 19]].forEach(([a, b, cc, d]) => { ctx.beginPath(); ctx.moveTo(lx + a, ly + b); ctx.lineTo(lx + cc, ly + d); ctx.stroke(); });
-  label(ctx, fmt(dU(c.dist)) + dUnit(), (bx + lx) / 2 + 28, (by + ly) / 2, { fg: '#ffd400', sz: 14 });
+  label(ctx, fmt(dU(c.dist)) + dUnit(), (bx + lx) / 2 + 28, (by + ly) / 2, { fg: '#eab308', sz: 14 });
   // logged shot trail
   const hr = R.holes[S.hole];
   if (hr) hr.shots.forEach((sh, i) => { const [x1, y1] = xy2s(sh.fx, sh.fy), [x2, y2] = xy2s(sh.tx, sh.ty), last = i === hr.shots.length - 1;
@@ -596,18 +700,20 @@ function draw() {
     ctx.beginPath(); ctx.arc(cx, cy, 9, 0, 7); ctx.fillStyle = gps ? '#2f8cff' : '#fff'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = gps ? '#fff' : '#2f8cff'; ctx.stroke();
     label(ctx, fmt(dU(hyp(st.cur.x - st.ball.x, st.cur.y - st.ball.y))) + dUnit(), cx + 34, cy - 14, { fg: '#6bd0ff', sz: 13 }); }
   // current lie
-  if (hr && hr.shots.length) { ctx.beginPath(); ctx.arc(bx, by, 14, 0, 7); ctx.lineWidth = 3; ctx.strokeStyle = '#ffd400'; ctx.stroke(); } else { ctx.beginPath(); ctx.arc(bx, by, 7, 0, 7); ctx.fillStyle = '#fff'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = '#ffd400'; ctx.stroke(); }
+  if (hr && hr.shots.length) { ctx.beginPath(); ctx.arc(bx, by, 14, 0, 7); ctx.lineWidth = 3; ctx.strokeStyle = '#eab308'; ctx.stroke(); } else { ctx.beginPath(); ctx.arc(bx, by, 7, 0, 7); ctx.fillStyle = '#fff'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = '#eab308'; ctx.stroke(); }
   // north arrow (map is rotated)
   const na = -h.ang; ctx.save(); ctx.translate(W - 26, H - 62); ctx.rotate(na); ctx.beginPath(); ctx.moveTo(0, -16); ctx.lineTo(7, 6); ctx.lineTo(0, 1); ctx.lineTo(-7, 6); ctx.closePath(); ctx.fillStyle = '#fff'; ctx.fill(); ctx.restore();
   ctx.fillStyle = '#fff'; ctx.font = '700 11px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('N', W - 26 + Math.sin(na) * 24, H - 62 - Math.cos(na) * 24 + 4);
   // scale bar
   const sbm = view.sc * 50 > 40 ? 50 : 100; ctx.fillStyle = '#fff'; ctx.fillRect(10, H - 40, sbm * view.sc, 3); ctx.font = '700 11px sans-serif'; ctx.textAlign = 'left'; ctx.fillText(sbm + ' m', 10, H - 46);
+  if (st.pin && st.pin.p) { const [qx, qy] = xy2s(st.pin.p[0], st.pin.p[1]); st.pinScreen = [qx, qy]; ctx.save(); ctx.beginPath(); ctx.arc(qx, qy, 17, 0, 7); ctx.fillStyle = 'rgba(15,20,25,.5)'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = '#eab308'; ctx.stroke();
+    ctx.beginPath(); ctx.arc(qx, qy, 8, 0, 7); ctx.fillStyle = teeCol(st.pin.col)[2]; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#fff'; ctx.stroke(); ctx.restore(); }
 }
 
 /* ---------- UI render ---------- */
-function updateHeader() { const h = curHole(); $('hno').textContent = h.ref; $('hsub').textContent = 'Par ' + h.par + ' · ' + fmt(dU(h.len_m)) + ' ' + dUnit();
+function updateHeader() { const h = curHole(); $('hno').textContent = h.ref; $('hsub').textContent = 'Par ' + h.par + ' · ' + fmt(dU(dispLen(h))) + ' ' + dUnit(); renderWindPill();
   const m = summ(); $('scorechip').innerHTML = m.thru ? relStr(m.d) + ' thru ' + m.thru : 'Score –'; }
-function breakdown(c) { const u = v => sg(dU(v / YD)), parts = [u(c.slopeAdj) + ' slope', u(c.windAdj) + ' wind'], r = v => Math.round(dU(v / YD)) !== 0;
+function breakdown(c) { const u = v => sg(dU(v / YD)), parts = [u(c.slopeAdj) + ' slope', u(c.windAdj + c.crossAdj) + ' wind'], r = v => Math.round(dU(v / YD)) !== 0;
   if (r(c.tempAdj)) parts.push(u(c.tempAdj) + (c.air.c >= 21 ? ' warm' : c.air.c <= 19 ? ' cold' : ' air')); if (r(c.lieAdj)) parts.push(u(c.lieAdj) + ' ' + c.lie); if (r(c.condAdj)) parts.push(u(c.condAdj) + ' ' + c.cond);
   return parts.join(' '); }
 function cls(v) { return v > 0.5 ? 'up' : v < -0.5 ? 'down' : ''; }
@@ -616,7 +722,8 @@ function detailsHTML() {
   const side = c.cross >= 0 ? 'right' : 'left', aimOff = -(c.drift + c.biasAim), aimSide = aimOff >= 0 ? 'right' : 'left';
   let html = '<div class="card" style="margin:0 0 8px"><div class="row"><span>Distance to ' + (c.mode === 'target' ? 'target' : c.mode === 'tee' ? 'landing spot' : 'middle of green') + '</span><b>' + fmt(dU(c.dist)) + ' ' + dUnit() + '</b></div>' +
     '<div class="row"><span>Elevation ' + (c.dz >= 0 ? 'rise' : 'drop') + '</span><b class="' + cls(c.dz) + '">' + sg(c.dz, 1) + ' m → ' + sg(dU(c.slopeAdj / YD)) + ' ' + dUnit() + '</b></div>' +
-    '<div class="row"><span>Wind / air</span><b class="' + cls(c.windAdj + c.tempAdj) + '">' + sg(dU((c.windAdj + c.tempAdj) / YD)) + ' ' + dUnit() + '</b></div>' +
+    '<div class="row"><span>Wind / air</span><b class="' + cls(c.windAdj + c.crossAdj + c.tempAdj) + '">' + sg(dU((c.windAdj + c.crossAdj + c.tempAdj) / YD)) + ' ' + dUnit() + '</b></div>' +
+    '<div class="row"><span>Wind ' + compass(c.wind.from) + ' · ' + (c.head >= 0 ? 'head ' : 'tail ') + fmt(wU(Math.abs(c.head) / MPH)) + ' · cross ' + fmt(wU(Math.abs(c.cross) / MPH)) + ' ' + wUnit() + '</span><b>' + (Math.abs(c.drift) < 0.5 ? 'no drift' : fmt(dU(Math.abs(c.drift))) + ' ' + dUnit() + (c.drift > 0 ? ' R' : ' L')) + '</b></div>' + (c.tree ? '<div class="row"><span class="' + (c.tree.kind === 'tough' ? 'up' : '') + '">' + c.tree.text + '</span></div>' : '') +
     '<div class="row"><span>Course ' + cap(c.cond) + ' · Lie ' + cap(c.lie) + '</span><b class="' + cls(c.lieAdj + c.condAdj) + '">' + sg(dU((c.lieAdj + c.condAdj) / YD)) + ' ' + dUnit() + '</b></div>' +
     '<div class="row"><span>Aim ' + (S.aimBias && S.shape !== 'straight' ? '(' + SHAPES[S.shape] + ') ' : '') + '</span><b>' + (Math.abs(aimOff) < 1 ? 'at target' : fmt(Math.abs(dU(aimOff))) + ' ' + dUnit() + ' ' + aimSide) + '</b></div>' +
     '<div class="row"><span>Bearing</span><b>' + fmt(c.bear) + '°</b></div>' +
@@ -640,9 +747,13 @@ function updatePanel() {
   const ln = c.notes.find(x => /^(Rough|Greenside|Fairway bunker)/.test(x)); if (ln) lines.push('<div class="nt lie">' + ln + '</div>');
   if (c.mode === 'tee') { if (c.roll) lines.push('<div class="' + (c.rollWarn ? 'warn' : 'nt') + '">' + (c.roll > 0 ? 'Firm: +' : 'Wet: −') + fmt(Math.abs(dU(c.roll))) + ' ' + dUnit() + ' rollout' + (c.rollWarn ? ' · ' + c.rollWarn.replace(/^Firm: /, '').replace(/^rollout /, '') : '') + '</div>'); }
   else { const a = c.notes.find(x => /^(Firm: land|Wet:)/.test(x)); if (a) lines.push('<div class="nt">' + a + '</div>'); }
-  const nb = $('notes'); const pri = lines.find(l => /class="(tip|warn|nt lie)"/.test(l)) || lines[0]; nb.innerHTML = pri || ''; nb.style.display = pri ? 'block' : 'none';
+  const sh_ = c.shapeMul > 1.04 ? ' · ' + SHAPES[S.shape].toLowerCase() + ' rides the wind' : c.shapeMul < 0.96 ? ' · ' + SHAPES[S.shape].toLowerCase() + ' held by wind' : '';
+  const wl = Math.abs(c.drift) >= 1.5 ? '<div class="nt wnd">Wind ' + (c.cross >= 0 ? 'L→R ' : 'R→L ') + fmt(wU(Math.abs(c.cross) / MPH)) + ' ' + wUnit() + ' · aim ' + fmt(dU(Math.abs(c.drift))) + ' ' + dUnit() + (c.drift > 0 ? ' left' : ' right') + sh_ + '</div>' : '';
+  const nb = $('notes'); const pri = lines.find(l => /class="(tip|warn|nt lie)"/.test(l)) || lines[0], out = [];
+  if (c.tree) out.push('<div class="tr ' + c.tree.kind + '">' + c.tree.text + '</div>'); if (pri) out.push(pri); else if (wl) out.push(wl);
+  nb.innerHTML = out.slice(0, 2).join(''); nb.style.display = out.length ? 'block' : 'none';
   const b = $('badge'), cu = st.cur; const msg = st.test ? 'TAP MODE · ball placed by tap' : st.place === 'target' ? 'Tap sets TARGET' : cu && cu.src === 'gps' ? 'GPS ±' + Math.round(cu.acc || 0) + ' m' : (st.gps ? 'GPS off course · tap map' : 'No GPS fix · tap map to place ball');
-  b.style.display = msg ? 'block' : 'none'; b.style.top = c.tip && c.tip.hint ? '82px' : '58px'; b.style.bottom = 'auto'; b.textContent = msg;
+  b.style.display = msg ? 'block' : 'none'; b.textContent = msg; renderTeePill();
   // control row
   const club = st.club || (c.rec ? c.rec.n : '–'); $('clubname').textContent = club + (!st.club && c.short ? '+' : '');
   const n = ho.shots.length + 1, mv = st.cur ? hyp(st.cur.x - st.ball.x, st.cur.y - st.ball.y) : 0;
@@ -661,10 +772,38 @@ const compass = d => ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'][Math.round(d /
 function update() { if (!C || !DEM || !st.ball) return; if (st.greenView && st.gvKey !== CID + ':' + S.hole) st.greenView = false; $('mapwrap').classList.toggle('gv', !!st.greenView); compute(); updateHeader(); updatePanel(); draw(); if ($('v-score').classList.contains('active')) renderScore(); }
 S.zoom = 'hole';
 
+/* ---------- v13: wind pill / wind sheet, tee card, admin tee-pin tool ---------- */
+const holeBearing = h => (h.ang * 180 / Math.PI + 360) % 360;
+function renderWindPill() { const el = $('windpill'); if (!el || !HOLES.length) return; const w = windNow(), h = curHole(), none = w.src === 'none', man = S.windMode === 'manual' || /manual/.test(w.src), live = !man && st.wxStatus === 'live' && !!st.wx;
+  $('warr').style.transform = 'rotate(' + (((w.from + 180) - holeBearing(h) + 360) % 360).toFixed(0) + 'deg)'; $('wtxt').textContent = none ? '– ' + wUnit() : fmt(wU(w.ms)) + ' ' + wUnit();
+  el.className = 'windpill ' + (none ? 'none' : man ? 'man' : live ? 'live' : 'stale'); el.title = none ? 'Wind: no data yet' : (man ? 'Manual wind' : live ? 'Live wind' : 'Wind (' + w.src + ')') + ' from ' + compass(w.from); }
+function openWind() { sh = { t: 'wind' }; const w = windNow(), c = st.calc, h = curHole(), man = S.windMode === 'manual' || /manual/.test(w.src), age = st.wx ? Math.round((Date.now() - st.wx.t) / 60000) : null;
+  const status = man ? 'Manual' : st.wxStatus === 'live' ? 'Live · ' + age + ' min ago' : st.wxStatus || 'no data', rel = ((w.from + 180) - holeBearing(h) + 360) % 360;
+  openSheet('<h2>Wind <small class="dim">' + esc(status) + '</small></h2><div class="wbig"><span class="warr big" style="transform:rotate(' + rel.toFixed(0) + 'deg)">↑</span><div><b id="wbigv">' + fmt(wU(w.ms)) + ' ' + wUnit() + '</b><small>' + (w.gust != null && !man ? 'gusts ' + fmt(wU(w.gust)) + ' ' + wUnit() + ' · ' : '') + 'from ' + compass(w.from) + '</small></div></div>' +
+    (c ? '<div class="row"><span>This shot</span><b>' + (c.head >= 0 ? 'Head ' : 'Tail ') + fmt(wU(Math.abs(c.head) / MPH)) + ' · Cross ' + fmt(wU(Math.abs(c.cross) / MPH)) + ' ' + (c.cross >= 0 ? 'L→R' : 'R→L') + '</b></div>' +
+      '<div class="row"><span>Aim for wind' + (S.shape !== 'straight' ? ' + ' + SHAPES[S.shape].toLowerCase() : '') + '</span><b>' + (Math.abs(c.drift) < 0.5 ? 'at target' : fmt(dU(Math.abs(c.drift))) + ' ' + dUnit() + (c.drift > 0 ? ' left' : ' right')) + '</b></div>' : '') +
+    '<div class="grid g2"><button data-act="wx-refresh">↻ Refresh live</button><button data-act="wx-mode" data-m="' + (man ? 'auto' : 'manual') + '" class="sec">' + (man ? 'Use live wind' : 'Override manually') + '</button></div>' +
+    (man ? '<div class="ctl"><label>Speed</label><input type="range" id="wsp2" min="0" max="' + (isYd() ? 40 : 60) + '" step="1" value="' + Math.round(wU(S.manual.ms)) + '"><span class="val" id="wsp2v">' + fmt(wU(S.manual.ms)) + ' ' + wUnit() + '</span></div><div class="ctl"><label>From</label><input type="range" id="wdir2" min="0" max="359" step="5" value="' + Math.round(S.manual.dir) + '"><span class="val" id="wdir2v">' + Math.round(S.manual.dir) + '°</span></div>' +
+      '<div class="compass">' + ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'].map((n, i) => '<button data-act="wx-dir" data-d="' + i * 45 + '" class="' + (Math.round(S.manual.dir / 45) % 8 === i ? 'on' : '') + '">' + n + '</button>').join('') + '</div>' : '') + '<button class="sec" data-act="close" style="margin-top:8px">Close</button>'); }
+function teeCardHtml() { const h = curHole(), av = teesAvail(), sel = teeSel(), adm = isAdmin(), pins = pinsOf()[h.ref] || {};
+  const chips = '<button data-act="tee" data-c="" class="tc ' + (!sel ? 'on' : '') + '">Mapped</button>' + av.map(t => '<button data-act="tee" data-c="' + t[0] + '" class="tc ' + (sel === t[0] ? 'on' : '') + '"><i style="background:' + t[2] + '"></i>' + t[1] + (pins[t[0]] ? '<em>•</em>' : '') + '</button>').join('');
+  return '<div class="card teecard" id="teecard"><h3>TEE · ' + (h.teeSrc === 'gps' ? 'set from your GPS' : h.teeSrc === 'pin' ? cap(sel) + ' (pinned)' : sel ? cap(sel) : 'mapped position') + '</h3><div class="tchips">' + chips + '</div>' +
+    '<div class="grid g2"><button data-act="tee-gps" class="sec">📍 Tee from my GPS</button><button data-act="tee-reset" class="sec"' + (h.teeSrc === 'gps' ? '' : ' disabled') + '>Reset to mapped</button>' + (adm ? '<button data-act="pin-start" class="sec" id="pin-start">📌 Pin tee pad</button><button data-act="pin-export" class="sec" id="pin-export">⤓ Export tee pins</button>' : '') + '</div></div>'; }
+function renderTeePill() { const el = $('teepill'); if (!el) return; const h = curHole(), ho = hdOf(S.hole), show = !st.greenView && !st.pin && !ho.done && !ho.shots.length && !!st.ball && st.ball.src === 'tee';
+  el.hidden = !show; if (!show) return; const near = st.gpsValid && st.gps && hyp(st.gps.x - h.tee0[0], st.gps.y - h.tee0[1]) < 30 && st.gps.acc <= 15;
+  if (h.teeSrc === 'gps') { el.className = 'teepill set'; el.textContent = '📍 GPS tee · tap to reset'; } else { el.className = 'teepill' + (near ? ' hot' : ''); el.textContent = '📍 Tee from my GPS'; } }
+function startPin() { if (!isAdmin()) return; const h = curHole(), col = teeSel() || 'blue'; st.pin = { col, p: ((pinsOf()[h.ref] || {})[col] || h.tee0).slice(), drag: false }; cv.style.touchAction = 'none'; renderPinbar(); update(); }
+function endPin() { if (!st.pin) return; st.pin = null; cv.style.touchAction = ''; renderPinbar(); update(); }
+function renderPinbar() { const b = $('pinbar'), pn = st.pin; if (!b) return; b.hidden = !pn; $('lcol').style.display = pn ? 'none' : ''; if (!pn) return;
+  b.innerHTML = '<div class="pbh"><div class="pbt"><b>PIN TEE · HOLE ' + S.hole + '</b><small>Tap or drag onto the tee pad</small></div><div class="pbb"><button data-pa="reset" class="sec">Clear</button><button data-pa="done" class="primary2">Done</button></div></div><div class="tchips">' + TEE_COLOURS.map(t => '<button data-pc="' + t[0] + '" class="tc ' + (pn.col === t[0] ? 'on' : '') + '"><i style="background:' + t[2] + '"></i>' + t[1] + '</button>').join('') + '</div>'; }
+function pinSave() { const pn = st.pin; if (!pn) return; saveTeePin(S.hole, pn.col, pn.p); renderPinbar(); update(); toast(teeCol(pn.col)[1] + ' tee saved · hole ' + S.hole + ' now ' + fmt(dU(dispLen(curHole()))) + ' ' + dUnit()); }
+function openTeeExport() { if (!isAdmin()) return; const j = JSON.stringify(teeExport(), null, 1); sh = { t: 'teex' };
+  openSheet('<h2>Tee pins · ' + esc(curCourse().name) + '</h2><div class="dim" style="font-size:13px;margin-bottom:6px">Saved on this device only. Merge each <b>tee_pins</b> into the matching hole of course.json.</div><textarea id="teejson" class="teejson" readonly spellcheck="false">' + esc(j) + '</textarea><div class="grid g2"><button data-act="tee-copy" class="primary2">Copy JSON</button><button data-act="tee-dl" class="sec">Download</button></div><button class="sec" data-act="close" style="margin-top:8px">Close</button>'); }
+
 /* ---------- Wind / bag / options views ---------- */
 function renderWind() { const el = $('windcard'); if (!el) return; const auto = S.windMode === 'auto', spMax = isYd() ? 40 : 60;
   el.innerHTML = '<div class="ctl"><label>Wind</label><div class="seg"><button data-wm="auto" class="' + (auto ? 'on' : '') + '">Live</button><button data-wm="manual" class="' + (!auto ? 'on' : '') + '">Manual</button></div></div>' +
-    (auto ? '' : '<div class="ctl"><label>Speed</label><input type="range" id="wsp" min="0" max="' + spMax + '" step="1" value="' + Math.round(wU(S.manual.ms)) + '"><span class="val" id="wspv">' + fmt(wU(S.manual.ms)) + ' ' + wUnit() + '</span></div>' +
+    '<div class="ctl"><button id="btn-wxr" class="sec" style="flex:1">↻ Refresh live wind</button></div>' + (auto ? '' : '<div class="ctl"><label>Speed</label><input type="range" id="wsp" min="0" max="' + spMax + '" step="1" value="' + Math.round(wU(S.manual.ms)) + '"><span class="val" id="wspv">' + fmt(wU(S.manual.ms)) + ' ' + wUnit() + '</span></div>' +
       '<div class="ctl"><label>From</label><input type="range" id="wdir" min="0" max="359" step="5" value="' + S.manual.dir + '"><span class="val" id="wdirv">' + Math.round(S.manual.dir) + '°</span></div>' +
       '<div class="compass">' + ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'].map((n, i) => '<button data-cd="' + i * 45 + '" class="' + (Math.round(S.manual.dir / 45) % 8 === i ? 'on' : '') + '">' + n + '</button>').join('') + '</div>');
 }
@@ -687,7 +826,7 @@ function renderBag() { const rc = st.calc && st.calc.rec;
     '<div class="ctl"><button id="btn-bagreset">Reset default bag</button></div>'; }
 function renderOpts() { $('optcard').innerHTML = '<div class="ctl"><label>Units</label><div class="seg"><button data-u="yd" class="' + (isYd() ? 'on' : '') + '">Yards</button><button data-u="m" class="' + (!isYd() ? 'on' : '') + '">Metres</button></div></div>' +
   '<div class="ctl"><label>Auto hole</label><div class="seg"><button data-ah="1" class="' + (S.autoHole ? 'on' : '') + '">GPS picks hole</button><button data-ah="0" class="' + (!S.autoHole ? 'on' : '') + '">Manual</button></div></div>' +
-  '<div class="dim" style="font-size:13px">Plays like = distance + 1 yd per m of rise + wind (1%/mph headwind, 0.5%/mph tailwind) + air (≈0.18%/°C vs 20°C, small pressure term) + lie (rough 7%/10% wet, fairway bunker 10%) + wet approach 2%. Crosswind drift ≈ 0.6% of distance per mph. Not field-verified.</div>'; }
+  '<div class="dim" style="font-size:13px">Plays like = distance + 1 yd per m of rise + wind (1%/mph headwind, 0.5%/mph tailwind) + air (≈0.18%/°C vs 20°C, small pressure term) + lie (rough 7%/10% wet, fairway bunker 10%) + wet approach 2%. Crosswind drift ≈ 0.6% of distance per mph (a left-to-right wind amplifies a fade and holds a draw; right-to-left does the reverse), plus ~0.15%/mph carry loss; gusts add 20% of the excess. Not field-verified.</div>'; }
 function renderSetup() { renderCond(); renderWind(); renderBag(); renderOpts(); }
 
 /* ---------- green view (smooth zoom: the old frame is scaled/translated toward the new view, then the sharp render replaces it) ---------- */
@@ -696,7 +835,7 @@ function setGreenView(on) { on = !!on; if (on === !!st.greenView || st.anim || !
   st.greenView = on; st.gvKey = CID + ':' + S.hole; $('mapwrap').classList.toggle('gv', on); computeView(); const n = Object.assign({}, view); st.anim = true; const t0 = performance.now(), D = 340;
   const done = () => { st.anim = false; st.bgKey = ''; update(); };
   const step = now => { let t = Math.min(1, (now - t0) / D); const e = t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2, sc = o.sc * Math.pow(n.sc / o.sc, e), cu = o.cu + (n.cu - o.cu) * e, cvv = o.cv + (n.cv - o.cv) * e, yc = o.yc + (n.yc - o.yc) * e, k = sc / o.sc;
-    ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.fillStyle = '#07130b'; ctx.fillRect(0, 0, W, H); ctx.save(); ctx.setTransform(DPR * k, 0, 0, DPR * k, DPR * (W / 2 - k * W / 2 + (o.cu - cu) * sc), DPR * (yc - k * o.yc - (o.cv - cvv) * sc)); ctx.drawImage(snap, 0, 0, W, H); ctx.restore();
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.fillStyle = '#0f1419'; ctx.fillRect(0, 0, W, H); ctx.save(); ctx.setTransform(DPR * k, 0, 0, DPR * k, DPR * (W / 2 - k * W / 2 + (o.cu - cu) * sc), DPR * (yc - k * o.yc - (o.cv - cvv) * sc)); ctx.drawImage(snap, 0, 0, W, H); ctx.restore();
     if (t < 1) requestAnimationFrame(step); else done(); };
   try { requestAnimationFrame(step); } catch (e) { done(); } }
 const h_ok = () => !!(C && HOLES.length && st.calc);
@@ -704,7 +843,7 @@ const gvToggle = () => setGreenView(!st.greenView);
 
 /* ---------- events ---------- */
 function curFromGps() { return st.gpsValid && st.gps && !st.test ? { x: st.gps.x, y: st.gps.y, src: 'gps', acc: st.gps.acc } : null; }
-function setHole(n) { const NH = HOLES.length || 18; S.hole = ((n - 1 + NH) % NH) + 1; saveS(); st.lie = 'fairway'; st.lieMan = null; st.target = null; st.club = null; st.bgKey = ''; st.test = false;
+function setHole(n) { if (st.pin) { st.pin = null; cv.style.touchAction = ''; renderPinbar(); } const NH = HOLES.length || 18; S.hole = ((n - 1 + NH) % NH) + 1; saveS(); st.lie = 'fairway'; st.lieMan = null; st.target = null; st.club = null; st.bgKey = ''; st.test = false;
   st.ball = lieOf(S.hole); st.cur = curFromGps(); update(); }
 function useGps(p) {
   lastLL = [p.coords.latitude, p.coords.longitude];
@@ -749,7 +888,7 @@ function openMore() { const o = hdOf(S.hole), s = o.shots[o.shots.length - 1]; s
     '<button data-act="fin" class="sec">' + (o.done ? 'Edit Score' : 'On Green / Finish') + '</button><button data-act="place">Map tap: ' + (st.place === 'ball' ? 'Ball' : 'Target') + '</button>' +
     '<button data-act="clrc">↺ Reset ball pos</button><button data-act="clrt">✕ Clear target</button>' +
     '<button data-act="zoom">Zoom: ' + (S.zoom === 'shot' ? 'Shot' : 'Hole') + '</button>' + (s ? '<button data-act="bad">' + (s.bad ? '✓ Last shot bad' : 'Last shot: Bad') + '</button>' : '<span></span>') + '</div>' +
-    '<div class="grid g2"><button class="sec" data-act="green">Green slope</button><button class="sec" data-act="lidar">LiDAR bunkers: ' + (S.lidarBunkers ? 'On' : 'Off') + '</button></div>' + detailsHTML() + '<button class="sec" data-act="close" style="margin-top:8px">Close</button>'); }
+    '<div class="grid g2"><button class="sec" data-act="green">Green slope</button><button class="sec" data-act="lidar">LiDAR bunkers: ' + (S.lidarBunkers ? 'On' : 'Off') + '</button>' + (TREES ? '<button class="sec" data-act="trees">Trees: ' + (S.trees ? 'On' : 'Off') + '</button>' : '') + '<button class="sec" data-act="wind">Wind &amp; drift</button></div>' + teeCardHtml() + detailsHTML() + '<button class="sec" data-act="close" style="margin-top:8px">Close</button>'); }
 function openHoles() { sh = { t: 'holes' };
   openSheet('<h2>Pick hole</h2><button class="crsrow" data-act="courses" aria-label="Switch course"><span>Course</span><b>' + curCourse().name + ' ▾</b></button><div class="grid g6">' + HOLES.map(h => '<button data-act="hole" data-n="' + h.ref + '" class="' + (h.ref === S.hole ? 'on ' : '') + (hdOf(h.ref).done ? 'done' : '') + '">' + h.ref + '<br><small>' + (hdOf(h.ref).done ? hdOf(h.ref).strokes : 'P' + h.par) + '</small></button>').join('') + '</div><button class="sec" data-act="close">Close</button>'); }
 function openFinish(n) { const o = hdOf(n), h = HOLES[n - 1], putts = o.done ? (o.putts || 0) : 2, base = o.done ? o.strokes - (o.putts || 0) : o.shots.length + o.pen;
@@ -773,6 +912,18 @@ function sheetClick(e) { const pr = e.target.closest('[data-creg]'); if (pr) { c
   else if (a === 'place') { st.place = st.place === 'ball' ? 'target' : 'ball'; closeSheet(); update(); }
   else if (a === 'green') { closeSheet(); setGreenView(true); }
   else if (a === 'lidar') { S.lidarBunkers = !S.lidarBunkers; saveS(); HOLES.forEach(h => { delete h._adv; }); closeSheet(); update(); toast('LiDAR bunkers ' + (S.lidarBunkers ? 'on' : 'off')); }
+  else if (a === 'trees') { S.trees = !S.trees; saveS(); closeSheet(); update(); toast('Tree canopy ' + (S.trees ? 'on' : 'off')); }
+  else if (a === 'wind') openWind();
+  else if (a === 'wx-refresh') { toast('Refreshing wind…'); fetchWind(true); }
+  else if (a === 'wx-mode') { if (t.dataset.m === 'manual') { const w = windNow(); S.manual = { ms: w.ms, dir: w.from }; S.windMode = 'manual'; } else S.windMode = 'auto'; saveS(); update(); openWind(); }
+  else if (a === 'wx-dir') { S.manual.dir = +t.dataset.d; S.windMode = 'manual'; saveS(); update(); openWind(); }
+  else if (a === 'tee') { S.teeBy[CID] = t.dataset.c || ''; saveS(); applyAllTees(); update(); openMore(); }
+  else if (a === 'tee-gps') { closeSheet(); teeFromGps(); }
+  else if (a === 'tee-reset') { closeSheet(); resetTee(); }
+  else if (a === 'pin-start') { closeSheet(); startPin(); }
+  else if (a === 'pin-export') openTeeExport();
+  else if (a === 'tee-copy') { const ta = $('teejson'); ta.select(); try { navigator.clipboard.writeText(ta.value).then(() => toast('Tee pins copied'), () => document.execCommand('copy')); } catch (e) { try { document.execCommand('copy'); } catch (_) {} } }
+  else if (a === 'tee-dl') { const b = new Blob([$('teejson').value], { type: 'application/json' }), l = document.createElement('a'); l.href = URL.createObjectURL(b); l.download = 'kaddify-tee-pins-' + CID + '.json'; document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(l.href), 4000); }
   else if (a === 'zoom') { S.zoom = S.zoom === 'hole' ? 'shot' : 'hole'; closeSheet(); update(); }
   else if (a === 'bad') { closeSheet(); const n = hdOf(S.hole).shots.length; if (n) toggleBad(S.hole, n - 1); }
   else if (a === 'clrt') { st.target = null; closeSheet(); update(); }
@@ -815,9 +966,16 @@ function scoreClick(e) { const bb = e.target.closest('[data-bad]'); if (bb) { co
 function wire() {
   $('prev').onclick = () => setHole(S.hole - 1); $('next').onclick = () => setHole(S.hole + 1);
   $('hpick').onclick = openHoles; $('cpill').onclick = openCourses;
+  $('windpill').onclick = openWind; $('teepill').onclick = () => { if (curHole().teeSrc === 'gps') resetTee(); else teeFromGps(); };
+  $('pinbar').addEventListener('click', e => { const t = e.target.closest('button'); if (!t || !st.pin) return; const h = curHole();
+    if (t.dataset.pc) { st.pin.col = t.dataset.pc; st.pin.p = ((pinsOf()[h.ref] || {})[t.dataset.pc] || h.tee0).slice(); renderPinbar(); draw(); } else if (t.dataset.pa === 'done') endPin(); else if (t.dataset.pa === 'reset') { clearTeePin(S.hole, st.pin.col); st.pin.p = h.tee0.slice(); renderPinbar(); update(); toast(teeCol(st.pin.col)[1] + ' pin cleared'); } });
+  const pinXY = e => { const r = cv.getBoundingClientRect(); return s2xy(e.clientX - r.left, e.clientY - r.top); };
+  cv.addEventListener('pointerdown', e => { if (!st.pin || st.anim) return; st.pin.drag = true; try { cv.setPointerCapture(e.pointerId); } catch (_) {} st.pin.p = pinXY(e); draw(); e.preventDefault(); });
+  cv.addEventListener('pointermove', e => { if (st.pin && st.pin.drag) { st.pin.p = pinXY(e); draw(); } });
+  const pinUp = () => { if (st.pin && st.pin.drag) { st.pin.drag = false; pinSave(); } }; cv.addEventListener('pointerup', pinUp); cv.addEventListener('pointercancel', pinUp);
   document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => showTab(b.dataset.tab));
   $('gback').onclick = () => setGreenView(false);
-  cv.addEventListener('click', e => { if (st.anim || st.greenView) return; const r = cv.getBoundingClientRect(), [x, y] = s2xy(e.clientX - r.left, e.clientY - r.top);
+  cv.addEventListener('click', e => { if (st.anim || st.greenView || st.pin) return; const r = cv.getBoundingClientRect(), [x, y] = s2xy(e.clientX - r.left, e.clientY - r.top);
     if (h_ok() && (inPoly(x, y, curHole().gr) || edgeDist(curHole(), x, y) < 1.5)) return setGreenView(true);
     const hb = bunkerAt(curHole(), x, y) || null, hl = !hb && S.lidarBunkers ? lidarAt(curHole(), x, y) : null;
     if (st.place === 'ball') { st.cur = { x, y, src: 'tap' }; st.test = true; } else st.target = { x, y }; autoLie(); update();
@@ -830,13 +988,15 @@ function wire() {
   $('btn-cond').onclick = () => { const cur = condNow(); S.cond = CONDS[(CONDS.indexOf(cur) + 1) % 3]; saveS(); update(); };
   $('btn-more').onclick = openMore;
   $('sheet').addEventListener('click', sheetClick);
-  $('sheet').addEventListener('input', e => { if (e.target.id === 'crsq') { cq = e.target.value; const l = $('crsl'); if (l) l.innerHTML = crsListHtml(); } });
+  $('sheet').addEventListener('input', e => { const id = e.target.id;
+    if (id === 'wsp2' || id === 'wdir2') { if (id === 'wsp2') { S.manual.ms = isYd() ? e.target.value / MPH : e.target.value / 3.6; $('wsp2v').textContent = e.target.value + ' ' + wUnit(); } else { S.manual.dir = +e.target.value; $('wdir2v').textContent = e.target.value + '°'; } S.windMode = 'manual'; saveS(); update(); return; }
+    if (e.target.id === 'crsq') { cq = e.target.value; const l = $('crsl'); if (l) l.innerHTML = crsListHtml(); } });
   $('v-score').addEventListener('click', scoreClick);
   const setup = $('v-setup');
   setup.addEventListener('click', e => { const t = e.target.closest('button'); if (!t) return; const d = t.dataset;
     if (d.act === 'courses') { openCourses(); return; } else if (d.act === 'offline') { saveOffline(); return; }
     if (d.course) { switchCourse(d.course, true); return; } else if (d.cond) { S.cond = d.cond; } else if (d.tm) { S.tempMode = d.tm; } else if (d.wm) { S.windMode = d.wm; } else if (d.hr) { S.hourIdx = d.hr === 'live' ? null : +d.hr; } else if (d.cd) { S.manual.dir = +d.cd; } else if (d.learn) { S.learn = d.learn === '1'; }
-    else if (d.shape) { S.shape = d.shape; } else if (d.aim) { S.aimBias = d.aim === '1'; } else if (d.lrst) { resetLearned(d.lrst); } else if (d.u) { S.units = d.u; } else if (d.ah) { S.autoHole = d.ah === '1'; } else if (t.id === 'btn-wxr') { fetchWind(); return; }
+    else if (d.shape) { S.shape = d.shape; } else if (d.aim) { S.aimBias = d.aim === '1'; } else if (d.lrst) { resetLearned(d.lrst); } else if (d.u) { S.units = d.u; } else if (d.ah) { S.autoHole = d.ah === '1'; } else if (t.id === 'btn-wxr') { fetchWind(true); return; }
     else if (t.id === 'btn-bagreset') { bag = JSON.parse(JSON.stringify(DEFAULT_BAG)); saveBag(); } else return;
     saveS(); renderSetup(); update(); });
   setup.addEventListener('input', e => { const t = e.target;
@@ -849,8 +1009,8 @@ function wire() {
   setup.addEventListener('change', e => { if (e.target.id === 'wsp' || e.target.id === 'wdir') renderWind(); if (e.target.id === 'tmp') renderCond(); });
   let rt = 0; const refit = () => { cancelAnimationFrame(rt); rt = requestAnimationFrame(() => { if (!$('v-caddie').classList.contains('active')) return; const r = $('mapwrap').getBoundingClientRect(); if (Math.round(r.width) === W && Math.round(r.height) === H) return; fitCanvas(); update(); }); };
   window.addEventListener('resize', refit); if (window.ResizeObserver) new ResizeObserver(refit).observe($('mapwrap'));
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && (!st.wx || Date.now() - st.wx.t > 600000)) fetchWind(); });
-  setInterval(() => { if (!document.hidden && (!st.wx || Date.now() - st.wx.t > 600000)) fetchWind(); }, 120000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && (!st.wx || Date.now() - st.wx.t > WX_TTL)) fetchWind(); });
+  setInterval(() => { if (!document.hidden && (!st.wx || Date.now() - st.wx.t > WX_TTL)) fetchWind(); }, 120000);
 }
 
 /* ---------- boot ---------- */
@@ -875,13 +1035,13 @@ async function loadCourse(id) {
   if (!k) { const [cj, buf] = await fetchPack(cd);
     [LAT0, LON0] = cj.meta.origin; DEM = prepDEM(cj.meta.dem, buf); C = cj; prepCourse(cj); k = COURSE_CACHE[cd.id] = { C, DEM, HOLES, o: cj.meta.origin }; }
   if (CID !== cd.id && HOLES.length) { S.holeBy[CID] = S.hole; }                  // remember where we were on the course we're leaving
-  C = k.C; DEM = k.DEM; HOLES = k.HOLES; [LAT0, LON0] = k.o; CID = cd.id; LS.set('course', CID);
+  C = k.C; DEM = k.DEM; HOLES = k.HOLES; [LAT0, LON0] = k.o; CID = cd.id; LS.set('course', CID); TREES = k.trees || null; HOLES.forEach(applyTee); st.pin = null;
   R = loadRound(CID); PAST = loadPast(CID); OTHER = [];                             // scores + shot logs: this course only
   COURSES.forEach(c => { if (c.id !== CID) { const r = loadRound(c.id); OTHER.push(r, ...loadPast(c.id)); } }); // learned club averages: all courses (same bag)
   S.hole = Math.min(HOLES.length, Math.max(1, booted ? (S.holeBy[CID] || 1) : S.hole)); S.holeBy[CID] = S.hole; booted = true; saveS();
   st.wx = LS.get(ckey('wx'), null); if (st.wx && !(st.wx.hourly && st.wx.hourly.precipitation)) { st.wx = null; S.hourIdx = null; } st.wxStatus = st.wx ? 'cached' : '';
   st.lie = 'fairway'; st.lieMan = null; st.target = null; st.club = null; st.test = false; st.bgKey = ''; st.shadeKey = ''; st.maskKey = ''; st.ball = lieOf(S.hole); st.cur = curFromGps(); st.calc = null;
-  window.__caddie.course = CID; renderCourseUI(); if (cv && W) { update(); renderSetup(); if ($('v-score').classList.contains('active')) renderScore(); fetchWind(); } }
+  window.__caddie.course = CID; if (k.trees === undefined) loadTrees(cd, k); renderCourseUI(); if (cv && W) { update(); renderSetup(); if ($('v-score').classList.contains('active')) renderScore(); fetchWind(); } }
 async function switchCourse(id, manual) { if (id === CID) return; if (manual) userSwitched = true; closeSheet();
   try { await loadCourse(id); toast((manual ? 'Course: ' : 'GPS: now at ') + curCourse().name); } catch (e) { console.error(e); toast('Could not load course'); } }
 const curCourse = () => COURSES.find(c => c.id === CID) || COURSES[0];
@@ -924,7 +1084,8 @@ function importRounds(courseId, list) { let add = 0; const have = courseId === C
   if (add) { if (courseId === CID) { PAST = have.slice(0, 50); saveR(); } else LS.set(ckey('rounds2', courseId), have.slice(0, 50)); renderScore(); } return add; }
 function applyClubs(rows) { rows.forEach(r => { const k = bag.find(b => b.n === r.club_name); if (k && r.carry_m > 0) k.c = r.carry_m * YD; }); saveBag(); update(); renderSetupIfOpen(); }
 const bagIsDefault = () => JSON.stringify(bag) === JSON.stringify(DEFAULT_BAG);
-window.KADDIFY_APP = { exportData, importRounds, applyClubs, bagIsDefault, toast, S, saveS, version: 'v11' };
+window.addEventListener('kaddify:auth-changed', () => { if (sh && sh.t === 'more') openMore(); });
+window.KADDIFY_APP = { exportData, importRounds, applyClubs, bagIsDefault, toast, S, saveS, version: 'v13', teeExport };
 
 async function boot() {
   cv = $('map'); ctx = cv.getContext('2d');
@@ -937,4 +1098,5 @@ async function boot() {
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
   window.__caddie.ready = true;
 }
+Object.defineProperties(window.__caddie, { trees: { get: () => TREES }, HOLES: { get: () => HOLES } }); Object.assign(window.__caddie, { teeExport, treeCheck, trajectory, windNow, isAdmin, applyAllTees, dispLen });
 boot().catch(e => { document.body.insertAdjacentHTML('afterbegin', '<pre style="color:#f88;padding:12px">Load error: ' + e.message + '</pre>'); console.error(e); });

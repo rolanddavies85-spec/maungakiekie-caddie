@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>Kaddify · Golf Caddie</title>
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#0b1a10">
+<meta name="theme-color" content="#0f1419">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -25,6 +25,7 @@
     </button>
     <button class="cpill" id="cpill" aria-label="Switch course">Course</button>
   </div>
+  <button class="windpill" id="windpill" aria-label="Wind: tap to refresh or override"><span class="warr" id="warr">↑</span><span class="wtxt" id="wtxt">– km/h</span></button>
   <div class="scorechip" id="scorechip" aria-label="Round score">–</div>
   <button class="nav" id="next" aria-label="Next hole">›</button>
 </header>
@@ -33,12 +34,16 @@
 <section id="v-caddie" class="view active">
   <div class="mapwrap" id="mapwrap">
     <canvas id="map"></canvas>
-    <div class="hud" id="hud"></div>
+    <div class="lcol" id="lcol">
+      <div class="hud" id="hud"></div>
+      <div class="badge" id="badge"></div>
+      <button class="teepill" id="teepill" hidden aria-label="Set tee from my GPS">📍 Tee from my GPS</button>
+    </div>
+    <div class="pinbar" id="pinbar" hidden></div>
     <div class="chips">
       <button id="btn-cond" class="cond normal" aria-label="Course conditions (tap to cycle)">Normal</button>
       <button id="btn-lie" class="liechip fairway" aria-label="Lie (tap to cycle)">Fairway</button>
     </div>
-    <div class="badge" id="badge"></div>
     <div class="notes" id="notes"></div>
     <button class="gback" id="gback" aria-label="Back to hole">‹ Back to hole</button>
     <div class="gcall" id="gcall"></div>
