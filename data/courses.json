@@ -324,6 +324,32 @@
    "bytes": 652365
   },
   {
+   "id": "kaikohe",
+   "name": "Kaikohe",
+   "short": "Kaikohe",
+   "region": "Northland",
+   "holes": 18,
+   "course": "data/kaikohe/course.json",
+   "dem": "data/kaikohe/dem.bin",
+   "center": [
+    -35.3945,
+    173.8431
+   ]
+  },
+  {
+   "id": "kaitaia",
+   "name": "Kaitaia",
+   "short": "Kaitaia",
+   "region": "Northland",
+   "holes": 18,
+   "course": "data/kaitaia/course.json",
+   "dem": "data/kaitaia/dem.bin",
+   "center": [
+    -35.1537,
+    173.1616
+   ]
+  },
+  {
    "id": "clarks-beach",
    "name": "Clarks Beach",
    "short": "Clarks Beach",
@@ -339,6 +365,32 @@
    "schemaVersion": 1,
    "rev": "add0563d84",
    "bytes": 758095
+  },
+  {
+   "id": "great-barrier-island",
+   "name": "Great Barrier Island",
+   "short": "Great Barrier Island",
+   "region": "Auckland",
+   "holes": 9,
+   "course": "data/great-barrier-island/course.json",
+   "dem": "data/great-barrier-island/dem.bin",
+   "center": [
+    -36.2346,
+    175.442
+   ]
+  },
+  {
+   "id": "helensville",
+   "name": "Helensville",
+   "short": "Helensville",
+   "region": "Auckland",
+   "holes": 18,
+   "course": "data/helensville/course.json",
+   "dem": "data/helensville/dem.bin",
+   "center": [
+    -36.642,
+    174.5152
+   ]
   },
   {
    "id": "cape-turnagain",
@@ -373,6 +425,19 @@
    "schemaVersion": 1,
    "rev": "1974a11835",
    "bytes": 498193
+  },
+  {
+   "id": "hauraki",
+   "name": "Hauraki",
+   "short": "Hauraki",
+   "region": "Waikato",
+   "holes": 18,
+   "course": "data/hauraki/course.json",
+   "dem": "data/hauraki/dem.bin",
+   "center": [
+    -37.2938,
+    175.3769
+   ]
   },
   {
    "id": "arikikapakapa",
@@ -424,6 +489,19 @@
    "schemaVersion": 1,
    "rev": "f6fbb6b57c",
    "bytes": 219998
+  },
+  {
+   "id": "kawerau",
+   "name": "Kawerau",
+   "short": "Kawerau",
+   "region": "Bay of Plenty",
+   "holes": 18,
+   "course": "data/kawerau/course.json",
+   "dem": "data/kawerau/dem.bin",
+   "center": [
+    -38.1086,
+    176.6964
+   ]
   },
   {
    "id": "awatoto-golf-public-course",
@@ -494,6 +572,19 @@
    "bytes": 842664
   },
   {
+   "id": "dannevirke",
+   "name": "Dannevirke",
+   "short": "Dannevirke",
+   "region": "Taranaki & Manawatū",
+   "holes": 18,
+   "course": "data/dannevirke/course.json",
+   "dem": "data/dannevirke/dem.bin",
+   "center": [
+    -40.2248,
+    176.064
+   ]
+  },
+  {
    "id": "berhampore-municipal",
    "name": "Berhampore Municipal",
    "short": "Berhampore Municipal",
@@ -528,6 +619,19 @@
    "bytes": 675390
   },
   {
+   "id": "hutt-park",
+   "name": "Hutt Park",
+   "short": "Hutt Park",
+   "region": "Wellington",
+   "holes": 18,
+   "course": "data/hutt-park/course.json",
+   "dem": "data/hutt-park/dem.bin",
+   "center": [
+    -41.2277,
+    174.8968
+   ]
+  },
+  {
    "id": "awatere",
    "name": "Awatere",
    "short": "Awatere",
@@ -555,6 +659,19 @@
    "center": [
     -41.4896,
     172.8507
+   ]
+  },
+  {
+   "id": "greenacres",
+   "name": "Greenacres",
+   "short": "Greenacres",
+   "region": "Top of South",
+   "holes": 18,
+   "course": "data/greenacres/course.json",
+   "dem": "data/greenacres/dem.bin",
+   "center": [
+    -41.289,
+    173.1494
    ]
   },
   {
@@ -592,6 +709,32 @@
    "bytes": 640148
   },
   {
+   "id": "ashburton",
+   "name": "Ashburton",
+   "short": "Ashburton",
+   "region": "Canterbury",
+   "holes": 18,
+   "course": "data/ashburton/course.json",
+   "dem": "data/ashburton/dem.bin",
+   "center": [
+    -43.8799,
+    171.7715
+   ]
+  },
+  {
+   "id": "avondale",
+   "name": "Avondale",
+   "short": "Avondale",
+   "region": "Canterbury",
+   "holes": 18,
+   "course": "data/avondale/course.json",
+   "dem": "data/avondale/dem.bin",
+   "center": [
+    -43.507,
+    172.6949
+   ]
+  },
+  {
    "id": "greymouth",
    "name": "Greymouth",
    "short": "Greymouth",
@@ -626,6 +769,19 @@
    "bytes": 1061497
   },
   {
+   "id": "westport",
+   "name": "Westport",
+   "short": "Westport",
+   "region": "West Coast",
+   "holes": 18,
+   "course": "data/westport/course.json",
+   "dem": "data/westport/dem.bin",
+   "center": [
+    -41.7437,
+    171.5723
+   ]
+  },
+  {
    "id": "alexandra",
    "name": "Alexandra",
    "short": "Alexandra",
@@ -641,6 +797,19 @@
    "schemaVersion": 1,
    "rev": "44f697fb4a",
    "bytes": 620554
+  },
+  {
+   "id": "ardleigh",
+   "name": "Ardleigh",
+   "short": "Ardleigh",
+   "region": "Otago & Southland",
+   "holes": 9,
+   "course": "data/ardleigh/course.json",
+   "dem": "data/ardleigh/dem.bin",
+   "center": [
+    -45.4602,
+    170.6836
+   ]
   }
  ]
 }
