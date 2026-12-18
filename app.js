@@ -48,7 +48,7 @@ const EMPTY = { shots: [], pen: 0, act: [], putts: null, strokes: null, done: fa
 const hdOf = n => R.holes[n] || EMPTY;
 function hdW(n = S.hole) { return R.holes[n] || (R.holes[n] = { shots: [], pen: 0, act: [], putts: null, strokes: null, done: false }); }
 const strokesNow = n => { const o = hdOf(n); return o.done ? o.strokes : o.shots.length + o.pen; };
-function summ(from = 1, to = 18) { let sc = 0, par = 0, putts = 0, thru = 0, ptot = 0;
+function summ(from = 1, to = 99) { let sc = 0, par = 0, putts = 0, thru = 0, ptot = 0;
   for (const h of HOLES) { if (h.ref < from || h.ref > to) continue; ptot += h.par; const o = R.holes[h.ref]; if (o && o.done) { sc += o.strokes; par += h.par; putts += o.putts || 0; thru++; } }
   return { sc, par, putts, thru, d: sc - par, ptot }; }
 const relStr = d => d === 0 ? 'E' : (d > 0 ? '+' : '−') + Math.abs(d);
@@ -595,9 +595,10 @@ const gvToggle = () => setGreenView(!st.greenView);
 
 /* ---------- events ---------- */
 function curFromGps() { return st.gpsValid && st.gps && !st.test ? { x: st.gps.x, y: st.gps.y, src: 'gps', acc: st.gps.acc } : null; }
-function setHole(n) { S.hole = ((n - 1 + 18) % 18) + 1; saveS(); st.lie = 'fairway'; st.lieMan = null; st.target = null; st.club = null; st.bgKey = ''; st.test = false;
+function setHole(n) { const NH = HOLES.length || 18; S.hole = ((n - 1 + NH) % NH) + 1; saveS(); st.lie = 'fairway'; st.lieMan = null; st.target = null; st.club = null; st.bgKey = ''; st.test = false;
   st.ball = lieOf(S.hole); st.cur = curFromGps(); update(); }
 function useGps(p) {
+  lastLL = [p.coords.latitude, p.coords.longitude];
   if (!userSwitched && COURSES.length > 1) { const n = nearestCourse(p.coords.latitude, p.coords.longitude); if (n && n.d < 2000 && n.c.id !== CID) { switchCourse(n.c.id, false).then(() => useGps(p)); return; } }
   const [x, y] = ll2xy(p.coords.latitude, p.coords.longitude); st.gps = { x, y, acc: p.coords.accuracy };
   let best = null; HOLES.forEach(h => { const d = project(h.line, h.cum, x, y).d; if (!best || d < best.d) best = { h, d }; });
@@ -625,13 +626,13 @@ function quickFinish(putts) { const n = S.hole, o = hdOf(n); if (o.done) return;
   if (st.cur && hyp(st.cur.x - st.ball.x, st.cur.y - st.ball.y) >= 3) logShot(true);   // the approach to the green is logged automatically
   const w = hdW(n), par = HOLES[n - 1].par; w.putts = putts; w.strokes = w.shots.length + w.pen + putts; w.done = true; saveR();
   const msg = 'Hole ' + n + ' · ' + w.strokes + ' (' + parName(w.strokes - par) + ')';
-  if (n < 18) { setHole(n + 1); toast(msg); } else { update(); showTab('score'); toast(msg + ' · round complete'); } }
+  if (n < HOLES.length) { setHole(n + 1); toast(msg); } else { update(); showTab('score'); toast(msg + ' · round complete'); } }
 function addPen() { const o = hdOf(S.hole); if (o.done) return toast('Hole finished – tap Edit Score'); const w = hdW(); w.pen++; w.act.push('p'); saveR(); update(); toast('Penalty added'); }
 function undo(quiet) { const o = hdOf(S.hole); if (o.done) return toast('Hole finished – tap Edit Score'); const w = hdW(), a = w.act.pop();
   if (!a) return toast('Nothing to undo'); if (a === 's') { w.shots.pop(); st.ball = lieOf(S.hole); st.target = null; st.lie = 'fairway'; st.lieMan = null; if (w.shots.length) { const l = w.shots[w.shots.length - 1].landed; st.lie = l === 'rough' || l === 'bunker' ? l : 'fairway'; } } else w.pen = Math.max(0, w.pen - 1); saveR(); update(); if (!quiet) toast('Undone'); }
 let sh = null;
-function openSheet(html) { $('spanel').innerHTML = html; $('sheet').hidden = false; }
-function closeSheet() { $('sheet').hidden = true; sh = null; }
+function openSheet(html) { $('spanel').classList.remove('crspanel'); $('spanel').innerHTML = html; $('sheet').hidden = false; }
+function closeSheet() { $('sheet').hidden = true; sh = null; $('spanel').classList.remove('crspanel'); }
 function openClubs() { sh = { t: 'club' }; const rec = st.calc.rec;
   openSheet('<h2>Club for this shot</h2><div class="grid g3">' + st.calc.clubs.slice().reverse().map(k => '<button data-act="club" data-n="' + k.n + '" class="' + ((st.club || (rec && rec.n)) === k.n ? 'on' : '') + '">' + k.n + '<br><small>' + fmt(dU(k.c / YD)) + ' ' + dUnit() + '</small></button>').join('') + '</div><button class="sec" data-act="club" data-n="" style="width:100%;margin-top:6px">Auto (recommended: ' + (rec ? rec.n : '–') + ')</button>'); }
 function openMore() { const o = hdOf(S.hole), s = o.shots[o.shots.length - 1]; sh = { t: 'more' };
@@ -650,7 +651,8 @@ function renderFinish() { const h = HOLES[sh.n - 1], o = hdOf(sh.n), tot = sh.ba
     '<div class="row"><span>Hole score</span><b id="ftot">' + tot + ' (' + relStr(tot - h.par) + ')</b></div>' +
     '<button class="primary" data-act="fsave">' + (sh.edit ? 'Save score' : 'Save & next hole') + '</button>' +
     '<div class="grid ' + (sh.edit ? 'g3' : 'g2') + '"><button data-act="fgo">Go to hole ' + sh.n + '</button>' + (sh.edit ? '<button data-act="fclear">Clear score</button>' : '') + '<button data-act="close">Cancel</button></div>'); }
-function sheetClick(e) { const cb = e.target.closest('[data-course]'); if (cb) return switchCourse(cb.dataset.course, true);
+function sheetClick(e) { const pr = e.target.closest('[data-creg]'); if (pr) { cReg = pr.dataset.creg; refreshCourses(); const on = $('crspills').querySelector('.on'); if (on) on.scrollIntoView({ inline: 'nearest', block: 'nearest' }); return; }
+  const cb = e.target.closest('[data-course]'); if (cb) return switchCourse(cb.dataset.course, true);
   const t = e.target.closest('[data-act]'); if (!t) return; const a = t.dataset.act;
   if (a === 'close') closeSheet();
   else if (a === 'courses') openCourses();
@@ -670,7 +672,7 @@ function sheetClick(e) { const cb = e.target.closest('[data-course]'); if (cb) r
   else if (a === 'fgo') { const n = sh.n; closeSheet(); showTab('caddie'); setHole(n); }
   else if (a === 'fclear') { const w = hdW(sh.n); w.done = false; w.strokes = null; w.putts = null; saveR(); closeSheet(); update(); }
   else if (a === 'fsave') { const n = sh.n, edit = sh.edit, w = hdW(n); w.putts = sh.putts; w.strokes = sh.base + sh.putts; w.done = true; saveR(); closeSheet();
-    if (!edit && n < 18 && $('v-caddie').classList.contains('active')) { setHole(n + 1); toast('Hole ' + n + ': ' + w.strokes + ' (' + relStr(w.strokes - HOLES[n - 1].par) + ')'); } else { update(); if (!edit && n === 18) toast('Round complete'); } }
+    if (!edit && n < HOLES.length && $('v-caddie').classList.contains('active')) { setHole(n + 1); toast('Hole ' + n + ': ' + w.strokes + ' (' + relStr(w.strokes - HOLES[n - 1].par) + ')'); } else { update(); if (!edit && n === HOLES.length) toast('Round complete'); } }
   else if (a === 'nr-yes') { archiveRound(); closeSheet(); setHole(1); showTab('score'); toast('New round started'); } }
 
 /* ---------- Score tab ---------- */
@@ -684,7 +686,7 @@ function renderScore() { const el = $('v-score'); if (!el || !HOLES.length) retu
   const f = HOLES.filter(h => h.ref <= 9).map(rowFor).join(''), b = HOLES.filter(h => h.ref > 9).map(rowFor).join('');
   const ss = []; Object.keys(R.holes).forEach(n => R.holes[n].shots.forEach(x => ss.push(Object.assign({ hole: +n }, x))));
   const tees = ss.filter(x => x.n === 1 && HOLES[x.hole - 1].par >= 4), fir = tees.filter(x => x.landed === 'fairway' || x.landed === 'green').length, pt = summ().putts;
-  let html = '<div class="statstrip" id="rstats"><div><b>' + (tees.length ? fir + '/' + tees.length : '–') + '</b><span>FIR</span></div><div><b>' + ss.filter(x => x.landed === 'rough').length + '</b><span>Rough</span></div><div><b>' + ss.filter(x => x.landed === 'bunker').length + '</b><span>Bunkers</span></div><div><b>' + pt + '</b><span>Putts</span></div></div><h2>Scorecard</h2><div class="card"><table class="sc" id="sctable"><tr><th>Hole</th><th>Par</th><th>Score</th><th>Putts</th><th>+/−</th></tr>' + f + sumRow('Front 9', summ(1, 9)) + b + sumRow('Back 9', summ(10, 18)) + sumRow('Total', summ()) + '</table><div class="dim" style="font-size:12px;margin-top:4px">Tap a hole to edit its score / putts or jump to it.</div></div>';
+  let html = '<div class="statstrip" id="rstats"><div><b>' + (tees.length ? fir + '/' + tees.length : '–') + '</b><span>FIR</span></div><div><b>' + ss.filter(x => x.landed === 'rough').length + '</b><span>Rough</span></div><div><b>' + ss.filter(x => x.landed === 'bunker').length + '</b><span>Bunkers</span></div><div><b>' + pt + '</b><span>Putts</span></div></div><h2>Scorecard</h2><div class="card"><table class="sc" id="sctable"><tr><th>Hole</th><th>Par</th><th>Score</th><th>Putts</th><th>+/−</th></tr>' + f + (b ? sumRow('Front 9', summ(1, 9)) + b + sumRow('Back 9', summ(10, 99)) : '') + sumRow('Total', summ()) + '</table><div class="dim" style="font-size:12px;margin-top:4px">Tap a hole to edit its score / putts or jump to it.</div></div>';
   const cur = Object.keys(R.holes).map(Number).sort((a, b) => a - b), rows = [];
   cur.forEach(n => R.holes[n].shots.forEach((s, i) => rows.push('<tr class="' + (s.bad ? 'badrow' : n === S.hole ? 'act' : '') + '"><td>' + n + '</td><td>' + s.n + '</td><td>' + s.club + '</td><td>' + (s.lie ? cap(s.lie) : '–') + '</td><td>' + fmt(dU(s.m)) + ' ' + dUnit() + (typeof s.lat === 'number' && Math.abs(s.lat) >= 1 ? ' <span class="dim">' + fmt(dU(Math.abs(s.lat))) + (s.lat > 0 ? 'R' : 'L') + '</span>' : '') + '</td><td><button class="badbtn' + (s.bad ? ' on' : '') + '" data-bad="' + n + ':' + i + '" aria-pressed="' + !!s.bad + '">' + (s.bad ? '✓ Bad' : 'Bad shot') + '</button></td></tr>')));
   html += '<h2>Shot log</h2><div class="card" id="shotlog">' + (rows.length ? '<table class="slog"><tr><th>Hole</th><th>Shot</th><th>Club</th><th>Lie</th><th>Dist</th><th></th></tr>' + rows.join('') + '</table><div class="dim" style="font-size:12px;margin-top:4px">Bad shots still count on the scorecard but are left out of club averages.</div>' : '<div class="dim">No shots logged yet. Tap Mark Ball after each shot.</div>') + '</div>';
@@ -716,6 +718,7 @@ function wire() {
   $('btn-cond').onclick = () => { const cur = condNow(); S.cond = CONDS[(CONDS.indexOf(cur) + 1) % 3]; saveS(); update(); };
   $('btn-more').onclick = openMore;
   $('sheet').addEventListener('click', sheetClick);
+  $('sheet').addEventListener('input', e => { if (e.target.id === 'crsq') { cq = e.target.value; const l = $('crsl'); if (l) l.innerHTML = crsListHtml(); } });
   $('v-score').addEventListener('click', scoreClick);
   const setup = $('v-setup');
   setup.addEventListener('click', e => { const t = e.target.closest('button'); if (!t) return; const d = t.dataset;
@@ -758,9 +761,28 @@ async function switchCourse(id, manual) { if (id === CID) return; if (manual) us
 const curCourse = () => COURSES.find(c => c.id === CID) || COURSES[0];
 function roundSummary(id) { const r = id === CID ? R : loadRound(id), n = Object.values(r.holes).filter(o => o.done).length; if (!n) return ''; const hs = (id === CID ? HOLES : (COURSE_CACHE[id] || {}).HOLES), sc = Object.values(r.holes).reduce((a, o) => a + (o.done ? o.strokes : 0), 0);
   let par = 0; if (hs) Object.keys(r.holes).forEach(k => { if (r.holes[k].done && hs[k - 1]) par += hs[k - 1].par; }); return ' · round: ' + n + ' hole' + (n === 1 ? '' : 's') + (par ? ' (' + relStr(sc - par) + ')' : ''); }
-const courseBtns = () => COURSES.map(c => '<button class="crs ' + (c.id === CID ? 'on' : '') + '" data-course="' + c.id + '"><b>' + c.name + '</b><small>' + c.holes + ' holes' + roundSummary(c.id) + '</small><i>' + (c.id === CID ? '✓' : '') + '</i></button>').join('');
-function openCourses() { sh = { t: 'course' }; openSheet('<h2>Course</h2><div class="crslist crsscroll">' + courseBtns() + '</div><button class="sec" data-act="close" style="width:100%;margin-top:8px">Close</button>'); }
-function renderCourseUI() { const cp = $('cpill'); if (cp && COURSES.length) cp.textContent = curCourse().name + (COURSES.length > 1 ? ' ▾' : ''); const cc = $('coursecard'); if (cc) cc.innerHTML = '<div class="crslist">' + courseBtns() + '</div>'; }
+const REGION_ORDER = ['Northland', 'Auckland', 'Waikato', 'Bay of Plenty', "Gisborne & Hawke's Bay", 'Taranaki & Manawatū', 'Wellington', 'Top of South', 'Canterbury', 'West Coast', 'Otago & Southland'];
+const esc = t => String(t).replace(/[&<>"]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]));
+let lastLL = null, cq = '', cReg = 'All';
+const kmTo = c => lastLL ? hyp((lastLL[1] - c.center[1]) * 111320 * Math.cos(c.center[0] * Math.PI / 180), (lastLL[0] - c.center[0]) * 110574) / 1000 : null;
+const tag = c => (c.region ? c.region + ' · ' : '') + c.holes + ' holes';
+const crsRow = (c, km) => '<button class="crs ' + (c.id === CID ? 'on' : '') + '" data-course="' + c.id + '"><b>' + esc(c.name) + '</b><small>' + esc(tag(c)) + (c.id === CID ? roundSummary(c.id) : '') + '</small><i>' + (c.id === CID ? '✓' : km != null ? '<em>' + (km < 10 ? km.toFixed(1) : Math.round(km)) + ' km</em>' : '') + '</i></button>';
+const courseBtns = () => COURSES.map(c => crsRow(c, null)).join('');
+function regionsPresent() { const have = new Set(COURSES.map(c => c.region).filter(Boolean)); return REGION_ORDER.filter(r => have.has(r)).concat([...have].filter(r => !REGION_ORDER.includes(r)).sort()); }
+function crsPills() { const rs = ['All'].concat(lastLL ? ['Nearby'] : [], regionsPresent());
+  return rs.map(r => '<button class="pill ' + (r === cReg ? 'on' : '') + '" data-creg="' + esc(r) + '">' + esc(r) + '</button>').join(''); }
+function crsListHtml() {
+  const q = cq.trim().toLowerCase(); let L = COURSES.map(c => ({ c, km: kmTo(c) }));
+  if (cReg === 'Nearby') L = L.filter(x => x.km != null && x.km <= 60); else if (cReg !== 'All') L = L.filter(x => x.c.region === cReg);
+  if (q) L = L.filter(x => (x.c.name + ' ' + (x.c.short || '') + ' ' + (x.c.region || '')).toLowerCase().includes(q));
+  if (lastLL) L.sort((a, b) => a.km - b.km);
+  const cur = L.findIndex(x => x.c.id === CID); if (cur > 0 && !q) L.unshift(L.splice(cur, 1)[0]);
+  return L.length ? L.slice(0, 200).map(x => crsRow(x.c, lastLL ? x.km : null)).join('') + (L.length > 200 ? '<div class="dim crsmore">Showing 200 of ' + L.length + ' · refine search</div>' : '') : '<div class="dim crsmore">No courses match</div>'; }
+function refreshCourses() { const l = $('crsl'); if (l) l.innerHTML = crsListHtml(); const p = $('crspills'); if (p) p.innerHTML = crsPills(); }
+function openCourses() { sh = { t: 'course' }; if (cReg === 'Nearby' && !lastLL) cReg = 'All';
+  openSheet('<h2>Course <small class="dim">' + COURSES.length + '</small></h2><input id="crsq" class="crsq" type="search" placeholder="Search NZ courses..." autocomplete="off" autocapitalize="off" spellcheck="false" value="' + esc(cq) + '"><div class="crspills" id="crspills">' + crsPills() + '</div><div class="crslist crsscroll" id="crsl">' + crsListHtml() + '</div><button class="sec crsclose" data-act="close">Close</button>');
+  $('spanel').classList.add('crspanel'); }
+function renderCourseUI() { const cp = $('cpill'); if (cp && COURSES.length) cp.textContent = curCourse().name + (COURSES.length > 1 ? ' ▾' : ''); const cc = $('coursecard'); if (cc) cc.innerHTML = '<button class="crsrow" data-act="courses" aria-label="Switch course"><span>' + COURSES.length + ' NZ courses</span><b>' + esc(curCourse().name) + ' ▾</b></button>'; }
 
 async function boot() {
   cv = $('map'); ctx = cv.getContext('2d');

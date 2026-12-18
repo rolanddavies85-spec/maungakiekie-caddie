@@ -231,3 +231,17 @@ nav#tabs button i{font-size:16px}
 .lrow button{min-height:34px;min-width:44px;padding:0 8px}
 #seg-shape button{font-size:12px;padding:0 2px}
 .slog td .dim{font-size:12px}
+
+/* v10 course picker: search + region pills, Close pinned */
+.spanel.crspanel{display:flex;flex-direction:column;overflow:hidden;height:min(82dvh,600px);max-height:82dvh}
+.crspanel h2 small{font-size:12px;font-weight:600}
+.crsq{width:100%;min-height:42px;padding:0 14px;margin:0 0 8px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:inherit;font-size:16px;-webkit-appearance:none;appearance:none}
+.crspills{display:flex;gap:6px;overflow-x:auto;flex:none;padding-bottom:8px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.crspills::-webkit-scrollbar{display:none}
+.pill{flex:none;min-height:34px;padding:0 13px;border-radius:17px;font-size:13px;font-weight:700;white-space:nowrap;background:var(--card2);border:1px solid var(--line)}
+.pill.on{background:var(--acc);color:#04121c;border-color:var(--acc)}
+.crspanel .crsscroll{flex:1;min-height:0;max-height:none}
+.crspanel .crsclose{flex:none;margin-top:8px}
+.crs i em{font-style:normal;font-size:13px;font-weight:700;color:var(--dim)}
+.crsmore{text-align:center;padding:10px;font-size:13px}
+.crs b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

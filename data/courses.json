@@ -10,11 +10,12 @@
    "center": [
     -36.92311,
     174.72635
-   ]
+   ],
+   "region": "Auckland"
   },
   {
    "id": "whangamata-titoki",
-   "name": "Whangamata \u2014 Titoki",
+   "name": "Whangamata — Titoki",
    "short": "Titoki",
    "holes": 18,
    "course": "data/whangamata-titoki/course.json",
@@ -22,7 +23,8 @@
    "center": [
     -37.2201,
     175.86021
-   ]
+   ],
+   "region": "Waikato"
   },
   {
    "id": "omokoroa",
@@ -34,7 +36,8 @@
    "center": [
     -37.6425,
     176.0285
-   ]
+   ],
+   "region": "Bay of Plenty"
   },
   {
    "id": "waitakere",
@@ -46,7 +49,8 @@
    "center": [
     -36.8812,
     174.5219
-   ]
+   ],
+   "region": "Auckland"
   },
   {
    "id": "howick",
@@ -58,7 +62,8 @@
    "center": [
     -36.8534,
     174.9027
-   ]
+   ],
+   "region": "Auckland"
   },
   {
    "id": "titirangi",
@@ -70,7 +75,8 @@
    "center": [
     -36.9231,
     174.6874
-   ]
+   ],
+   "region": "Auckland"
   },
   {
    "id": "takapuna",
@@ -82,7 +88,8 @@
    "center": [
     -36.7852,
     174.7478
-   ]
+   ],
+   "region": "Auckland"
   },
   {
    "id": "akarana",
@@ -94,7 +101,8 @@
    "center": [
     -36.9186,
     174.74
-   ]
+   ],
+   "region": "Auckland"
   },
   {
    "id": "thames",
@@ -106,7 +114,8 @@
    "center": [
     -37.1875,
     175.5826
-   ]
+   ],
+   "region": "Waikato"
   },
   {
    "id": "huapai",
@@ -118,7 +127,8 @@
    "center": [
     -36.7716,
     174.5972
-   ]
+   ],
+   "region": "Auckland"
   },
   {
    "id": "maramarua",
@@ -130,7 +140,8 @@
    "center": [
     -37.2364,
     175.1658
-   ]
+   ],
+   "region": "Waikato"
   },
   {
    "id": "waiuku",
@@ -142,7 +153,8 @@
    "center": [
     -37.2417,
     174.7366
-   ]
+   ],
+   "region": "Auckland"
   },
   {
    "id": "pupuke",
@@ -154,7 +166,8 @@
    "center": [
     -36.7515,
     174.7514
-   ]
+   ],
+   "region": "Auckland"
   },
   {
    "id": "redwood-park",
@@ -166,7 +179,8 @@
    "center": [
     -36.8629,
     174.5792
-   ]
+   ],
+   "region": "Auckland"
   },
   {
    "id": "chamberlain-park",
@@ -178,7 +192,8 @@
    "center": [
     -36.8712,
     174.7199
-   ]
+   ],
+   "region": "Auckland"
   },
   {
    "id": "whangaparaoa",
@@ -190,6 +205,137 @@
    "center": [
     -36.6067,
     174.7973
+   ],
+   "region": "Auckland"
+  },
+  {
+   "id": "bay-of-islands",
+   "name": "Bay of Islands",
+   "short": "Bay of Islands",
+   "region": "Northland",
+   "holes": 18,
+   "course": "data/bay-of-islands/course.json",
+   "dem": "data/bay-of-islands/dem.bin",
+   "center": [
+    -35.2255,
+    173.9388
+   ]
+  },
+  {
+   "id": "carrington-estate",
+   "name": "Carrington Estate",
+   "short": "Carrington Estate",
+   "region": "Northland",
+   "holes": 18,
+   "course": "data/carrington-estate/course.json",
+   "dem": "data/carrington-estate/dem.bin",
+   "center": [
+    -34.8585,
+    173.383
+   ]
+  },
+  {
+   "id": "clarks-beach",
+   "name": "Clarks Beach",
+   "short": "Clarks Beach",
+   "region": "Auckland",
+   "holes": 18,
+   "course": "data/clarks-beach/course.json",
+   "dem": "data/clarks-beach/dem.bin",
+   "center": [
+    -37.1399,
+    174.698
+   ]
+  },
+  {
+   "id": "arikikapakapa",
+   "name": "Arikikapakapa",
+   "short": "Arikikapakapa",
+   "region": "Bay of Plenty",
+   "holes": 18,
+   "course": "data/arikikapakapa/course.json",
+   "dem": "data/arikikapakapa/dem.bin",
+   "center": [
+    -38.1571,
+    176.2406
+   ]
+  },
+  {
+   "id": "fairview-estate",
+   "name": "Fairview Estate",
+   "short": "Fairview Estate",
+   "region": "Bay of Plenty",
+   "holes": 18,
+   "course": "data/fairview-estate/course.json",
+   "dem": "data/fairview-estate/dem.bin",
+   "center": [
+    -37.5927,
+    175.9184
+   ]
+  },
+  {
+   "id": "awatoto-golf-public-course",
+   "name": "Awatoto Golf Public Course",
+   "short": "Awatoto Golf Public Course",
+   "region": "Gisborne & Hawke's Bay",
+   "holes": 18,
+   "course": "data/awatoto-golf-public-course/course.json",
+   "dem": "data/awatoto-golf-public-course/dem.bin",
+   "center": [
+    -39.5335,
+    176.9125
+   ]
+  },
+  {
+   "id": "berhampore-municipal",
+   "name": "Berhampore Municipal",
+   "short": "Berhampore Municipal",
+   "region": "Wellington",
+   "holes": 18,
+   "course": "data/berhampore-municipal/course.json",
+   "dem": "data/berhampore-municipal/dem.bin",
+   "center": [
+    -41.3256,
+    174.7729
+   ]
+  },
+  {
+   "id": "awatere",
+   "name": "Awatere",
+   "short": "Awatere",
+   "region": "Top of South",
+   "holes": 9,
+   "course": "data/awatere/course.json",
+   "dem": "data/awatere/dem.bin",
+   "center": [
+    -41.663,
+    174.0735
+   ]
+  },
+  {
+   "id": "akaroa",
+   "name": "Akaroa",
+   "short": "Akaroa",
+   "region": "Canterbury",
+   "holes": 18,
+   "course": "data/akaroa/course.json",
+   "dem": "data/akaroa/dem.bin",
+   "center": [
+    -43.7464,
+    172.9289
+   ]
+  },
+  {
+   "id": "greymouth",
+   "name": "Greymouth",
+   "short": "Greymouth",
+   "region": "West Coast",
+   "holes": 18,
+   "course": "data/greymouth/course.json",
+   "dem": "data/greymouth/dem.bin",
+   "center": [
+    -42.4544,
+    171.255
    ]
   }
  ]
