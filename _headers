@@ -1,0 +1,34 @@
+# Cloudflare Pages headers (ignored by GitHub Pages / Capacitor). Docs: https://developers.cloudflare.com/pages/configuration/headers/
+# Note: Pages MERGES matching rules, so each Cache-Control below is set on exactly one pattern.
+
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: SAMEORIGIN
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: geolocation=(self), camera=(), microphone=(), payment=()
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  Cross-Origin-Opener-Policy: same-origin
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://basemaps.linz.govt.nz; connect-src 'self' https://api.open-meteo.com https://basemaps.linz.govt.nz https://maps.kaddify.app https://*.supabase.co wss://*.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'
+
+# App shell: always revalidate so a deploy is live immediately and the service worker can update
+/
+  Cache-Control: no-cache
+/index.html
+  Cache-Control: no-cache
+/sw.js
+  Cache-Control: no-cache, no-store, must-revalidate
+/app.js
+  Cache-Control: no-cache
+/auth.js
+  Cache-Control: no-cache
+/style.css
+  Cache-Control: no-cache
+/manifest.json
+  Cache-Control: no-cache
+
+# Course Map Packs (courses.json + <id>/course.json + dem.bin). Packs are requested as ?v=<rev>, so a changed course is a new URL: cache hard.
+# courses.json (the index) is fetched with cache:'no-cache' by the app, so it always revalidates regardless of this header.
+/data/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/icons/*
+  Cache-Control: public, max-age=2592000

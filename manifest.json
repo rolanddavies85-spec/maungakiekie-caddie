@@ -1,7 +1,7 @@
 {
-  "name": "Maungakiekie Caddie",
-  "short_name": "Caddie",
-  "description": "Live golf caddie for Maungakiekie Golf Course: lidar slope, wind, plays-like and club.",
+  "name": "Kaddify",
+  "short_name": "Kaddify",
+  "description": "Kaddify: LiDAR-powered golf caddie for New Zealand courses. Slope, wind, plays-like distance, bunker depth and club advice.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

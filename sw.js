@@ -1,15 +1,52 @@
-const CACHE = 'caddie-v20';
-// Install precaches the shell, courses.json and Maungakiekie (default) only. Every other course's course.json/dem.bin
-// is cached lazily by the runtime fetch handler below the first time it is opened, so install stays fast at 16 courses.
-const ASSETS = ['./', 'index.html', 'style.css', 'app.js', 'manifest.json', 'data/courses.json', 'data/course.json', 'data/dem.bin',
-  'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
+/* Kaddify service worker.
+   Three independent caches so an app update never forces a re-download of course maps or imagery:
+     SHELL  caddie-vN        app code (index.html, app.js, auth.js, style.css, icons). Bump N whenever the app code changes.
+     MAPS   kaddify-maps-v1  Course Map Packs (courses.json, <id>/course.json, dem.bin), one copy per '?v=<rev>' version
+     TILES  kaddify-tiles-v1 LINZ aerial tiles (cache-first, capped) */
+const CACHE = 'caddie-v21';
+const MAPS = 'kaddify-maps-v1', TILES = 'kaddify-tiles-v1', MAX_TILES = 1500;
+const ASSETS = ['./', 'index.html', 'style.css', 'app.js', 'auth.js', 'manifest.json', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
+const PACK = /\/(courses\.json|course\.json|dem\.bin)$/;
+
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => ![CACHE, MAPS, TILES].includes(k)).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
+
+// LINZ tiles are <img> (no-cors) requests. Re-fetch them with CORS (LINZ sends Access-Control-Allow-Origin: *) so the cache holds real, size-accountable
+// responses instead of opaque ones. Keyed without the ?api= query so rotating the API key does not orphan the cache.
+async function tileFetch(req) {
+  const u = new URL(req.url), key = u.origin + u.pathname, c = await caches.open(TILES), hit = await c.match(key);
+  if (hit) return hit;
+  try {
+    const res = await fetch(key + u.search, { mode: 'cors', credentials: 'omit' });
+    if (res.ok) { await c.put(key, res.clone()); const ks = await c.keys(); if (ks.length > MAX_TILES) await Promise.all(ks.slice(0, ks.length - MAX_TILES).map(k => c.delete(k))); }
+    return res;
+  } catch (err) { return Response.error(); }
+}
+
+// Map packs: the app requests <pack>?v=<rev>. A cached copy of that exact URL is final (cache-first); a new rev is fetched once and older revs of the same file are dropped.
+// The courses.json index is network-first so new/updated courses show up as soon as the device is online.
+async function packFetch(req) {
+  const u = new URL(req.url), c = await caches.open(MAPS), isIndex = /courses\.json$/.test(u.pathname);
+  const stale = () => c.match(req, { ignoreSearch: true });
+  if (!isIndex) { const hit = await c.match(req); if (hit) return hit; }
+  try {
+    const res = await fetch(req);
+    if (res.ok) {
+      const old = (await c.keys()).filter(k => { const q = new URL(k.url); return q.origin === u.origin && q.pathname === u.pathname && q.search !== u.search; });
+      await c.put(req, res.clone()); await Promise.all(old.map(k => c.delete(k)));
+    }
+    return res;
+  } catch (err) { const m = await stale(); return m || Response.error(); }
+}
+
 self.addEventListener('fetch', e => {
-  const r = e.request, u = new URL(r.url);
-  if (r.method !== 'GET' || u.origin !== location.origin) return; // weather API etc: straight to network (app caches in localStorage)
+  const r = e.request; if (r.method !== 'GET') return;
+  const u = new URL(r.url);
+  if (u.hostname === 'basemaps.linz.govt.nz') return e.respondWith(tileFetch(r));
+  if (PACK.test(u.pathname)) return e.respondWith(packFetch(r));
+  if (u.origin !== location.origin) return; // weather / Supabase / CDN: straight to the network (the app caches what it needs in localStorage)
   e.respondWith(fetch(r).then(res => {
     if (res.ok) { const cp = res.clone(); caches.open(CACHE).then(c => c.put(r, cp)); }
     return res;

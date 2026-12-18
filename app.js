@@ -1,6 +1,21 @@
 'use strict';
-/* Maungakiekie Caddie. Static PWA, no backend.
-   Map data © OpenStreetMap contributors, ODbL. Elevation: LINZ CC BY 4.0. Wind: Open-Meteo. */
+/* Kaddify (formerly Maungakiekie Caddie). Static PWA, zero build, no backend required.
+   Map data © OpenStreetMap contributors, ODbL. Aerial imagery + elevation: LINZ CC BY 4.0. Wind: Open-Meteo. */
+
+/* ============================== CONFIG ==============================
+   App code (this file, index.html, auth.js, style.css, sw.js) is deployed separately from the Course Map Packs
+   (courses.json + <course-id>/course.json + dem.bin).  Point MAPS_BASE_URL at wherever the packs live:
+     'data'                        -> packs served next to the app (GitHub Pages / local dev / Capacitor bundle)
+     'https://maps.kaddify.app'    -> Cloudflare R2 bucket; packs are read from <base>/nz/courses.json and <base>/nz/<course-id>/...
+   That one-line change needs no rebuild and no re-upload of the maps when the app is updated. R2 must send CORS headers (see COMMERCIAL-ROADMAP.md). */
+const MAPS_BASE_URL = window.KADDIFY_MAPS_URL || 'data';
+
+/* LINZ Basemaps NZ Aerial Imagery (CC BY 4.0).  This is an anonymous "c01..." key of the kind the public LINZ Basemaps
+   web app mints in every browser: fine for development / private testing, but it is shared-quota and not tied to us.
+   BEFORE A PUBLIC LAUNCH: register a free LINZ Developer API key at https://basemaps.linz.govt.nz/ (see COMMERCIAL-ROADMAP.md §2),
+   lock it to the production domain (kaddify.app) and paste it here, or set window.KADDIFY_LINZ_KEY before this script loads. */
+const LINZ_API_KEY = window.KADDIFY_LINZ_KEY || 'c01ma5kht65ynbp4v1tnjzwrx6s';
+const LINZ_TILE_URL = 'https://basemaps.linz.govt.nz/v1/tiles/aerial/WebMercatorQuad/{z}/{x}/{y}.webp?api=' + LINZ_API_KEY;
 const YD = 1.09361, MPH = 2.23694;
 let LAT0 = -36.92294, LON0 = 174.72663; // per-course origin (set from course.json meta.origin in loadCourse)
 const $ = id => document.getElementById(id);
@@ -22,7 +37,7 @@ const DEFAULT_BAG = [
   ['52°', 102, 95, 110],
   ['LW', 65, 40, 80]
 ].map(([n, t, mn, mx]) => ({ n, c: t * 1.09361, mn: mn * 1.09361, mx: mx * 1.09361, on: true }));
-const S = Object.assign({ units: 'm', shape: 'fade', windMode: 'auto', manual: { ms: 3, dir: 225 }, hourIdx: null, autoHole: true, gpsOn: true, hole: 1, holeBy: {}, learn: false, cond: 'auto', tempMode: 'auto', manualT: 18 },
+const S = Object.assign({ units: 'm', shape: 'fade', windMode: 'auto', manual: { ms: 3, dir: 225 }, hourIdx: null, autoHole: true, gpsOn: true, hole: 1, holeBy: {}, learn: false, cond: 'auto', tempMode: 'auto', manualT: 18, lidarBunkers: true },
   LS.get('settings2', {}));
 if (!S.shapeV) { S.shapeV = 2; if (S.shape === 'fade') S.shape = 'slight'; if (S.aimBias == null) S.aimBias = true; } // v9: 'slight' (Slight fade) is the default shape
 if (!['draw', 'straight', 'slight', 'fade'].includes(S.shape)) S.shape = 'slight'; if (S.aimBias == null) S.aimBias = true; if (!S.lrReset) S.lrReset = {};
@@ -54,7 +69,7 @@ function summ(from = 1, to = 99) { let sc = 0, par = 0, putts = 0, thru = 0, pto
 const relStr = d => d === 0 ? 'E' : (d > 0 ? '+' : '−') + Math.abs(d);
 function lieOf(n) { const o = hdOf(n), h = HOLES[n - 1]; if (o.shots.length) { const l = o.shots[o.shots.length - 1]; return { x: l.tx, y: l.ty, src: 'mark' }; } return { x: h.tee[0], y: h.tee[1], src: 'tee' }; }
 let toastT = null;
-function toast(t) { const e = $('toast'); e.textContent = t; e.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { e.hidden = true; }, 2200); }
+function toast(t, ms = 2200) { const e = $('toast'); e.textContent = t; e.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { e.hidden = true; }, ms); }
 
 /* ---------- units ---------- */
 const isYd = () => S.units === 'yd';
@@ -182,7 +197,8 @@ function pinPoints(h, B) { // front / mid / back (edges) along ball -> green cen
 }
 function hazPenalty(h, x, y, r) { // dispersion circle penalty at landing point
   let p = 0; const probes = [[0, 0]]; for (let k = 0; k < 8; k++) probes.push([Math.cos(k * Math.PI / 4) * r, Math.sin(k * Math.PI / 4) * r]);
-  for (const z of h.haz) { for (const [a, b] of probes) if (inPoly(x + a, y + b, z.f.rings)) p += (a === 0 && b === 0 ? 4 : 1) * (z.kind === 'water' ? 50 : 7); }
+  for (const z of hazAll(h)) { if (z.lidar && !z.nearGreen) continue; const base = z.kind === 'water' ? 50 : 7 * (z.w || 1); // v11: bunker penalty scales with LiDAR depth / steep green-facing lip
+    for (const [a, b] of probes) if (inPoly(x + a, y + b, z.f.rings)) p += (a === 0 && b === 0 ? 4 : 1) * base; }
   return p; }
 /* lie at a point from course polygons: bunker > green > fairway > rough */
 function detectLand(x, y) { const h = curHole(), bk = new Set(h.n_bunker); h.haz.forEach(z => { if (z.kind === 'bunker') bk.add(C.features.bunker.indexOf(z.f)); });
@@ -207,7 +223,83 @@ function greenSlope(h) { const [x0, x1, y0, y1] = bboxOf(h.gr[0]); let n = 0, gx
 function localFall(x, y) { let gx = 0, gy = 0; for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { gx += sampleG(DEM.gx, x + a, y + b); gy += sampleG(DEM.gy, x + a, y + b); } gx /= 9; gy /= 9; const g = hyp(gx, gy);
   return { pct: g * 100, fall: g > 1e-7 ? [-gx / g, -gy / g] : [0, 1] }; }
 const GREEN_T = 1.2; // % grade at which the caddie changes its landing advice
-const distToHaz = (h, x, y) => { let m = 1e9; for (const z of h.haz) for (const p of z.f.dens) m = Math.min(m, hyp(p[0] - x, p[1] - y)); return m; };
+/* effective distance to the nearest hazard: real distance / avoidance weight, so a deep or steep-lipped greenside bunker "feels" closer than a shallow trap */
+const distToHaz = (h, x, y) => { let m = 1e9; for (const z of hazAll(h)) { const w = z.kind === 'water' ? 1 : (z.w || 1); for (const p of z.f.dens) m = Math.min(m, hyp(p[0] - x, p[1] - y) / w); } return m; };
+
+/* ---------- LiDAR bunker intelligence (v11): depth / lip of mapped bunkers + unmapped depression detection, all from the shipped dem.bin ---------- */
+const pctl = (a, q) => { if (!a.length) return NaN; const v = a.slice().sort((x, y) => x - y), k = (v.length - 1) * q, i = Math.floor(k); return v[i] + (v[Math.min(v.length - 1, i + 1)] - v[i]) * (k - i); };
+const inDEM = (x, y) => x >= DEM.x0 + DEM.cs && y >= DEM.y0 + DEM.cs && x <= DEM.x0 + (DEM.nx - 2) * DEM.cs && y <= DEM.y0 + (DEM.ny - 2) * DEM.cs;
+const ringDist = (x, y, r) => { let m = 1e9; for (let i = 0; i < r.length - 1; i++) m = Math.min(m, segDist(x, y, r[i], r[i + 1])[0]); return m; };
+const BUNKER_CLS = d => d < 0.6 ? 'Shallow' : d <= 1.2 ? 'Medium' : 'Deep';
+const STEEP_LIP = 0.9; // m of rise across the green-facing face
+/* floor = P10 of DEM inside the polygon, rim = P75 of DEM in a 2-4 m ring outside it. depth = max(0, rim - floor).
+   Both are measured after removing the local planar trend fitted to the ring (otherwise a bunker on a hillside "looks deep" just because its uphill rim is higher).
+   greenLipM = rise from just inside the green-facing edge to the top of the face (max over the next 3 m), median over a 5 m wide strip, also detrended. */
+function fitPlane(P) { const n = P.length; let sx = 0, sy = 0, sz = 0; for (const p of P) { sx += p[0]; sy += p[1]; sz += p[2]; } const mx = sx / n, my = sy / n, mz = sz / n; let a = 0, b = 0, c = 0, d = 0, e = 0;
+  for (const p of P) { const x = p[0] - mx, y = p[1] - my, z = p[2] - mz; a += x * x; b += x * y; c += y * y; d += x * z; e += y * z; } const det = a * c - b * b;
+  const gx = Math.abs(det) > 1e-6 ? (d * c - b * e) / det : 0, gy = Math.abs(det) > 1e-6 ? (a * e - b * d) / det : 0, cl = v => Math.max(-0.35, Math.min(0.35, v)); // cap at ~19 degrees: lidar-noise guard
+  return (x, y) => mz + cl(gx) * (x - mx) + cl(gy) * (y - my); }
+function bunkerCore(f) { if (f._core) return f._core; const r = f.rings[0], [x0, x1, y0, y1] = bboxOf(r), ins = [], rim = [];
+  for (let x = x0 - 4; x <= x1 + 4; x += 1) for (let y = y0 - 4; y <= y1 + 4; y += 1) { if (!inDEM(x, y)) continue;
+    if (inPoly(x, y, f.rings)) ins.push([x, y, getZ(x, y)]); else { const d = ringDist(x, y, r); if (d >= 2 && d <= 4) rim.push([x, y, getZ(x, y)]); } }
+  if (ins.length < 2) { const c = centroid(r); if (inDEM(c[0], c[1])) ins.push([c[0], c[1], getZ(c[0], c[1])]); }
+  if (!ins.length || rim.length < 6) return f._core = { ok: false, depth: 0, cls: '', floor: NaN, rim: NaN };
+  const pl = fitPlane(rim), floor = pctl(ins.map(q => q[2] - pl(q[0], q[1])), 0.10), top = pctl(rim.map(q => q[2] - pl(q[0], q[1])), 0.75), depth = Math.max(0, top - floor);
+  return f._core = { ok: true, depth, cls: BUNKER_CLS(depth), floor, rim: top, pl }; }
+function bunkerLip(f, gc, pl) { const r = f.rings[0], c = centroid(r), dx = gc[0] - c[0], dy = gc[1] - c[1], L = hyp(dx, dy); if (L < 3) return 0;
+  const d = [dx / L, dy / L], pp = [d[1], -d[0]], [x0, x1, y0, y1] = bboxOf(r), R = hyp(x1 - x0, y1 - y0) + 2, rises = [], zr = (x, y) => getZ(x, y) - pl(x, y);
+  for (let o = -2; o <= 2; o++) { const b = [c[0] + pp[0] * o, c[1] + pp[1] * o]; let te = -1; for (let t = 0; t <= R; t += 0.5) if (inPoly(b[0] + d[0] * t, b[1] + d[1] * t, f.rings)) te = t; if (te < 0) continue;
+    const at = k => [b[0] + d[0] * (te + k), b[1] + d[1] * (te + k)], i0 = at(-1.5); if (!inDEM(i0[0], i0[1])) continue; let top = -1e9; for (const k of [1, 2, 3]) { const q = at(k); if (inDEM(q[0], q[1])) top = Math.max(top, zr(q[0], q[1])); }
+    if (top > -1e8) rises.push(top - zr(i0[0], i0[1])); }
+  return rises.length >= 2 ? Math.max(0, pctl(rises, 0.5)) : 0; }
+function bunkerProfile(f, h) { const core = bunkerCore(f); if (!core.ok) return core; const m = f._lip || (f._lip = {}); if (m[h.ref] === undefined) m[h.ref] = bunkerLip(f, h.gc, core.pl);
+  const lip = m[h.ref]; return { ok: true, depth: core.depth, cls: core.cls, floor: core.floor, rim: core.rim, lip, steep: lip >= STEEP_LIP }; }
+function bunkerWeight(bi) { if (!bi || !bi.ok) return 1; let w = 0.6 + 0.9 * bi.depth + (bi.steep ? 0.35 : 0); if (bi.lidar) w *= 0.7; return Math.max(0.7, Math.min(2.4, w)); }
+const bunkerTxt = (bi, lead = 'Bunker') => !bi || !bi.ok ? lead : lead + ' · ' + bi.depth.toFixed(1) + 'm deep' + (bi.steep ? ' · steep lip' : '');
+const lidarTxt = bi => 'LiDAR dip · ~' + bi.depth.toFixed(1) + 'm deep (unmapped bunker?)';
+
+/* unmapped bunkers = compact LiDAR depressions: depression = box-mean(~11 m) - DEM, found near the green (<=40 m) and along the tee->green line (<=35 m) */
+function ensureII() { if (DEM._ii) return DEM._ii; const nx = DEM.nx, ny = DEM.ny, w = nx + 1, I = new Float64Array(w * (ny + 1)), z = DEM.z;
+  for (let j = 0; j < ny; j++) { let row = 0; for (let i = 0; i < nx; i++) { row += z[j * nx + i]; I[(j + 1) * w + i + 1] = I[j * w + i + 1] + row; } } return DEM._ii = I; }
+const boxMean = (I, nx, ny, i, j, hw) => { const w = nx + 1, i0 = Math.max(0, i - hw), i1 = Math.min(nx - 1, i + hw), j0 = Math.max(0, j - hw), j1 = Math.min(ny - 1, j + hw);
+  return (I[(j1 + 1) * w + i1 + 1] - I[j0 * w + i1 + 1] - I[(j1 + 1) * w + i0] + I[j0 * w + i0]) / ((i1 - i0 + 1) * (j1 - j0 + 1)); };
+function hull(pts) { pts = pts.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]); const cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]), lo = [], up = [];
+  for (const p of pts) { while (lo.length >= 2 && cr(lo[lo.length - 2], lo[lo.length - 1], p) <= 0) lo.pop(); lo.push(p); }
+  for (let i = pts.length - 1; i >= 0; i--) { const p = pts[i]; while (up.length >= 2 && cr(up[up.length - 2], up[up.length - 1], p) <= 0) up.pop(); up.push(p); }
+  lo.pop(); up.pop(); const o = lo.concat(up); o.push(o[0]); return o; }
+function detectDepressions(h) { const D = DEM, cs = D.cs, nx = D.nx, ny = D.ny, hw = Math.max(2, Math.round(5.5 / cs - 0.5)), I = ensureII(), F = C.features, out = [];
+  let [bx0, bx1, by0, by1] = bboxOf(h.line.concat([h.gc])); bx0 -= 40; bx1 += 40; by0 -= 40; by1 += 40;
+  const i0 = Math.max(hw, Math.ceil((bx0 - D.x0) / cs)), i1 = Math.min(nx - 1 - hw, Math.floor((bx1 - D.x0) / cs)), j0 = Math.max(hw, Math.ceil((by0 - D.y0) / cs)), j1 = Math.min(ny - 1 - hw, Math.floor((by1 - D.y0) / cs));
+  if (i1 <= i0 || j1 <= j0) return out; const gw = i1 - i0 + 1, gh = j1 - j0 + 1, dep = new Float32Array(gw * gh), ok = new Uint8Array(gw * gh);
+  for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const x = D.x0 + i * cs, y = D.y0 + j * cs, k = (j - j0) * gw + (i - i0);
+    if (hyp(x - h.tee[0], y - h.tee[1]) > 15 && (hyp(x - h.gc[0], y - h.gc[1]) <= 40 || project(h.line, h.cum, x, y).d <= 35)) { dep[k] = boxMean(I, nx, ny, i, j, hw) - D.z[j * nx + i]; ok[k] = dep[k] >= 0.35 ? 1 : 0; } }
+  // knock out cells on / just around mapped greens, tees, water and bunkers (margin: raised platforms and bunker faces mimic dips)
+  const kill = (f, margin) => { const bb = f.bb || (f.bb = bboxOf(f.rings[0])); if (bb[1] + margin < D.x0 + i0 * cs || bb[0] - margin > D.x0 + i1 * cs || bb[3] + margin < D.y0 + j0 * cs || bb[2] - margin > D.y0 + j1 * cs) return;
+    const a0 = Math.max(i0, Math.floor((bb[0] - margin - D.x0) / cs)), a1 = Math.min(i1, Math.ceil((bb[1] + margin - D.x0) / cs)), b0 = Math.max(j0, Math.floor((bb[2] - margin - D.y0) / cs)), b1 = Math.min(j1, Math.ceil((bb[3] + margin - D.y0) / cs));
+    for (let j = b0; j <= b1; j++) for (let i = a0; i <= a1; i++) { const k = (j - j0) * gw + (i - i0); if (!ok[k]) continue; const x = D.x0 + i * cs, y = D.y0 + j * cs; if (inPoly(x, y, f.rings) || ringDist(x, y, f.rings[0]) <= margin) ok[k] = 0; } };
+  for (const f of F.green) kill(f, 3); for (const f of F.tee) kill(f, 3); for (const f of F.water) kill(f, 1.5); for (const f of F.bunker) kill(f, 2.5);
+  const seen = new Uint8Array(gw * gh);
+  for (let s = 0; s < ok.length; s++) { if (!ok[s] || seen[s]) continue; const q = [s], cells = []; seen[s] = 1;
+    while (q.length) { const k = q.pop(); cells.push(k); const ci = k % gw, cj = (k - ci) / gw; for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) { const a = ci + di, b = cj + dj; if (a < 0 || b < 0 || a >= gw || b >= gh) continue; const n = b * gw + a; if (ok[n] && !seen[n]) { seen[n] = 1; q.push(n); } } }
+    const area = cells.length * cs * cs; if (cells.length < 3 || area < 10 || area > 260) continue;
+    let peak = 0, sum = 0, mx = 0, my = 0; for (const k of cells) { peak = Math.max(peak, dep[k]); sum += dep[k]; mx += k % gw; my += (k - k % gw) / gw; } if (peak < 0.45 || peak > 2.8 || sum / cells.length < 0.4) continue; mx /= cells.length; my /= cells.length; // a real bowl, not a one-cell spike
+    let sxx = cs * cs / 12, syy = sxx, sxy = 0; for (const k of cells) { const a = ((k % gw) - mx) * cs, b = (((k - k % gw) / gw) - my) * cs; sxx += a * a / cells.length; syy += b * b / cells.length; sxy += a * b / cells.length; }
+    const tr = sxx + syy, dt = Math.sqrt(Math.max(0, (sxx - syy) * (sxx - syy) / 4 + sxy * sxy)), l1 = tr / 2 + dt, l2 = Math.max(1e-6, tr / 2 - dt); if (Math.sqrt(l1 / l2) > 3 || 4 * Math.sqrt(l1) > 30) continue; // too long / thin: ditch, creek, swale
+    const corners = []; for (const k of cells) { const x = D.x0 + (i0 + k % gw) * cs, y = D.y0 + (j0 + (k - k % gw) / gw) * cs, e = cs / 2; corners.push([x - e, y - e], [x + e, y - e], [x + e, y + e], [x - e, y + e]); }
+    const ring = hull(corners), c = [D.x0 + (i0 + mx) * cs, D.y0 + (j0 + my) * cs];
+    const nearGreen = hyp(c[0] - h.gc[0], c[1] - h.gc[1]) <= 45; if (!nearGreen && peak < 0.6) continue; // corridor dips need to be clearer (houses, tree-gap artefacts and swales make shallow ones unreliable)
+    out.push({ ok: true, lidar: true, depth: peak, area, cls: BUNKER_CLS(peak), c, rings: [ring], dens: densify(ring, 3), nearGreen }); }
+  out.sort((a, b) => b.depth * Math.sqrt(b.area) - a.depth * Math.sqrt(a.area)); return out.slice(0, 5); }
+/* per-hole intel, computed once on first visit (a few ms) and cached on the hole object */
+function intelFor(h) { if (h._intel) return h._intel; const t0 = performance.now(), F = C.features, seen = new Set(), list = [];
+  for (const z of h.haz) if (z.kind === 'bunker') { z.bi = bunkerProfile(z.f, h); z.w = bunkerWeight(z.bi); }
+  for (const i of h.n_bunker) { const f = F.bunker[i]; if (!seen.has(f)) { seen.add(f); list.push({ f, bi: bunkerProfile(f, h) }); } }
+  let lid = []; try { lid = detectDepressions(h); } catch (e) { console.warn('depression scan failed', e); }
+  const lz = lid.map(d => ({ kind: 'bunker', lidar: true, nearGreen: d.nearGreen, f: { rings: d.rings, dens: d.dens }, bi: d, w: bunkerWeight(d) }));
+  h._hzL = h.haz.concat(lz); return h._intel = { bunkers: list, lid, lz, ms: performance.now() - t0 }; }
+const hazAll = h => S.lidarBunkers && h._hzL ? h._hzL : h.haz;
+const bunkerAt = (h, x, y) => { const it = intelFor(h); for (const b of it.bunkers) if (inPoly(x, y, b.f.rings)) return b; return null; };
+const lidarAt = (h, x, y) => { const it = intelFor(h); for (const d of it.lid) if (inPoly(x, y, d.rings)) return d; return null; };
 const edgeDist = (h, x, y) => { const r = h.gr[0]; let m = 1e9; for (let i = 0; i < r.length - 1; i++) m = Math.min(m, segDist(x, y, r[i], r[i + 1])[0]); return m; };
 /* Best place to land, relative to the approach vector ball -> green centre.  Cached per hole + approach angle (3 degree buckets). */
 function greenAdvice(h, B) { const g = h.slope; if (!g) return null;
@@ -236,7 +328,7 @@ function greenAdvice(h, B) { const g = h.slope; if (!g) return null;
   if (useL && hazSide && !useA) text = 'Land centre · ' + hazSide + ' side has a hazard (' + gr1(aL) + ' ' + latLab + ')';
   const v = { pct: g.pct, along, lat, steep, text, hint, P: pt, fall: g.fall, away, toward, side, hazSide, r: 3 }; h._adv = { key, v }; return v; }
 function compute() {
-  const h = curHole(), B = [st.ball.x, st.ball.y], wind = windNow();
+  const h = curHole(), B = [st.ball.x, st.ball.y], wind = windNow(); intelFor(h);
   const toVec = (wind.from + 180) * Math.PI / 180, wv = [Math.sin(toVec) * wind.ms, Math.cos(toVec) * wind.ms]; // wind blows toward
   const pp = pinPoints(h, B), pinPt = pp.mid;
   const cond = condNow(), air = airNow(), lie = st.lie || 'fairway', clubs = bagClubs().filter(k => k.n !== 'Driver' || st.ball.src === 'tee'), maxC = clubs.length ? clubs[clubs.length - 1].c : 0, zB = getZ(B[0], B[1]);
@@ -283,10 +375,10 @@ function compute() {
   if (rec && !short && rec.mn && rec.mn > plays + 2) { const lo = clubs.filter(c => c.c < rec.c && c.mx && c.mx >= plays - 2).pop(); if (lo) rec = lo; } // plays-like is below the chosen club's min carry but inside a shorter club's range: use the shorter club (v4b fix)
   // hazards near the shot line (carry / clear measured from ball)
   const hz = [], tgtEnd = [L[0] + d[0] * 20, L[1] + d[1] * 20];
-  for (const z of h.haz) { const pts = z.f.dens; let near = 1e9, far = 0, lat = 1e9;
+  for (const z of hazAll(h)) { const pts = z.f.dens; let near = 1e9, far = 0, lat = 1e9;
     for (const p of pts) { const dd = hyp(p[0] - B[0], p[1] - B[1]); near = Math.min(near, dd); far = Math.max(far, dd); lat = Math.min(lat, segDist(p[0], p[1], B, tgtEnd)[0]); }
     if (lat > 28 || far < 4) continue; const c = centroid(z.f.rings[0]); const side = ((c[0] - B[0]) * d[1] - (c[1] - B[1]) * d[0]) > 0 ? 'R' : 'L';
-    hz.push({ kind: z.kind, near, far, lat, side, inline: lat < 3 }); }
+    hz.push({ kind: z.kind, near, far, lat, side, inline: lat < 3, bi: z.kind === 'bunker' ? z.bi : null, lidar: !!z.lidar }); }
   hz.sort((a, b) => a.near - b.near);
   const clubSel = (st.club && (clubs.find(k => k.n === st.club) || bag.find(k => k.n === st.club))) || rec, dsp = clubSel ? dispersion(clubSel.n, Math.min(dist, clubSel.c / YD), learned()) : dispersion('', dist, null);
   const biasAim = S.aimBias ? dsp.bias : 0, A2 = [A[0] - rv[0] * biasAim, A[1] - rv[1] * biasAim];   // start line: aim opposite the curve (fade -> aim left)
@@ -331,9 +423,9 @@ function renderShade() {
   g.putImageData(img, 0, 0); }
 
 
-/* ---------- aerial imagery (Esri World Imagery, plain <img>, no crossOrigin) + hole-corridor focus ---------- */
+/* ---------- aerial imagery (LINZ Basemaps NZ Aerial, plain <img>, no crossOrigin) + hole-corridor focus ---------- */
 const TILES = new Map(); let tileRaf = 0;
-const tileUrl = (z, x, y) => 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/' + z + '/' + y + '/' + x;
+const tileUrl = (z, x, y) => LINZ_TILE_URL.replace('{z}', z).replace('{x}', x).replace('{y}', y);
 const mercXY = (lat, lon) => { const s = Math.sin(lat * Math.PI / 180); return [(lon + 180) / 360, 0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)]; };
 const tileLL = (z, x, y) => { const n = Math.pow(2, z); return [Math.atan(Math.sinh(Math.PI * (1 - 2 * y / n))) * 180 / Math.PI, x / n * 360 - 180]; };
 const xy2ll = (x, y) => [LAT0 + y / 110574, LON0 + x / (111320 * Math.cos(LAT0 * Math.PI / 180))];
@@ -411,7 +503,8 @@ function drawGreenView(h) { const c = st.calc, gs = h.slope, adv = c.gadv || gre
     ctx.lineWidth = 1.5; ctx.strokeStyle = '#fff'; ctx.beginPath(); ctx.arc(rx, ry, rr * .12 + 2, 0, 7); ctx.stroke(); ctx.restore(); }
   const [px, py] = xy2s(h.gc[0], h.gc[1]); ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px, py - 24); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke(); ctx.beginPath(); ctx.moveTo(px, py - 24); ctx.lineTo(px + 14, py - 19); ctx.lineTo(px, py - 14); ctx.fillStyle = '#ff3b30'; ctx.fill(); ctx.beginPath(); ctx.arc(px, py, 3, 0, 7); ctx.fillStyle = '#000'; ctx.fill();
   const sbm = 10; ctx.fillStyle = '#fff'; ctx.fillRect(10, H - 8 - 3 - 50, sbm * view.sc, 3); ctx.font = '700 11px sans-serif'; ctx.textAlign = 'left'; ctx.fillText(sbm + ' m', 10, H - 8 - 56);
-  const el = $('gcall'); if (el) el.textContent = adv ? adv.text : 'No slope data for this green'; }
+  const near = intelFor(h).bunkers.filter(b => b.bi.ok && b.bi.depth >= 0.3 && distToHaz({ haz: [{ kind: 'bunker', f: b.f }] }, h.gc[0], h.gc[1]) < 30).sort((a, b) => b.bi.depth - a.bi.depth)[0];
+  const el = $('gcall'); if (el) el.textContent = (adv ? adv.text : 'No slope data for this green') + (near ? ' · ' + bunkerTxt(near.bi, 'Greenside bunker') : ''); }
 function draw() {
   if (!C || !DEM || !st.ball || !st.calc || !W || st.anim) return; computeView(); renderBg();
   const h = curHole(), c = st.calc, F = C.features; ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.clearRect(0, 0, W, H); ctx.drawImage(bg, 0, 0, W, H);
@@ -421,7 +514,13 @@ function draw() {
   for (const i of h.n_tee) fill(F.tee[i].rings, AE ? 'rgba(60,200,90,.14)' : 'rgba(40,160,70,.85)', AE ? 'rgba(255,255,255,.55)' : '#0c4a1b', 1);
   for (const i of h.n_water) fill(F.water[i].rings, AE ? 'rgba(60,140,235,.18)' : 'rgba(60,140,235,.82)', '#bfe0ff', 1.5);
   for (const i of h.n_green) fill(F.green[i].rings, AE ? (i === h.green ? 'rgba(80,240,100,.16)' : 'rgba(80,240,100,.06)') : (i === h.green ? 'rgba(80,240,100,.92)' : 'rgba(80,240,100,.5)'), AE ? 'rgba(255,255,255,.8)' : '#0d6a22', AE ? 1.2 : 1.5);
-  for (const i of h.n_bunker) fill(F.bunker[i].rings, AE ? 'rgba(255,240,170,.10)' : 'rgba(245,226,150,.96)', AE ? 'rgba(255,240,170,.75)' : '#9b8532', 1);
+  { const it = intelFor(h); for (const b of it.bunkers) { const t = b.bi.ok ? Math.min(1, b.bi.depth / 1.8) : 0;   // deeper bunker = darker inner shadow + bolder rim
+      fill(b.f.rings, AE ? 'rgba(255,240,170,.10)' : 'rgba(245,226,150,.96)', null);
+      if (t > 0.08) { ctx.save(); polyPath(ctx, b.f.rings); ctx.clip('evenodd'); ctx.lineJoin = 'round';
+        ctx.strokeStyle = 'rgba(30,16,0,' + (0.10 + 0.14 * t).toFixed(3) + ')'; ctx.lineWidth = 2 * (3 + 8 * t); ctx.stroke(); ctx.strokeStyle = 'rgba(30,16,0,' + (0.16 + 0.30 * t).toFixed(3) + ')'; ctx.lineWidth = 2 * (1.2 + 3.6 * t); ctx.stroke(); ctx.restore(); }
+      polyPath(ctx, b.f.rings); ctx.strokeStyle = AE ? 'rgba(255,238,160,' + (0.72 + 0.26 * t).toFixed(2) + ')' : '#9b8532'; ctx.lineWidth = 1 + 1.7 * t; ctx.stroke(); }
+    if (S.lidarBunkers) for (const d of it.lid) { polyPath(ctx, d.rings); ctx.fillStyle = 'rgba(255,170,40,.07)'; ctx.fill(); ctx.setLineDash([5, 4]); ctx.strokeStyle = d.depth >= 0.6 ? 'rgba(255,176,40,.9)' : 'rgba(255,176,40,.55)'; ctx.lineWidth = 1.5; ctx.stroke(); ctx.setLineDash([]);   // shallow dips (<0.6 m) are drawn fainter: lower confidence
+      const [tx_, ty_] = xy2s(d.c[0], d.c[1]); label(ctx, '~' + d.depth.toFixed(1) + 'm', tx_, ty_, { sz: 10, bg: 'rgba(60,34,0,.62)', fg: '#ffc766' }); } }
   // lidar green slope: full break-arrow grid + landing ring only in the green view; main view gets one tiny fall arrow beside the pin
   st.arrows = 0;
   const gs = h.slope, gl = c.gadv;
@@ -514,7 +613,7 @@ function detailsHTML() {
     '<div class="row"><span>Ball ' + fmt(c.zB, 1) + ' m → target ' + fmt(c.zB + c.dz, 1) + ' m</span><b class="dim">' + (st.ball.src === 'mark' ? 'last mark' : 'tee') + '</b></div>' +
     (c.notes.length ? '<div class="row"><span class="dim">' + c.notes.join('; ') + '</span></div>' : '') + '</div>';
   html += '<div class="card" style="margin:0"><h3>HAZARDS · carry / clear (' + dUnit() + ' from ball)</h3>';
-  html += c.hz.length ? c.hz.map(z => '<div class="haz"><span class="' + (z.kind === 'water' ? 'w' : 'b') + '">' + (z.kind === 'water' ? 'Water' : 'Bunker') + ' ' + (z.inline ? 'on line' : z.side === 'L' ? 'left' : 'right') + '</span><b>' + fmt(dU(z.near)) + ' / ' + fmt(dU(z.far)) + '</b></div>').join('') : '<div class="dim">None mapped near the shot line</div>';
+  html += c.hz.length ? c.hz.map(z => '<div class="haz"><span class="' + (z.kind === 'water' ? 'w' : 'b') + '">' + (z.kind === 'water' ? 'Water' : z.lidar ? 'LiDAR dip ~' + z.bi.depth.toFixed(1) + 'm' : bunkerTxt(z.bi)) + ' · ' + (z.inline ? 'on line' : z.side === 'L' ? 'left' : 'right') + '</span><b>' + fmt(dU(z.near)) + ' / ' + fmt(dU(z.far)) + '</b></div>').join('') : '<div class="dim">None mapped near the shot line</div>';
   return html + '</div>'; }
 const SHAPES = { draw: 'Draw', straight: 'Straight', slight: 'Slight fade', fade: 'Fade' };
 const abbr = n => n === 'Driver' ? 'Dr' : n.replace(/^(\d) Wood$/, '$1W').replace(/^(\d) Iron$/, '$1i');
@@ -610,8 +709,8 @@ let watchId = null;
 function startGps() { if (!navigator.geolocation || watchId != null) return; watchId = navigator.geolocation.watchPosition(useGps, e => { st.gps = null; st.gpsValid = false; update(); }, { enableHighAccuracy: true, maximumAge: 2000, timeout: 20000 }); }
 function stopGps() { if (watchId != null) navigator.geolocation.clearWatch(watchId); watchId = null; st.gpsValid = false; }
 function showTab(t) { $('toast').hidden = true; document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('on', x.dataset.tab === t));
-  ['caddie', 'score', 'setup'].forEach(k => $('v-' + k).classList.toggle('active', k === t));
-  if (t === 'setup') renderSetup(); else if (t === 'score') renderScore(); else { fitCanvas(); update(); } }
+  ['caddie', 'score', 'setup', 'admin'].forEach(k => { const v = $('v-' + k); if (v) v.classList.toggle('active', k === t); });
+  if (t === 'setup') renderSetup(); else if (t === 'score') renderScore(); else if (t === 'admin') window.dispatchEvent(new Event('kaddify:admin-open')); else { fitCanvas(); update(); } }
 function logShot(quiet) { const o = hdOf(S.hole); if (o.done) { toast('Hole finished – use ⋯ › Edit Score'); return null; }
   if (!st.cur) { toast('Walk to your ball, then tap the map (or wait for GPS)'); return null; }
   const m = hyp(st.cur.x - st.ball.x, st.cur.y - st.ball.y); if (m < 3) { toast('Ball has not moved from the last mark'); return null; }
@@ -640,7 +739,7 @@ function openMore() { const o = hdOf(S.hole), s = o.shots[o.shots.length - 1]; s
     '<button data-act="fin" class="sec">' + (o.done ? 'Edit Score' : 'On Green / Finish') + '</button><button data-act="place">Map tap: ' + (st.place === 'ball' ? 'Ball' : 'Target') + '</button>' +
     '<button data-act="clrc">↺ Reset ball pos</button><button data-act="clrt">✕ Clear target</button>' +
     '<button data-act="zoom">Zoom: ' + (S.zoom === 'shot' ? 'Shot' : 'Hole') + '</button>' + (s ? '<button data-act="bad">' + (s.bad ? '✓ Last shot bad' : 'Last shot: Bad') + '</button>' : '<span></span>') + '</div>' +
-    '<button class="sec" data-act="green" style="width:100%;margin:0 0 8px">Green slope</button>' + detailsHTML() + '<button class="sec" data-act="close" style="margin-top:8px">Close</button>'); }
+    '<div class="grid g2"><button class="sec" data-act="green">Green slope</button><button class="sec" data-act="lidar">LiDAR bunkers: ' + (S.lidarBunkers ? 'On' : 'Off') + '</button></div>' + detailsHTML() + '<button class="sec" data-act="close" style="margin-top:8px">Close</button>'); }
 function openHoles() { sh = { t: 'holes' };
   openSheet('<h2>Pick hole</h2><button class="crsrow" data-act="courses" aria-label="Switch course"><span>Course</span><b>' + curCourse().name + ' ▾</b></button><div class="grid g6">' + HOLES.map(h => '<button data-act="hole" data-n="' + h.ref + '" class="' + (h.ref === S.hole ? 'on ' : '') + (hdOf(h.ref).done ? 'done' : '') + '">' + h.ref + '<br><small>' + (hdOf(h.ref).done ? hdOf(h.ref).strokes : 'P' + h.par) + '</small></button>').join('') + '</div><button class="sec" data-act="close">Close</button>'); }
 function openFinish(n) { const o = hdOf(n), h = HOLES[n - 1], putts = o.done ? (o.putts || 0) : 2, base = o.done ? o.strokes - (o.putts || 0) : o.shots.length + o.pen;
@@ -663,6 +762,7 @@ function sheetClick(e) { const pr = e.target.closest('[data-creg]'); if (pr) { c
   else if (a === 'fin') { closeSheet(); openFinish(S.hole); }
   else if (a === 'place') { st.place = st.place === 'ball' ? 'target' : 'ball'; closeSheet(); update(); }
   else if (a === 'green') { closeSheet(); setGreenView(true); }
+  else if (a === 'lidar') { S.lidarBunkers = !S.lidarBunkers; saveS(); HOLES.forEach(h => { delete h._adv; }); closeSheet(); update(); toast('LiDAR bunkers ' + (S.lidarBunkers ? 'on' : 'off')); }
   else if (a === 'zoom') { S.zoom = S.zoom === 'hole' ? 'shot' : 'hole'; closeSheet(); update(); }
   else if (a === 'bad') { closeSheet(); const n = hdOf(S.hole).shots.length; if (n) toggleBad(S.hole, n - 1); }
   else if (a === 'clrt') { st.target = null; closeSheet(); update(); }
@@ -709,7 +809,9 @@ function wire() {
   $('gback').onclick = () => setGreenView(false);
   cv.addEventListener('click', e => { if (st.anim || st.greenView) return; const r = cv.getBoundingClientRect(), [x, y] = s2xy(e.clientX - r.left, e.clientY - r.top);
     if (h_ok() && (inPoly(x, y, curHole().gr) || edgeDist(curHole(), x, y) < 1.5)) return setGreenView(true);
-    if (st.place === 'ball') { st.cur = { x, y, src: 'tap' }; st.test = true; } else st.target = { x, y }; autoLie(); update(); });
+    const hb = bunkerAt(curHole(), x, y) || null, hl = !hb && S.lidarBunkers ? lidarAt(curHole(), x, y) : null;
+    if (st.place === 'ball') { st.cur = { x, y, src: 'tap' }; st.test = true; } else st.target = { x, y }; autoLie(); update();
+    if (hb) toast(bunkerTxt(hb.bi) + (hb.bi.ok ? ' · ' + hb.bi.cls : ''), 3200); else if (hl) toast(lidarTxt(hl), 3200); });
   $('lastshot').onclick = e => { if (e.target.closest('#btn-bad')) { const n = hdOf(S.hole).shots.length; if (n) toggleBad(S.hole, n - 1); } else if (e.target.closest('#btn-undo')) undo(); };
   $('puttbar').onclick = e => { const b = e.target.closest('[data-putt]'); if (b) quickFinish(+b.dataset.putt); };
   $('btn-mark').onclick = markBall;
@@ -722,6 +824,7 @@ function wire() {
   $('v-score').addEventListener('click', scoreClick);
   const setup = $('v-setup');
   setup.addEventListener('click', e => { const t = e.target.closest('button'); if (!t) return; const d = t.dataset;
+    if (d.act === 'courses') { openCourses(); return; } else if (d.act === 'offline') { saveOffline(); return; }
     if (d.course) { switchCourse(d.course, true); return; } else if (d.cond) { S.cond = d.cond; } else if (d.tm) { S.tempMode = d.tm; } else if (d.wm) { S.windMode = d.wm; } else if (d.hr) { S.hourIdx = d.hr === 'live' ? null : +d.hr; } else if (d.cd) { S.manual.dir = +d.cd; } else if (d.learn) { S.learn = d.learn === '1'; }
     else if (d.shape) { S.shape = d.shape; } else if (d.aim) { S.aimBias = d.aim === '1'; } else if (d.lrst) { resetLearned(d.lrst); } else if (d.u) { S.units = d.u; } else if (d.ah) { S.autoHole = d.ah === '1'; } else if (t.id === 'btn-wxr') { fetchWind(); return; }
     else if (t.id === 'btn-bagreset') { bag = JSON.parse(JSON.stringify(DEFAULT_BAG)); saveBag(); } else return;
@@ -743,10 +846,23 @@ function wire() {
 /* ---------- boot ---------- */
 /* ---------- course switching ---------- */
 const COURSE_CACHE = {}; let booted = false;
+/* Course Map Packs: URL resolution. Local base ('data') uses the paths in courses.json as shipped; a remote base (R2) uses <base>/nz/<id>/{course.json,dem.bin}.
+   '?v=<rev>' makes each pack individually cache-busted: the service worker keeps one copy per version and only re-downloads a course when its rev/updatedAt changed. */
+const MAPS_REMOTE = /^https?:\/\//.test(MAPS_BASE_URL), MAPS_ROOT = MAPS_REMOTE ? MAPS_BASE_URL.replace(/\/$/, '') + '/nz' : MAPS_BASE_URL.replace(/\/$/, '');
+const packRev = c => c.rev || c.updatedAt || '';
+function packUrl(c, kind) { const file = kind === 'course' ? 'course.json' : 'dem.bin'; let u = /^https?:/.test(c[kind] || '') ? c[kind] : MAPS_REMOTE ? MAPS_ROOT + '/' + c.id + '/' + file : MAPS_ROOT + '/' + String(c[kind] || (c.id + '/' + file)).replace(/^data\//, '');
+  return packRev(c) ? u + '?v=' + encodeURIComponent(packRev(c)) : u; }
+let OFF = LS.get('offline', {});   // course id -> rev that is saved on this device for offline play
+const offlineStatus = () => { const ids = Object.keys(OFF).filter(id => COURSES.some(c => c.id === id)), stale = ids.filter(id => OFF[id] !== packRev(COURSES.find(c => c.id === id))); return { n: ids.length, stale: stale.length }; };
+async function fetchPack(c) { const [cj, buf] = await Promise.all([fetch(packUrl(c, 'course')).then(r => { if (!r.ok) throw new Error(c.id + ' course ' + r.status); return r.json(); }), fetch(packUrl(c, 'dem')).then(r => { if (!r.ok) throw new Error(c.id + ' dem ' + r.status); return r.arrayBuffer(); })]);
+  OFF[c.id] = packRev(c); LS.set('offline', OFF); return [cj, buf]; }
+async function saveOffline() { const near = lastLL ? COURSES.filter(c => kmTo(c) <= 60) : [], list = near.length ? near : [curCourse()]; let n = 0;
+  for (const c of list) { try { toast('Saving ' + c.name + ' (' + (++n) + '/' + list.length + ')…', 4000); await fetchPack(c); } catch (e) { console.warn(e); } }
+  toast(list.length + ' course' + (list.length === 1 ? '' : 's') + ' saved for offline play'); renderCourseUI(); }
 const nearestCourse = (lat, lon) => { let b = null; COURSES.forEach(c => { const d = hyp((lon - c.center[1]) * 111320 * Math.cos(c.center[0] * Math.PI / 180), (lat - c.center[0]) * 110574); if (!b || d < b.d) b = { c, d }; }); return b; };
 async function loadCourse(id) {
   const cd = COURSES.find(c => c.id === id) || COURSES[0]; let k = COURSE_CACHE[cd.id];
-  if (!k) { const [cj, buf] = await Promise.all([fetch(cd.course).then(r => { if (!r.ok) throw new Error(cd.course + ' ' + r.status); return r.json(); }), fetch(cd.dem).then(r => { if (!r.ok) throw new Error(cd.dem + ' ' + r.status); return r.arrayBuffer(); })]);
+  if (!k) { const [cj, buf] = await fetchPack(cd);
     [LAT0, LON0] = cj.meta.origin; DEM = prepDEM(cj.meta.dem, buf); C = cj; prepCourse(cj); k = COURSE_CACHE[cd.id] = { C, DEM, HOLES, o: cj.meta.origin }; }
   if (CID !== cd.id && HOLES.length) { S.holeBy[CID] = S.hole; }                  // remember where we were on the course we're leaving
   C = k.C; DEM = k.DEM; HOLES = k.HOLES; [LAT0, LON0] = k.o; CID = cd.id; LS.set('course', CID);
@@ -782,12 +898,29 @@ function refreshCourses() { const l = $('crsl'); if (l) l.innerHTML = crsListHtm
 function openCourses() { sh = { t: 'course' }; if (cReg === 'Nearby' && !lastLL) cReg = 'All';
   openSheet('<h2>Course <small class="dim">' + COURSES.length + '</small></h2><input id="crsq" class="crsq" type="search" placeholder="Search NZ courses..." autocomplete="off" autocapitalize="off" spellcheck="false" value="' + esc(cq) + '"><div class="crspills" id="crspills">' + crsPills() + '</div><div class="crslist crsscroll" id="crsl">' + crsListHtml() + '</div><button class="sec crsclose" data-act="close">Close</button>');
   $('spanel').classList.add('crspanel'); }
-function renderCourseUI() { const cp = $('cpill'); if (cp && COURSES.length) cp.textContent = curCourse().name + (COURSES.length > 1 ? ' ▾' : ''); const cc = $('coursecard'); if (cc) cc.innerHTML = '<button class="crsrow" data-act="courses" aria-label="Switch course"><span>' + COURSES.length + ' NZ courses</span><b>' + esc(curCourse().name) + ' ▾</b></button>'; }
+function renderCourseUI() { const cp = $('cpill'); if (cp && COURSES.length) cp.textContent = curCourse().name + (COURSES.length > 1 ? ' ▾' : ''); const cc = $('coursecard'); if (cc) { const o = offlineStatus();
+  cc.innerHTML = '<button class="crsrow" data-act="courses" aria-label="Switch course"><span>' + COURSES.length + ' NZ courses</span><b>' + esc(curCourse().name) + ' ▾</b></button>' +
+    '<div class="ctl"><button class="sec" data-act="offline" style="flex:1">⬇ Save nearby courses offline</button></div><div class="dim" style="font-size:12px">' + o.n + ' saved on this device' + (o.stale ? ' · ' + o.stale + ' updated since (refreshes next time you open them online)' : '') + '</div>'; } }
+
+/* ---------- hooks for auth.js (Supabase cloud sync + admin).  Nothing here talks to a server. ---------- */
+function exportData() { const L = learned(), rounds = [];
+  const clubs = bag.map(k => { const l = L[k.n]; return { club_name: k.n, carry_m: +(k.c / YD).toFixed(1), spread_m: l && l.latSd != null ? +l.latSd.toFixed(1) : null, lateral_bias_m: l && l.latAvg != null ? +l.latAvg.toFixed(1) : null }; });
+  COURSES.forEach(c => { const cur = c.id === CID ? R : loadRound(c.id), past = c.id === CID ? PAST : loadPast(c.id);
+    [cur].concat(past).forEach(r => { if (!r || !r.holes || !Object.keys(r.holes).length) return; const done = Object.values(r.holes).filter(o => o.done);
+      rounds.push({ course_id: c.id, id: r.id, start: r.start, total: r.sc != null ? r.sc : done.reduce((a, o) => a + o.strokes, 0), data: { holes: r.holes, sc: r.sc, par: r.par, thru: r.thru != null ? r.thru : done.length, putts: r.putts, end: r.end } }); }); });
+  return { clubs, shape: S.shape, rounds }; }
+function importRounds(courseId, list) { let add = 0; const have = courseId === CID ? PAST : loadPast(courseId), ids = new Set(have.map(r => r.id).concat(courseId === CID ? [R.id] : [loadRound(courseId).id]));
+  list.forEach(r => { if (ids.has(r.id)) return; ids.add(r.id); have.unshift(Object.assign({ id: r.id, start: r.start }, r.data)); add++; });
+  if (add) { if (courseId === CID) { PAST = have.slice(0, 50); saveR(); } else LS.set(ckey('rounds2', courseId), have.slice(0, 50)); renderScore(); } return add; }
+function applyClubs(rows) { rows.forEach(r => { const k = bag.find(b => b.n === r.club_name); if (k && r.carry_m > 0) k.c = r.carry_m * YD; }); saveBag(); update(); renderSetupIfOpen(); }
+const bagIsDefault = () => JSON.stringify(bag) === JSON.stringify(DEFAULT_BAG);
+window.KADDIFY_APP = { exportData, importRounds, applyClubs, bagIsDefault, toast, S, saveS, version: 'v11' };
 
 async function boot() {
   cv = $('map'); ctx = cv.getContext('2d');
-  try { COURSES = (await fetch('data/courses.json').then(r => r.json())).courses; } catch (e) { console.warn('courses.json unavailable, using built-in list'); }
-  if (!COURSES.length) COURSES = [{ id: 'maungakiekie', name: 'Maungakiekie', short: 'Maungakiekie', holes: 18, course: 'data/course.json', dem: 'data/dem.bin', center: [-36.92311, 174.72635] }];
+  try { COURSES = (await fetch(MAPS_ROOT + '/courses.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })).courses || []; LS.set('courses-index', COURSES); }
+  catch (e) { console.warn('courses.json unavailable, using cached/built-in list', e); COURSES = LS.get('courses-index', []); }
+  if (!COURSES.length) COURSES = [{ id: 'maungakiekie', name: 'Maungakiekie', short: 'Maungakiekie', holes: 18, course: 'data/course.json', dem: 'data/dem.bin', center: [-36.92311, 174.72635], region: 'Auckland' }];
   if (!COURSES.some(c => c.id === CID)) CID = COURSES[0].id;
   wire(); fitCanvas(); await loadCourse(CID);
   update(); renderSetup(); fetchWind(); startGps();

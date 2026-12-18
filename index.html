@@ -3,13 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>Maungakiekie Caddie</title>
+<title>Kaddify · Golf Caddie</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0b1a10">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Caddie">
+<meta name="apple-mobile-web-app-title" content="Kaddify">
+<meta name="description" content="Kaddify: LiDAR-powered golf caddie for New Zealand courses. Slope, wind, plays-like distance, bunker depth and the best landing zone.">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="stylesheet" href="style.css">
@@ -41,6 +42,7 @@
     <div class="notes" id="notes"></div>
     <button class="gback" id="gback" aria-label="Back to hole">‹ Back to hole</button>
     <div class="gcall" id="gcall"></div>
+    <div class="mapcredit" id="mapcredit"><a href="https://www.linz.govt.nz/data/linz-data/linz-basemaps/data-attribution" target="_blank" rel="noopener">© LINZ CC BY 4.0</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OSM</a></div>
   </div>
   <div class="strip puttbar" id="puttbar" hidden></div>
   <div class="strip lastshot" id="lastshot" hidden></div>
@@ -53,7 +55,11 @@
 
 <section id="v-score" class="view"></section>
 
+<section id="v-admin" class="view"></section>
+
 <section id="v-setup" class="view">
+  <h2 id="acct-h" hidden>Account &amp; sync</h2>
+  <div class="card" id="acctcard" hidden></div>
   <h2>Course</h2>
   <div class="card" id="coursecard"></div>
   <h2>Conditions</h2>
@@ -64,7 +70,7 @@
   <div class="card" id="bagcard"></div>
   <h2>Options</h2>
   <div class="card" id="optcard"></div>
-  <footer class="attr">Map data © OpenStreetMap contributors, ODbL · Elevation: LINZ CC BY 4.0 · Weather: Open-Meteo.com · Guidance only</footer>
+  <footer class="attr">Aerial imagery &amp; elevation: <a href="https://www.linz.govt.nz/data/linz-data/linz-basemaps/data-attribution" target="_blank" rel="noopener">© LINZ CC BY 4.0</a> · Map data: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors, ODbL</a> · Weather: Open-Meteo.com · Guidance only</footer>
 </section>
 </main>
 
@@ -75,7 +81,9 @@
   <button data-tab="caddie" class="on"><i>⛳</i>Caddie</button>
   <button data-tab="score"><i>📋</i>Score</button>
   <button data-tab="setup"><i>🎒</i>Settings</button>
+  <button data-tab="admin" id="tab-admin" hidden><i>🛡</i>Admin</button>
 </nav>
 <script src="app.js"></script>
+<script src="auth.js"></script>
 </body>
 </html>

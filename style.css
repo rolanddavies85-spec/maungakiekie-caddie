@@ -245,3 +245,15 @@ nav#tabs button i{font-size:16px}
 .crs i em{font-style:normal;font-size:13px;font-weight:700;color:var(--dim)}
 .crsmore{text-align:center;padding:10px;font-size:13px}
 .crs b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* v11: LINZ / OSM credit, bunker callouts, account + admin */
+.mapcredit{position:absolute;right:0;bottom:0;z-index:3;font-size:10px;line-height:1.2;padding:2px 6px;background:rgba(5,15,8,.66);color:var(--dim);border-radius:6px 0 0 0;white-space:nowrap}
+.mapcredit a,.attr a{color:inherit;text-decoration:none;border-bottom:1px dotted rgba(169,199,176,.5)}
+.notes{padding-right:120px!important}
+.mapwrap.gv .mapcredit{bottom:auto;top:0;border-radius:0 0 0 6px}
+.haz span.b{flex:1;padding-right:8px}
+#acctcard input[type=email],#acctcard input[type=text],#v-admin input,#v-admin select{width:100%;min-height:44px;font-size:16px;background:#06120a;color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:0 10px;margin:4px 0}
+.pillrole{display:inline-block;font-size:11px;font-weight:800;border-radius:9px;padding:1px 7px;margin-left:6px;background:var(--card2);color:var(--dim);vertical-align:middle}
+.pillrole.admin{background:var(--acc);color:#102010}
+#v-admin .card .row button{min-height:34px;padding:0 10px;font-size:13px}
+#tab-admin[hidden]{display:none}

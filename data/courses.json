@@ -1,4 +1,6 @@
 {
+ "schemaVersion": 1,
+ "updatedAt": "2026-12-18T22:46:42Z",
  "courses": [
   {
    "id": "maungakiekie",
@@ -11,7 +13,11 @@
     -36.92311,
     174.72635
    ],
-   "region": "Auckland"
+   "region": "Auckland",
+   "updatedAt": "2026-12-18T22:23:04Z",
+   "schemaVersion": 1,
+   "rev": "7153681a36",
+   "bytes": 537996
   },
   {
    "id": "whangamata-titoki",
@@ -24,7 +30,11 @@
     -37.2201,
     175.86021
    ],
-   "region": "Waikato"
+   "region": "Waikato",
+   "updatedAt": "2026-12-18T22:23:04Z",
+   "schemaVersion": 1,
+   "rev": "94977fbde5",
+   "bytes": 1182136
   },
   {
    "id": "omokoroa",
@@ -37,7 +47,11 @@
     -37.6425,
     176.0285
    ],
-   "region": "Bay of Plenty"
+   "region": "Bay of Plenty",
+   "updatedAt": "2026-12-18T22:23:04Z",
+   "schemaVersion": 1,
+   "rev": "f46d16d7d8",
+   "bytes": 621930
   },
   {
    "id": "waitakere",
@@ -50,7 +64,11 @@
     -36.8812,
     174.5219
    ],
-   "region": "Auckland"
+   "region": "Auckland",
+   "updatedAt": "2026-12-18T22:23:04Z",
+   "schemaVersion": 1,
+   "rev": "a900d9af24",
+   "bytes": 569238
   },
   {
    "id": "howick",
@@ -63,7 +81,11 @@
     -36.8534,
     174.9027
    ],
-   "region": "Auckland"
+   "region": "Auckland",
+   "updatedAt": "2026-12-18T22:23:04Z",
+   "schemaVersion": 1,
+   "rev": "625d03f958",
+   "bytes": 379114
   },
   {
    "id": "titirangi",
@@ -76,7 +98,11 @@
     -36.9231,
     174.6874
    ],
-   "region": "Auckland"
+   "region": "Auckland",
+   "updatedAt": "2026-12-18T22:23:04Z",
+   "schemaVersion": 1,
+   "rev": "f40848ca7b",
+   "bytes": 720435
   },
   {
    "id": "takapuna",
@@ -89,7 +115,11 @@
     -36.7852,
     174.7478
    ],
-   "region": "Auckland"
+   "region": "Auckland",
+   "updatedAt": "2026-12-18T22:23:04Z",
+   "schemaVersion": 1,
+   "rev": "a2528cdc78",
+   "bytes": 475075
   },
   {
    "id": "akarana",
@@ -102,7 +132,11 @@
     -36.9186,
     174.74
    ],
-   "region": "Auckland"
+   "region": "Auckland",
+   "updatedAt": "2026-12-18T22:23:04Z",
+   "schemaVersion": 1,
+   "rev": "1ab1f452fb",
+   "bytes": 410026
   },
   {
    "id": "thames",
@@ -115,7 +149,11 @@
     -37.1875,
     175.5826
    ],
-   "region": "Waikato"
+   "region": "Waikato",
+   "updatedAt": "2026-12-18T22:23:04Z",
+   "schemaVersion": 1,
+   "rev": "5e09ff981e",
+   "bytes": 601060
   },
   {
    "id": "huapai",
@@ -128,7 +166,11 @@
     -36.7716,
     174.5972
    ],
-   "region": "Auckland"
+   "region": "Auckland",
+   "updatedAt": "2026-12-18T22:23:04Z",
+   "schemaVersion": 1,
+   "rev": "0126982b96",
+   "bytes": 762935
   },
   {
    "id": "maramarua",
@@ -141,7 +183,11 @@
     -37.2364,
     175.1658
    ],
-   "region": "Waikato"
+   "region": "Waikato",
+   "updatedAt": "2026-12-18T22:23:04Z",
+   "schemaVersion": 1,
+   "rev": "29a4522e26",
+   "bytes": 596935
   },
   {
    "id": "waiuku",
@@ -154,7 +200,11 @@
     -37.2417,
     174.7366
    ],
-   "region": "Auckland"
+   "region": "Auckland",
+   "updatedAt": "2026-12-18T22:23:04Z",
+   "schemaVersion": 1,
+   "rev": "da567daa63",
+   "bytes": 377090
   },
   {
    "id": "pupuke",
@@ -167,7 +217,11 @@
     -36.7515,
     174.7514
    ],
-   "region": "Auckland"
+   "region": "Auckland",
+   "updatedAt": "2026-12-18T22:23:04Z",
+   "schemaVersion": 1,
+   "rev": "09b135d156",
+   "bytes": 579019
   },
   {
    "id": "redwood-park",
@@ -180,7 +234,11 @@
     -36.8629,
     174.5792
    ],
-   "region": "Auckland"
+   "region": "Auckland",
+   "updatedAt": "2026-12-18T22:23:04Z",
+   "schemaVersion": 1,
+   "rev": "620f45e2fa",
+   "bytes": 604923
   },
   {
    "id": "chamberlain-park",
@@ -193,7 +251,11 @@
     -36.8712,
     174.7199
    ],
-   "region": "Auckland"
+   "region": "Auckland",
+   "updatedAt": "2026-12-18T22:23:04Z",
+   "schemaVersion": 1,
+   "rev": "7364e6525a",
+   "bytes": 390861
   },
   {
    "id": "whangaparaoa",
@@ -206,7 +268,11 @@
     -36.6067,
     174.7973
    ],
-   "region": "Auckland"
+   "region": "Auckland",
+   "updatedAt": "2026-12-18T22:23:04Z",
+   "schemaVersion": 1,
+   "rev": "2a58b5a30d",
+   "bytes": 647319
   },
   {
    "id": "bay-of-islands",
@@ -219,7 +285,11 @@
    "center": [
     -35.2255,
     173.9388
-   ]
+   ],
+   "updatedAt": "2026-12-18T22:23:04Z",
+   "schemaVersion": 1,
+   "rev": "4a6193203b",
+   "bytes": 3551453
   },
   {
    "id": "carrington-estate",
@@ -232,7 +302,28 @@
    "center": [
     -34.8585,
     173.383
-   ]
+   ],
+   "updatedAt": "2026-12-18T22:23:04Z",
+   "schemaVersion": 1,
+   "rev": "13f91db9a2",
+   "bytes": 1247640
+  },
+  {
+   "id": "hikurangi",
+   "name": "Hikurangi",
+   "short": "Hikurangi",
+   "region": "Northland",
+   "holes": 18,
+   "course": "data/hikurangi/course.json",
+   "dem": "data/hikurangi/dem.bin",
+   "center": [
+    -35.5749,
+    174.3066
+   ],
+   "updatedAt": "2026-12-18T22:23:04Z",
+   "schemaVersion": 1,
+   "rev": "9dd77386bb",
+   "bytes": 652365
   },
   {
    "id": "clarks-beach",
@@ -245,7 +336,45 @@
    "center": [
     -37.1399,
     174.698
-   ]
+   ],
+   "updatedAt": "2026-12-18T22:23:04Z",
+   "schemaVersion": 1,
+   "rev": "add0563d84",
+   "bytes": 758095
+  },
+  {
+   "id": "cape-turnagain",
+   "name": "Cape Turnagain",
+   "short": "Cape Turnagain",
+   "region": "Waikato",
+   "holes": 9,
+   "course": "data/cape-turnagain/course.json",
+   "dem": "data/cape-turnagain/dem.bin",
+   "center": [
+    -40.495,
+    176.5576
+   ],
+   "updatedAt": "2026-12-18T22:23:04Z",
+   "schemaVersion": 1,
+   "rev": "03e334a1be",
+   "bytes": 998868
+  },
+  {
+   "id": "hamilton",
+   "name": "Hamilton",
+   "short": "Hamilton",
+   "region": "Waikato",
+   "holes": 18,
+   "course": "data/hamilton/course.json",
+   "dem": "data/hamilton/dem.bin",
+   "center": [
+    -37.7516,
+    175.2617
+   ],
+   "updatedAt": "2026-12-18T22:46:42Z",
+   "schemaVersion": 1,
+   "rev": "1974a11835",
+   "bytes": 498193
   },
   {
    "id": "arikikapakapa",
@@ -258,7 +387,11 @@
    "center": [
     -38.1571,
     176.2406
-   ]
+   ],
+   "updatedAt": "2026-12-18T22:23:04Z",
+   "schemaVersion": 1,
+   "rev": "422b73f880",
+   "bytes": 1038337
   },
   {
    "id": "fairview-estate",
@@ -271,7 +404,28 @@
    "center": [
     -37.5927,
     175.9184
-   ]
+   ],
+   "updatedAt": "2026-12-18T22:23:04Z",
+   "schemaVersion": 1,
+   "rev": "1697c504a3",
+   "bytes": 844544
+  },
+  {
+   "id": "hamurana",
+   "name": "Hamurana",
+   "short": "Hamurana",
+   "region": "Bay of Plenty",
+   "holes": 9,
+   "course": "data/hamurana/course.json",
+   "dem": "data/hamurana/dem.bin",
+   "center": [
+    -38.0327,
+    176.2539
+   ],
+   "updatedAt": "2026-12-18T22:23:04Z",
+   "schemaVersion": 1,
+   "rev": "f6fbb6b57c",
+   "bytes": 219998
   },
   {
    "id": "awatoto-golf-public-course",
@@ -284,7 +438,62 @@
    "center": [
     -39.5335,
     176.9125
-   ]
+   ],
+   "updatedAt": "2026-12-18T22:23:04Z",
+   "schemaVersion": 1,
+   "rev": "86279071b2",
+   "bytes": 432859
+  },
+  {
+   "id": "cape-kidnappers",
+   "name": "Cape Kidnappers",
+   "short": "Cape Kidnappers",
+   "region": "Gisborne & Hawke's Bay",
+   "holes": 18,
+   "course": "data/cape-kidnappers/course.json",
+   "dem": "data/cape-kidnappers/dem.bin",
+   "center": [
+    -39.6526,
+    177.0431
+   ],
+   "updatedAt": "2026-12-18T22:23:04Z",
+   "schemaVersion": 1,
+   "rev": "fe5bfdd0f7",
+   "bytes": 1499287
+  },
+  {
+   "id": "gisborne-park",
+   "name": "Gisborne Park",
+   "short": "Gisborne Park",
+   "region": "Gisborne & Hawke's Bay",
+   "holes": 18,
+   "course": "data/gisborne-park/course.json",
+   "dem": "data/gisborne-park/dem.bin",
+   "center": [
+    -38.6523,
+    177.9849
+   ],
+   "updatedAt": "2026-12-18T22:46:42Z",
+   "schemaVersion": 1,
+   "rev": "ed25b48900",
+   "bytes": 380013
+  },
+  {
+   "id": "castlecliff",
+   "name": "Castlecliff",
+   "short": "Castlecliff",
+   "region": "Taranaki & Manawatū",
+   "holes": 18,
+   "course": "data/castlecliff/course.json",
+   "dem": "data/castlecliff/dem.bin",
+   "center": [
+    -39.9243,
+    174.9727
+   ],
+   "updatedAt": "2026-12-18T22:46:42Z",
+   "schemaVersion": 1,
+   "rev": "ba3fc32398",
+   "bytes": 842664
   },
   {
    "id": "berhampore-municipal",
@@ -297,7 +506,28 @@
    "center": [
     -41.3256,
     174.7729
-   ]
+   ],
+   "updatedAt": "2026-12-18T22:23:04Z",
+   "schemaVersion": 1,
+   "rev": "d50c218941",
+   "bytes": 474060
+  },
+  {
+   "id": "boulcott-s-farm-heritage",
+   "name": "Boulcott's Farm Heritage",
+   "short": "Boulcott's Farm Heritage",
+   "region": "Wellington",
+   "holes": 18,
+   "course": "data/boulcott-s-farm-heritage/course.json",
+   "dem": "data/boulcott-s-farm-heritage/dem.bin",
+   "center": [
+    -41.1975,
+    174.9263
+   ],
+   "updatedAt": "2026-12-18T22:23:04Z",
+   "schemaVersion": 1,
+   "rev": "67d30087ad",
+   "bytes": 675390
   },
   {
    "id": "awatere",
@@ -310,7 +540,11 @@
    "center": [
     -41.663,
     174.0735
-   ]
+   ],
+   "updatedAt": "2026-12-18T22:23:04Z",
+   "schemaVersion": 1,
+   "rev": "a945ce3657",
+   "bytes": 210250
   },
   {
    "id": "akaroa",
@@ -323,7 +557,28 @@
    "center": [
     -43.7464,
     172.9289
-   ]
+   ],
+   "updatedAt": "2026-12-18T22:23:04Z",
+   "schemaVersion": 1,
+   "rev": "4d75af82cf",
+   "bytes": 345262
+  },
+  {
+   "id": "amberley",
+   "name": "Amberley",
+   "short": "Amberley",
+   "region": "Canterbury",
+   "holes": 18,
+   "course": "data/amberley/course.json",
+   "dem": "data/amberley/dem.bin",
+   "center": [
+    -43.1594,
+    172.7881
+   ],
+   "updatedAt": "2026-12-18T22:23:04Z",
+   "schemaVersion": 1,
+   "rev": "cf1d39d3e7",
+   "bytes": 640148
   },
   {
    "id": "greymouth",
@@ -336,7 +591,45 @@
    "center": [
     -42.4544,
     171.255
-   ]
+   ],
+   "updatedAt": "2026-12-18T22:23:04Z",
+   "schemaVersion": 1,
+   "rev": "041661cb46",
+   "bytes": 503342
+  },
+  {
+   "id": "hokitika",
+   "name": "Hokitika",
+   "short": "Hokitika",
+   "region": "West Coast",
+   "holes": 18,
+   "course": "data/hokitika/course.json",
+   "dem": "data/hokitika/dem.bin",
+   "center": [
+    -42.7448,
+    170.9312
+   ],
+   "updatedAt": "2026-12-18T22:23:04Z",
+   "schemaVersion": 1,
+   "rev": "82840c6a29",
+   "bytes": 1061497
+  },
+  {
+   "id": "alexandra",
+   "name": "Alexandra",
+   "short": "Alexandra",
+   "region": "Otago & Southland",
+   "holes": 18,
+   "course": "data/alexandra/course.json",
+   "dem": "data/alexandra/dem.bin",
+   "center": [
+    -45.2318,
+    169.3764
+   ],
+   "updatedAt": "2026-12-18T22:46:42Z",
+   "schemaVersion": 1,
+   "rev": "44f697fb4a",
+   "bytes": 620554
   }
  ]
 }
