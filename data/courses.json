@@ -95,6 +95,54 @@
     -36.9186,
     174.74
    ]
+  },
+  {
+   "id": "thames",
+   "name": "Thames",
+   "short": "Thames",
+   "holes": 18,
+   "course": "data/thames/course.json",
+   "dem": "data/thames/dem.bin",
+   "center": [
+    -37.1875,
+    175.5826
+   ]
+  },
+  {
+   "id": "huapai",
+   "name": "Huapai",
+   "short": "Huapai",
+   "holes": 18,
+   "course": "data/huapai/course.json",
+   "dem": "data/huapai/dem.bin",
+   "center": [
+    -36.7716,
+    174.5972
+   ]
+  },
+  {
+   "id": "maramarua",
+   "name": "Maramarua",
+   "short": "Maramarua",
+   "holes": 18,
+   "course": "data/maramarua/course.json",
+   "dem": "data/maramarua/dem.bin",
+   "center": [
+    -37.2364,
+    175.1658
+   ]
+  },
+  {
+   "id": "waiuku",
+   "name": "Waiuku",
+   "short": "Waiuku",
+   "holes": 18,
+   "course": "data/waiuku/course.json",
+   "dem": "data/waiuku/dem.bin",
+   "center": [
+    -37.2417,
+    174.7366
+   ]
   }
  ]
 }
