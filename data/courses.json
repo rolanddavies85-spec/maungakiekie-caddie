@@ -143,6 +143,54 @@
     -37.2417,
     174.7366
    ]
+  },
+  {
+   "id": "pupuke",
+   "name": "Pupuke",
+   "short": "Pupuke",
+   "holes": 18,
+   "course": "data/pupuke/course.json",
+   "dem": "data/pupuke/dem.bin",
+   "center": [
+    -36.7515,
+    174.7514
+   ]
+  },
+  {
+   "id": "redwood-park",
+   "name": "Redwood Park",
+   "short": "Redwood Park",
+   "holes": 18,
+   "course": "data/redwood-park/course.json",
+   "dem": "data/redwood-park/dem.bin",
+   "center": [
+    -36.8629,
+    174.5792
+   ]
+  },
+  {
+   "id": "chamberlain-park",
+   "name": "Chamberlain Park",
+   "short": "Chamberlain",
+   "holes": 18,
+   "course": "data/chamberlain-park/course.json",
+   "dem": "data/chamberlain-park/dem.bin",
+   "center": [
+    -36.8712,
+    174.7199
+   ]
+  },
+  {
+   "id": "whangaparaoa",
+   "name": "Whangaparaoa",
+   "short": "Whangaparaoa",
+   "holes": 18,
+   "course": "data/whangaparaoa/course.json",
+   "dem": "data/whangaparaoa/dem.bin",
+   "center": [
+    -36.6067,
+    174.7973
+   ]
   }
  ]
 }
