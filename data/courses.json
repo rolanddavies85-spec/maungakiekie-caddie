@@ -35,6 +35,66 @@
     -37.6425,
     176.0285
    ]
+  },
+  {
+   "id": "waitakere",
+   "name": "Waitakere",
+   "short": "Waitakere",
+   "holes": 18,
+   "course": "data/waitakere/course.json",
+   "dem": "data/waitakere/dem.bin",
+   "center": [
+    -36.8812,
+    174.5219
+   ]
+  },
+  {
+   "id": "howick",
+   "name": "Howick",
+   "short": "Howick",
+   "holes": 18,
+   "course": "data/howick/course.json",
+   "dem": "data/howick/dem.bin",
+   "center": [
+    -36.8534,
+    174.9027
+   ]
+  },
+  {
+   "id": "titirangi",
+   "name": "Titirangi",
+   "short": "Titirangi",
+   "holes": 18,
+   "course": "data/titirangi/course.json",
+   "dem": "data/titirangi/dem.bin",
+   "center": [
+    -36.9231,
+    174.6874
+   ]
+  },
+  {
+   "id": "takapuna",
+   "name": "Takapuna",
+   "short": "Takapuna",
+   "holes": 18,
+   "course": "data/takapuna/course.json",
+   "dem": "data/takapuna/dem.bin",
+   "center": [
+    -36.7852,
+    174.7478
+   ]
+  },
+  {
+   "id": "akarana",
+   "name": "Akarana",
+   "short": "Akarana",
+   "holes": 18,
+   "course": "data/akarana/course.json",
+   "dem": "data/akarana/dem.bin",
+   "center": [
+    -36.9186,
+    174.74
+   ]
   }
  ]
 }
