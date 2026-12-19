@@ -1198,6 +1198,19 @@
    ]
   },
   {
+   "id": "waiterimu",
+   "name": "Waiterimu",
+   "short": "Waiterimu",
+   "region": "Waikato",
+   "holes": 9,
+   "course": "data/waiterimu/course.json",
+   "dem": "data/waiterimu/dem.bin",
+   "center": [
+    -37.4679,
+    175.3014
+   ]
+  },
+  {
    "id": "waitomo",
    "name": "Waitomo",
    "short": "Waitomo",
@@ -3387,6 +3400,19 @@
    "center": [
     -46.0442,
     167.7082
+   ]
+  },
+  {
+   "id": "waikaia",
+   "name": "Waikaia",
+   "short": "Waikaia",
+   "region": "Otago & Southland",
+   "holes": 9,
+   "course": "data/waikaia/course.json",
+   "dem": "data/waikaia/dem.bin",
+   "center": [
+    -45.7195,
+    168.8522
    ]
   },
   {
