@@ -13,9 +13,23 @@
 <meta name="description" content="Kaddify: LiDAR-powered golf caddie for New Zealand courses. Slope, wind, plays-like distance, bunker depth and the best landing zone.">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
-<link rel="stylesheet" href="style.css?v=44">
+<link rel="stylesheet" href="style.css?v=45">
+<script>/* beta gate: hide instantly for returning testers (no flash of the gate) */
+try{if(localStorage.getItem('kaddify_beta_access_v1')==='ok')document.documentElement.classList.add('beta-ok')}catch(e){}
+</script>
 </head>
 <body>
+<div id="betagate" class="betagate" role="dialog" aria-modal="true" aria-labelledby="bg-title" aria-describedby="bg-sub">
+  <form id="betaform" class="betacard" autocomplete="off" novalidate>
+    <img class="betamark" src="icons/icon-192.png" alt="" width="76" height="76">
+    <h1 id="bg-title">Kaddify</h1>
+    <p id="bg-sub" class="betasub">Private Beta Access</p>
+    <label class="betalabel" for="betacode">Access code</label>
+    <input id="betacode" name="code" type="text" inputmode="text" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="go" maxlength="32" placeholder="Enter code">
+    <p id="betaerr" class="betaerr" role="alert" aria-live="polite" hidden>Invalid access code — try again</p>
+    <button type="submit" class="betago" id="betago">Enter</button>
+  </form>
+</div>
 <header id="top">
   <button class="nav" id="prev" aria-label="Previous hole"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></button>
   <div class="hcol">
@@ -45,7 +59,7 @@
     <div class="notes" id="notes"></div>
     <div class="gcall" id="gcall"><i class="grip" aria-hidden="true"></i><span id="gtext"></span><span class="gvhint" id="gvhint">Swipe up to return to the hole</span></div>
     <button class="resetview" id="resetview" hidden aria-label="Reset map view"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 4.5v4h4"/></svg>Reset view</button>
-    <div class="mapcredit" id="mapcredit"><a href="https://www.linz.govt.nz/data/linz-data/linz-basemaps/data-attribution" target="_blank" rel="noopener">© LINZ CC BY 4.0</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OSM</a></div>
+    <div class="mapcredit" id="mapcredit"><a href="https://www.linz.govt.nz/data/linz-data/linz-basemaps/data-attribution" target="_blank" rel="noopener">© LINZ CC BY 4.0</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a></div>
   </div>
   <div class="strip puttbar" id="puttbar" hidden></div>
   <div class="strip lastshot" id="lastshot" hidden></div>
@@ -72,7 +86,10 @@
     <details class="adv" id="wxadv"><summary>Manual overrides <small>rarely needed</small></summary><div id="condcard"></div><div id="windcard"></div></details></div>
   <h2>Options</h2>
   <div class="card" id="optcard"></div>
-  <footer class="attr">Aerial imagery &amp; elevation: <a href="https://www.linz.govt.nz/data/linz-data/linz-basemaps/data-attribution" target="_blank" rel="noopener">© LINZ CC BY 4.0</a> (NZ), <a href="https://www.usgs.gov/3d-elevation-program" target="_blank" rel="noopener">USGS NAIP &amp; 3DEP</a> (US, public domain) · Map data: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors, ODbL</a> · Weather: Open-Meteo.com · Guidance only</footer>
+  <h2>Beta access</h2>
+  <div class="card" id="betacard"><button type="button" id="beta-lock" class="betalock">Lock app / Sign out</button><div class="betalocknote">Locks Kaddify on this device. Your rounds and bag stay saved.</div></div>
+
+  <footer class="attr">Aerial imagery &amp; elevation: <a href="https://www.linz.govt.nz/data/linz-data/linz-basemaps/data-attribution" target="_blank" rel="noopener">© LINZ CC BY 4.0</a> (NZ), <a href="https://www.usgs.gov/3d-elevation-program" target="_blank" rel="noopener">USGS NAIP &amp; 3DEP</a> (US, public domain) · Map data: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors, ODbL</a> · Weather: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> · Guidance only</footer>
 </section>
 </main>
 
@@ -86,7 +103,45 @@
   <button data-tab="setup"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Settings</span></button>
   <button data-tab="admin" id="tab-admin" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.6-7 9-4-1.4-7-4.5-7-9V6z"/></svg><span>Admin</span></button>
 </nav>
-<script src="app.js?v=44"></script>
-<script src="auth.js?v=44"></script>
+<script src="app.js?v=45"></script>
+<script src="auth.js?v=45"></script>
+<script>
+/* Kaddify private beta gate (passcode KADDY26). Self-contained: does not touch app.js / auth.js (auth.js stays ready for Phase 2 accounts). */
+(function () {
+  var KEY = 'kaddify_beta_access_v1', gate = document.getElementById('betagate'), form = document.getElementById('betaform'),
+      input = document.getElementById('betacode'), err = document.getElementById('betaerr'), lock = document.getElementById('beta-lock');
+  if (!gate || !form) return;
+  var unlocked = function () { try { return localStorage.getItem(KEY) === 'ok'; } catch (e) { return false; } };
+  var setLockedUI = function (locked) {
+    document.documentElement.classList.toggle('beta-ok', !locked);
+    ['top', 'tabs'].forEach(function (id) { var el = document.getElementById(id); if (el) el.inert = locked; });
+    var m = document.querySelector('main'), ob = document.getElementById('onboard');
+    if (m) m.inert = locked; if (ob) ob.inert = locked;
+  };
+  if (unlocked()) { gate.hidden = true; setLockedUI(false); } else { gate.hidden = false; setLockedUI(true); }
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var v = String(input.value || '').trim().toUpperCase();
+    if (v === 'KADDY26') {
+      try { localStorage.setItem(KEY, 'ok'); } catch (e2) {}
+      err.hidden = true; input.removeAttribute('aria-invalid'); input.blur();
+      gate.classList.add('out');
+      var done = function () { gate.hidden = true; gate.classList.remove('out'); };
+      setTimeout(done, 320);
+      setLockedUI(false);
+      window.dispatchEvent(new Event('resize'));
+    } else {
+      err.hidden = false; input.setAttribute('aria-invalid', 'true');
+      gate.classList.remove('shake'); void gate.offsetWidth; gate.classList.add('shake');
+      try { input.select(); } catch (e3) {}
+    }
+  });
+  input.addEventListener('input', function () { if (!err.hidden) { err.hidden = true; input.removeAttribute('aria-invalid'); } });
+  if (lock) lock.addEventListener('click', function () {
+    try { localStorage.removeItem(KEY); } catch (e4) {}
+    location.reload();
+  });
+})();
+</script>
 </body>
 </html>
