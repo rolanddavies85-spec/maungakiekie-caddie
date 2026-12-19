@@ -58,6 +58,7 @@ const saveS = () => LS.set('settings2', S), saveBag = () => LS.set('bag2', bag);
 const st = { ball: null, cur: null, club: null, target: null, test: false, place: 'ball', zoom: 'hole', gps: null, gpsValid: false, wx: null, wxStatus: '', calc: null, bgKey: '', lie: 'fairway', arrows: 0, greenView: false };
 S.gpsOn = true;
 let C = null, DEM = null, HOLES = [], cv, ctx, W = 0, H = 0, DPR = 1, bg = null, shade = null, view = null;
+let ov = null, octx = null, baseCtx = null;   // v16: crisp Retina overlay canvas (#ovl) that carries every vector / label and is never CSS-scaled
 window.__caddie = { learned,  S, st, get round() { return R; }, get calc() { return st.calc; }, get bag() { return bag; } };
 
 /* ---------- round / scorecard ---------- */
@@ -622,7 +623,8 @@ function compute() {
 
 /* ---------- map rendering ---------- */
 function fitCanvas() { const r = $('mapwrap').getBoundingClientRect(); DPR = Math.min(window.devicePixelRatio || 1, 2); W = Math.round(r.width); H = Math.round(r.height);
-  cv.width = W * DPR; cv.height = H * DPR; ctx.setTransform(DPR, 0, 0, DPR, 0, 0); st.bgKey = ''; }
+  cv.width = W * DPR; cv.height = H * DPR; ctx.setTransform(DPR, 0, 0, DPR, 0, 0); st.bgKey = '';
+  if (ov) { ov.width = W * DPR; ov.height = H * DPR; octx.setTransform(DPR, 0, 0, DPR, 0, 0); } }
 function computeView() {
   const h = curHole(), f = frame(h); let pts = [];
   if (st.greenView) { for (const p of h.gr[0]) pts.push(f.toUV(p[0], p[1])); }
@@ -716,7 +718,7 @@ function drawTiles(gs, need, z, RS, off) {
     gs.setTransform((b[0] - a[0]) / 256, (b[1] - a[1]) / 256, (c[0] - a[0]) / 256, (c[1] - a[1]) / 256, a[0], a[1]);
     gs.drawImage(img, 0, 0, 256, 256, -0.5, -0.5, 257, 257); };
   const parents = new Set();
-  for (const [x, y, t] of need) { if (t.ok) continue; for (let dz = 1; dz <= 2 && z - dz >= 15; dz++) { const pz = z - dz, px = x >> dz, py = y >> dz, pk = pz + '/' + px + '/' + py, pt = TILES.get(pk);
+  for (const [x, y, t] of need) { if (t.ok) continue; for (let dz = 1; dz <= 4 && z - dz >= 14; dz++) { const pz = z - dz, px = x >> dz, py = y >> dz, pk = pz + '/' + px + '/' + py, pt = TILES.get(pk);
     if (pt && pt.ok) { if (!parents.has(pk)) { parents.add(pk); put(pz, px, py, pt.img); } break; } } }
   for (const [x, y, t] of need) { if (t.ok) put(z, x, y, t.img); }
   gs.setTransform(1, 0, 0, 1, 0, 0); }
@@ -791,6 +793,9 @@ function featOwn(h) { if (h._fown) return h._fown; const others = HOLES.filter(o
 function draw() {
   if (!C || !DEM || !st.ball || !st.calc || !W || st.anim || st.gx) return; computeView(); renderBg();
   const h = curHole(), c = st.calc, F = C.features; ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.clearRect(0, 0, W, H); ctx.drawImage(bg, 0, 0, W, H);
+  if (octx) { ctx = octx; ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.clearRect(0, 0, W, H); ov.classList.remove('anim'); }   // v16: vectors + labels go on the crisp overlay layer
+  try { drawVectors(h, c, F); } finally { ctx = baseCtx || ctx; } }
+function drawVectors(h, c, F) {
   const fill = (rings, col, stroke, lw) => { polyPath(ctx, rings); ctx.fillStyle = col; ctx.fill('evenodd'); if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw || 1; ctx.stroke(); } };
   const AE = !!st.aerial, GV = !!st.greenView, own = featOwn(h), it = intelFor(h); st.depthPills = 0;
   const onScr = (x, y) => x > 24 && x < W - 24 && y > 14 && y < H - 14;
@@ -818,7 +823,10 @@ function draw() {
     const oc = draw._oc || (draw._oc = document.createElement('canvas')); if (oc.width !== cv.width || oc.height !== cv.height) { oc.width = cv.width; oc.height = cv.height; }
     const og = oc.getContext('2d'), main = ctx; og.setTransform(1, 0, 0, 1, 0, 0); og.clearRect(0, 0, oc.width, oc.height); og.setTransform(DPR, 0, 0, DPR, 0, 0);
     ctx = og; try { drawFeat(false); } finally { ctx = main; }
-    if (st.maskCv) { og.setTransform(1, 0, 0, 1, 0, 0); og.globalCompositeOperation = 'destination-in'; og.drawImage(st.maskCv, 0, 0, oc.width, oc.height); og.globalCompositeOperation = 'source-over'; }
+    if (st.maskCv) { og.setTransform(1, 0, 0, 1, 0, 0); og.globalCompositeOperation = 'destination-in';
+      if (st.gxLive && G.v0 && view) { const RS = st.maskCv.width / W, kk = view.sc / G.v0.sc, yc = YC(); og.setTransform(DPR * kk, 0, 0, DPR * kk, DPR * (W / 2 - kk * W / 2 + (G.v0.cu - view.cu) * view.sc), DPR * (yc - kk * yc - (G.v0.cv - view.cv) * view.sc)); og.drawImage(st.maskCv, 0, 0, W, H); }
+      else og.drawImage(st.maskCv, 0, 0, oc.width, oc.height);
+      og.globalCompositeOperation = 'source-over'; }
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = .45; ctx.drawImage(oc, 0, 0); ctx.restore(); }
   drawFeat(true);
   // lidar green slope: full break-arrow grid + landing ring only in the green view; main view gets one tiny fall arrow beside the pin
@@ -1059,7 +1067,7 @@ function renderSetup() { renderWxSum(); renderCond(); renderWind(); renderBag();
 
 /* ---------- green view (smooth zoom: the old frame is scaled/translated toward the new view, then the sharp render replaces it) ---------- */
 function setGreenView(on) { on = !!on; if (on === !!st.greenView || st.anim || !st.calc || !W) return; const sg_ = st.greenView; computeView(); const o = Object.assign({}, view);
-  const snap = document.createElement('canvas'); snap.width = cv.width; snap.height = cv.height; snap.getContext('2d').drawImage(cv, 0, 0);
+  const snap = document.createElement('canvas'); snap.width = cv.width; snap.height = cv.height; snap.getContext('2d').drawImage(cv, 0, 0); if (ov) { snap.getContext('2d').drawImage(ov, 0, 0); ov.classList.add('anim'); }
   st.greenView = on; st.gvKey = CID + ':' + S.hole; $('mapwrap').classList.toggle('gv', on); resetUV(); if (typeof renderResetBtn === 'function') renderResetBtn(); computeView(); const n = Object.assign({}, view); st.anim = true; const t0 = performance.now(), D = 340;
   const done = () => { st.anim = false; st.bgKey = ''; update(); };
   const step = now => { let t = Math.min(1, (now - t0) / D); const e = t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2, sc = o.sc * Math.pow(n.sc / o.sc, e), cu = o.cu + (n.cu - o.cu) * e, cvv = o.cv + (n.cv - o.cv) * e, yc = o.yc + (n.yc - o.yc) * e, k = sc / o.sc;
@@ -1072,7 +1080,7 @@ const gvToggle = () => setGreenView(!st.greenView);
 /* ---------- events ---------- */
 function curFromGps() { return st.gpsValid && st.gps && !st.test ? { x: st.gps.x, y: st.gps.y, src: 'gps', acc: st.gps.acc } : null; }
 function setHole(n) { if (st.pin) { st.pin = null; cv.style.touchAction = ''; renderPinbar(); } const NH = HOLES.length || 18; S.hole = ((n - 1 + NH) % NH) + 1; saveS(); resetUV(); st.lie = 'fairway'; st.lieMan = null; st.target = null; st.club = null; st.bgKey = ''; st.test = false;
-  st.ball = lieOf(S.hole); st.cur = curFromGps(); update(); }
+  st.ball = lieOf(S.hole); st.cur = curFromGps(); update(); preloadHoleDetail(); }
 function useGps(p) {
   lastLL = [p.coords.latitude, p.coords.longitude];
   if (!userSwitched && COURSES.length > 1) { const n = nearestCourse(p.coords.latitude, p.coords.longitude); if (n && n.d < 2000 && n.c.id !== CID) { switchCourse(n.c.id, false).then(() => useGps(p)); return; } }
@@ -1278,7 +1286,19 @@ const uvIdle = () => !st.uv || (Math.abs(st.uv.z - 1) < 0.02 && Math.abs(st.uv.d
 const zLim = () => st.greenView ? [0.6, 4] : [0.8, 7];
 function renderResetBtn() { const b = $('resetview'); if (b) b.hidden = uvIdle() || !!st.pin || !!st.anim || G.on; }
 const gxStr = () => G.k === 1 && !G.tx && !G.ty ? '' : 'translate3d(' + G.tx.toFixed(2) + 'px,' + G.ty.toFixed(2) + 'px,0) scale(' + G.k.toFixed(5) + ')';
-function gxSet() { const s = gxStr(); cv.style.transformOrigin = '0 0'; cv.style.transform = s; if (G.gl) G.gl.style.transform = s; }
+/* v16: live view for the overlay layer. Screen point s of the gesture-start frame lands at k * s + t, so the view that
+   reproduces it is scale sc*k with the centre shifted by the same formula applyUV() uses when the gesture commits. */
+function liveView() { const b0 = G.v0; if (!b0 || !view) return false; const k = G.k || 1, sc = b0.sc, yc = YC();
+  view = { sc: sc * k, cu: b0.cu - (k * W / 2 + G.tx - W / 2) / (sc * k), cv: b0.cv + (k * yc + G.ty - yc) / (sc * k), f: view.f, yc, base: b0.base }; return true; }
+function drawLive() {   // redraw every vector / label at native DPR for the CURRENT gesture transform (constant screen-space sizes)
+  if (!octx || !G.v0 || !st.calc || !C || st.anim) return; const saved = view;
+  try { if (!liveView()) return; st.gxLive = true; const h = curHole(); ctx = octx; ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.clearRect(0, 0, W, H); ov.classList.remove('anim');
+    drawVectors(h, st.calc, C.features); G.liveN = (G.liveN || 0) + 1; }
+  catch (e) { console.warn('live overlay', e); }
+  finally { st.gxLive = false; ctx = baseCtx || ctx; view = saved; } }
+const swipeLive = () => G.mode === 'swipe' && !G.on;
+function gxSet() { const s = gxStr(); cv.style.transformOrigin = '0 0'; cv.style.transform = s; if (G.gl) G.gl.style.transform = s;
+  if (G.on || swipeLive()) { if (swipeLive() && !G.v0 && view) G.v0 = { sc: view.sc, cu: view.cu, cv: view.cv, base: view.base }; drawLive(); } }   // v16: overlay follows every gesture frame, crisp
 function gxReq() { if (!G.raf) G.raf = requestAnimationFrame(() => { G.raf = 0; gxSet(); }); }   // batch transform writes: at most one per frame
 const gxKey = () => CID + ':' + S.hole + ':' + !!st.greenView;
 const gxKMin = () => G.gl ? Math.max(W / (W + 2 * G.ox), H / (H + 2 * G.oy)) : 0.05;
@@ -1294,13 +1314,9 @@ function gxBuildLayer() {
       const tx0 = Math.floor(Math.min(...cs.map(c => c[0])) * n), tx1 = Math.floor(Math.max(...cs.map(c => c[0])) * n), ty0 = Math.floor(Math.min(...cs.map(c => c[1])) * n), ty1 = Math.floor(Math.max(...cs.map(c => c[1])) * n);
       const need = []; let asked = 0; for (let x = tx0; x <= tx1; x++) for (let y = ty0; y <= ty1; y++) { let t = TILES.get(z + '/' + x + '/' + y); if (!t) { if (asked++ < 24) getTile(z, x, y); t = { ok: false }; } need.push([x, y, t]); }
       drawTiles(g, need, z, RS, [ox, oy]); g.fillStyle = 'rgba(8,12,16,' + (st.greenView ? 0.2 : 0.5) + ')'; g.fillRect(0, 0, gl.width, gl.height); } } catch (e) { /* plain fill is fine */ }
-  try { const fc = document.createElement('canvas'); fc.width = Math.round(W * RS); fc.height = Math.round(H * RS); const fg = fc.getContext('2d'), F = 36 * RS;
-    fg.drawImage(cv, 0, 0, fc.width, fc.height); fg.globalCompositeOperation = 'destination-in';
-    const gx_ = fg.createLinearGradient(0, 0, fc.width, 0); gx_.addColorStop(0, 'rgba(0,0,0,0)'); gx_.addColorStop(F / fc.width, '#000'); gx_.addColorStop(1 - F / fc.width, '#000'); gx_.addColorStop(1, 'rgba(0,0,0,0)'); fg.fillStyle = gx_; fg.fillRect(0, 0, fc.width, fc.height);
-    const gy_ = fg.createLinearGradient(0, 0, 0, fc.height); gy_.addColorStop(0, 'rgba(0,0,0,0)'); gy_.addColorStop(F / fc.height, '#000'); gy_.addColorStop(1 - F / fc.height, '#000'); gy_.addColorStop(1, 'rgba(0,0,0,0)'); fg.fillStyle = gy_; fg.fillRect(0, 0, fc.width, fc.height);
-    g.drawImage(fc, ox * RS, oy * RS); } catch (e) {}   // v15b: the exact current frame (overlays included) in the middle, so zooming out shows no rectangle seam
+  // v16: no snapshot of the settled frame here: the base aerial canvas stays visible (aerial only) and the overlay is redrawn crisp every frame
   gl.addEventListener('pointerdown', G.down); gl.addEventListener('wheel', G.wheel, { passive: false }); if (G.glOn) G.glOn(gl);
-  $('mapwrap').insertBefore(gl, cv); G.gl = gl; cv.style.opacity = '0'; }   // the layer carries the picture during the gesture
+  $('mapwrap').insertBefore(gl, cv); G.gl = gl; }   // v16: overscan aerial UNDER the visible base aerial canvas
 function gxBegin() { if (G.on) return; G.on = true; st.gx = true; G.key = gxKey(); G.v0 = view ? { sc: view.sc, cu: view.cu, cv: view.cv, base: view.base } : null; G.k = 1; G.tx = G.ty = 0;
   cv.style.willChange = 'transform'; gxBuildLayer(); const b = $('resetview'); if (b) b.hidden = true; }
 function gxEnd() {
@@ -1309,7 +1325,7 @@ function gxEnd() {
   const pend = st.gxPend; G.on = false; st.gx = false; st.gxPend = false; st.dragging = false; st.bgKey = ''; G.mode = null;
   if (pend) update(); else draw();                       // ONE sharp render (corridor blur / dim included) ...
   G.k = 1; G.tx = G.ty = 0; G.v0 = null; gxSet(); cv.style.willChange = '';   // ... and the transform comes off in the same task, so the browser paints both together
-  cv.style.opacity = ''; if (G.gl) { G.gl.remove(); G.gl.width = G.gl.height = 0; G.gl = null; } renderResetBtn(); }
+  if (ov) ov.style.transform = ''; if (G.gl) { G.gl.remove(); G.gl.width = G.gl.height = 0; G.gl = null; } renderResetBtn(); }
 function applyUV(k, tx, ty, baseV) {
   const sc = baseV.sc, yc = YC(), b = baseV.base, cu2 = baseV.cu - (k * W / 2 + tx - W / 2) / (sc * k), cv2 = baseV.cv + (k * yc + ty - yc) / (sc * k);
   const mu = W / b.sc * 1.5, mv = H / b.sc * 1.5;
@@ -1352,7 +1368,7 @@ function wireGestures() { const wrap = $('mapwrap'), rel = e => { const r = wrap
     if (m === 'tap' && e.type !== 'pointercancel') { if (dt < 700) { G.lastTap = performance.now(); gxEnd(); mapTap(e.clientX, e.clientY); } else gxEnd(); return; }
     if (m === 'tap') { gxEnd(); return; }
     if (m === 'swipe') { $('mapwrap').classList.remove('gvgo'); cancelAnimationFrame(G.raf); G.raf = 0; const go = e.type !== 'pointercancel' && (dy < -60 || (dy < -30 && dt < 320)) && Math.abs(dy) > Math.abs(dx);
-      G.k = 1; G.tx = G.ty = 0; if (go) { gxSet(); setGreenView(false); } else { cv.style.transition = 'transform .22s cubic-bezier(.2,.8,.2,1)'; gxSet(); setTimeout(() => { cv.style.transition = ''; }, 260); } return; }   // v15: not far enough -> glide back instead of snapping
+      G.k = 1; G.tx = G.ty = 0; if (go) { gxSet(); setGreenView(false); } else { cv.style.transition = 'transform .22s cubic-bezier(.2,.8,.2,1)'; gxSet(); setTimeout(() => { cv.style.transition = ''; }, 260); } G.v0 = null; draw(); return; }   // v15: not far enough -> glide back instead of snapping
     if (m === 'pan') { if (e.type === 'pointercancel') gxEnd(); else G.settleT = setTimeout(gxEnd, 90); } };
   cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
   G.glOn = gl => { gl.addEventListener('pointermove', onMove); gl.addEventListener('pointerup', up); gl.addEventListener('pointercancel', up); };
@@ -1424,6 +1440,68 @@ async function saveOffline() { const near = lastLL ? COURSES.filter(c => kmTo(c)
 const nearestCourse = (lat, lon) => { let b = null; COURSES.forEach(c => { const d = hyp((lon - c.center[1]) * 111320 * Math.cos(c.center[0] * Math.PI / 180), (lat - c.center[0]) * 110574); if (!b || d < b.d) b = { c, d }; }); return b; };
 function setImagery(cd) { const us = ctryOf(cd) === 'United States'; if (us !== TILE_US) TILES.clear(); TILE_US = us;
   const mc = $('mapcredit'); if (mc) mc.innerHTML = us ? '<a href="https://www.usgs.gov/centers/eros/science/usgs-eros-archive-aerial-photography-national-agriculture-imagery-program-naip" target="_blank" rel="noopener">USGS NAIP</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>' : '<a href="https://www.linz.govt.nz/data/linz-data/linz-basemaps/data-attribution" target="_blank" rel="noopener">© LINZ CC BY 4.0</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>'; }
+/* ---------- v16: whole-course aerial preload (RAM + Cache API) ----------
+   When a course opens, every aerial tile covering the whole course (+80 m margin) is fetched at an overview zoom (z16, plus z15 / z17 while the
+   budget allows) and at the sharpest detail zoom that fits, in 6 parallel requests, decoded and kept in the in-memory TILES map. The service worker
+   stores the same responses in caches 'kaddify-tiles-v1', so zooming, panning and switching holes draw straight from RAM, and offline too.
+   Budget: <= 64 tiles in RAM per course (each decoded 256px tile is 256 KB). Never blocks the hole: it starts after the first render. */
+const PRE = { id: '', gen: 0, keys: [], stats: null, indT: 0 };
+const PRE_CAP = 64, PRE_MARGIN = 80;
+function courseBoundsM(margin) { let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+  const add = p => { if (p[0] < x0) x0 = p[0]; if (p[0] > x1) x1 = p[0]; if (p[1] < y0) y0 = p[1]; if (p[1] > y1) y1 = p[1]; };
+  const F = C.features || {}; for (const k in F) for (const f of F[k]) for (const r of f.rings) for (const p of r) add(p);
+  for (const h of HOLES) { for (const p of h.line) add(p); if (h.gr) for (const r of h.gr) for (const p of r) add(p); }
+  if (x0 > x1) return null; return [x0 - margin, y0 - margin, x1 + margin, y1 + margin]; }
+function tilesInBounds(b, z) { const n = Math.pow(2, z), ms = [];
+  for (const [x, y] of [[b[0], b[1]], [b[2], b[1]], [b[0], b[3]], [b[2], b[3]]]) { const [la, lo] = xy2ll(x, y); ms.push(mercXY(la, lo)); }
+  const tx0 = Math.floor(Math.min(...ms.map(m => m[0])) * n), tx1 = Math.floor(Math.max(...ms.map(m => m[0])) * n);
+  const ty0 = Math.floor(Math.min(...ms.map(m => m[1])) * n), ty1 = Math.floor(Math.max(...ms.map(m => m[1])) * n), out = [];
+  for (let x = tx0; x <= tx1; x++) for (let y = ty0; y <= ty1; y++) if (x >= 0 && y >= 0 && x < n && y < n) out.push([z, x, y]);
+  return out; }
+function planCourseTiles() { const b = courseBoundsM(PRE_MARGIN); if (!b) return null; const by = {}; for (let z = 14; z <= 19; z++) by[z] = tilesInBounds(b, z);
+  const list = [], zooms = []; let used = 0;
+  // overview: z16 (or the closest coarser level that fits a very large / odd course extent)
+  let ov = 16; while (ov > 14 && by[ov].length > PRE_CAP / 2) ov--;
+  if (by[ov].length <= PRE_CAP) { list.push(...by[ov]); zooms.push(ov); used += by[ov].length; }
+  // whole-course levels above the overview while they fit the budget
+  let top = ov; for (let z = ov + 1; z <= 19; z++) { if (used + by[z].length > PRE_CAP) break; list.push(...by[z]); zooms.push(z); used += by[z].length; top = z; }
+  // detail: remaining budget goes to the next sharper level, nearest the current hole first (topped up per hole in preloadHoleDetail)
+  const dz = top + 1; let detail = [];
+  if (dz <= 19 && used < PRE_CAP) { detail = nearestTiles(by[dz], PRE_CAP - used); list.push(...detail); }
+  return { b, list, zooms, detailZ: detail.length ? dz : null, detailWhole: detail.length === by[dz].length && detail.length > 0, counts: Object.fromEntries(Object.entries(by).map(([z, t]) => [z, t.length])) }; }
+function nearestTiles(tiles, n) { const h = curHole(), c = h && h.gc ? xy2ll(h.gc[0], h.gc[1]) : [LAT0, LON0], m = mercXY(c[0], c[1]);
+  return tiles.map(t => { const k = Math.pow(2, t[0]); return [t, hyp((t[1] + .5) / k - m[0], (t[2] + .5) / k - m[1])]; }).sort((a, b) => a[1] - b[1]).slice(0, Math.max(0, n)).map(q => q[0]); }
+function loadTileP(z, x, y) { return new Promise(res => { const k = z + '/' + x + '/' + y; let t = TILES.get(k);
+  if (t && (t.ok || t.bad)) return res(t.ok);
+  if (!t) { t = getTile(z, x, y); }
+  const img = t.img; if (t.ok) return res(true);
+  const done = ok => { img.removeEventListener('load', onL); img.removeEventListener('error', onE); res(ok); }, onL = () => done(true), onE = () => done(false);
+  img.addEventListener('load', onL); img.addEventListener('error', onE); setTimeout(() => done(!!t.ok), 15000); }); }   // never let one stalled tile hold the preload open
+async function pool(items, n, fn) { let i = 0; const worker = async () => { while (i < items.length) { const it = items[i++]; await fn(it); } }; await Promise.all(Array.from({ length: Math.min(n, items.length) }, worker)); }
+function preIndicator(on) { const el = $('tileload'); if (!el) return; clearTimeout(PRE.indT);
+  if (on) PRE.indT = setTimeout(() => { el.hidden = false; requestAnimationFrame(() => el.classList.add('on')); }, 350);   // only appears if loading takes a moment
+  else { el.classList.remove('on'); PRE.indT = setTimeout(() => { el.hidden = true; }, 260); } }
+async function preloadCourse() { if (!C || !HOLES.length) return; const id = CID, gen = ++PRE.gen, t0 = performance.now();
+  let plan; try { plan = planCourseTiles(); } catch (e) { console.warn('preload plan', e); return; } if (!plan) return;
+  PRE.id = id; const keys = plan.list.map(t => t.join('/')); PRE.keys = keys;
+  // keep RAM lean: drop decoded tiles from a previous course that are not part of this plan
+  if (TILES.size > PRE_CAP * 2) { const keep = new Set(keys); for (const k of [...TILES.keys()]) if (!keep.has(k)) TILES.delete(k); }
+  const stt = PRE.stats = { course: id, planned: plan.list.length, loaded: 0, failed: 0, zooms: plan.zooms, detailZ: plan.detailZ, detailWhole: plan.detailWhole, counts: plan.counts, ms: null, done: false, cacheEntries: null };
+  preIndicator(true);
+  await pool(plan.list, 6, async ([z, x, y]) => { if (gen !== PRE.gen) return; const ok = await loadTileP(z, x, y); if (ok) stt.loaded++; else stt.failed++; });
+  if (gen !== PRE.gen) return;
+  // make sure the tiles are persisted for offline use even if the service worker was not controlling this page yet
+  try { if (window.caches) { const c = await caches.open('kaddify-tiles-v1'); let n = 0; for (const [z, x, y] of plan.list) { const u = new URL(tileUrl(z, x, y), location.href), key = u.origin + u.pathname + (TILE_US ? u.search : ''); if (await c.match(key)) { n++; continue; }
+        try { const res = await fetch(TILE_US ? key : key + u.search, { mode: 'cors', credentials: 'omit' }); if (res.ok) { await c.put(key, res); n++; } } catch (e) {} }
+      stt.cacheEntries = n; } } catch (e) {}
+  stt.ms = Math.round(performance.now() - t0); stt.done = true; stt.inMemory = keys.filter(k => { const t = TILES.get(k); return t && t.ok; }).length; preIndicator(false);
+  st.bgKey = ''; if (!st.gx && !st.anim) update(); }
+/* switching holes: spend any spare detail budget on the sharp tiles around the new hole (RAM stays <= PRE_CAP + small slack) */
+function preloadHoleDetail() { const s = PRE.stats; if (!s || !s.done || s.course !== CID || !s.detailZ || s.detailWhole) return;
+  try { const b = courseBoundsM(PRE_MARGIN), all = tilesInBounds(b, s.detailZ).filter(t => { const e = TILES.get(t.join('/')); return !(e && e.ok); });
+    const room = Math.max(0, PRE_CAP + 12 - TILES.size); const want = nearestTiles(all, Math.min(12, room)); if (!want.length) return;
+    pool(want, 4, ([z, x, y]) => loadTileP(z, x, y)); } catch (e) {} }
+
 async function loadCourse(id) {
   const cd = COURSES.find(c => c.id === id) || COURSES[0]; let k = COURSE_CACHE[cd.id];
   if (!k) { const [cj, buf] = await fetchPack(cd);
@@ -1435,6 +1513,7 @@ async function loadCourse(id) {
   S.hole = Math.min(HOLES.length, Math.max(1, booted ? (S.holeBy[CID] || 1) : S.hole)); S.holeBy[CID] = S.hole; booted = true; saveS();
   st.wx = LS.get(ckey('wx'), null); if (st.wx && !(st.wx.hourly && st.wx.hourly.precipitation)) { st.wx = null; S.hourIdx = null; } st.wxStatus = st.wx ? 'cached' : '';
   st.lie = 'fairway'; st.lieMan = null; st.target = null; st.club = null; st.test = false; st.bgKey = ''; st.shadeKey = ''; st.maskKey = ''; resetUV(); st.ball = lieOf(S.hole); st.cur = curFromGps(); st.calc = null;
+  if (cv && W) setTimeout(() => { if (CID === cd.id) preloadCourse(); }, 60);   // v16: whole-course aerial preload, after the hole has rendered
   window.__caddie.course = CID; if (k.trees === undefined) loadTrees(cd, k); renderCourseUI(); if (cv && W) { update(); renderSetup(); if ($('v-score').classList.contains('active')) renderScore(); fetchWind(); } }
 async function switchCourse(id, manual) { if (id === CID) return; if (manual) userSwitched = true; closeSheet();
   try { await loadCourse(id); toast((manual ? 'Course: ' : 'GPS: now at ') + curCourse().name); } catch (e) { console.error(e); toast('Could not load course'); } }
@@ -1485,7 +1564,7 @@ window.addEventListener('kaddify:auth-changed', () => { if (sh && sh.t === 'more
 window.KADDIFY_APP = { exportData, importRounds, applyClubs, bagIsDefault, toast, S, saveS, version: 'v14b', teeExport };
 
 async function boot() {
-  cv = $('map'); ctx = cv.getContext('2d');
+  cv = $('map'); ctx = cv.getContext('2d'); baseCtx = ctx; ov = $('ovl'); octx = ov ? ov.getContext('2d') : null;
   try { COURSES = (await fetch(MAPS_ROOT + '/courses.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })).courses || []; LS.set('courses-index', COURSES); }
   catch (e) { console.warn('courses.json unavailable, using cached/built-in list', e); COURSES = LS.get('courses-index', []); }
   if (!COURSES.length) COURSES = [{ id: 'maungakiekie', name: 'Maungakiekie', short: 'Maungakiekie', holes: 18, course: 'data/course.json', dem: 'data/dem.bin', center: [-36.92311, 174.72635], region: 'Auckland' }];
@@ -1496,5 +1575,5 @@ async function boot() {
   if (!LS.get('onboarded', null)) { if (HAD_SETTINGS) LS.set('onboarded', 1); else openOnboard(0); }   // v14b: quick tour once, on first launch only (returning golfers are never nagged)
   window.__caddie.ready = true;
 }
-Object.defineProperties(window.__caddie, { trees: { get: () => TREES }, HOLES: { get: () => HOLES } }); Object.assign(window.__caddie, { bagFrom, openOnboard, resetView, G, lieSlope, greenFeatures, expCost, sampleCost, esFair, esGreen, gfText, airFrac, autoCond, condNow, rain48, airNow, rollFor, setSteep: v => { STEEP = !!v; compute(); update(); }, dispersion, steepInfo, ownership, onOwnFairway, otherHolePen, neighbours, teeExport, treeCheck, trajectory, windNow, isAdmin, applyAllTees, dispLen });
+Object.defineProperties(window.__caddie, { trees: { get: () => TREES }, HOLES: { get: () => HOLES } }); Object.assign(window.__caddie, { preload: PRE, tiles: TILES, G, bagFrom, openOnboard, resetView, G, lieSlope, greenFeatures, expCost, sampleCost, esFair, esGreen, gfText, airFrac, autoCond, condNow, rain48, airNow, rollFor, setSteep: v => { STEEP = !!v; compute(); update(); }, dispersion, steepInfo, ownership, onOwnFairway, otherHolePen, neighbours, teeExport, treeCheck, trajectory, windNow, isAdmin, applyAllTees, dispLen });
 boot().catch(e => { document.body.insertAdjacentHTML('afterbegin', '<pre style="color:#f88;padding:12px">Load error: ' + e.message + '</pre>'); console.error(e); });

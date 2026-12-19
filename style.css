@@ -722,3 +722,12 @@ main{overflow-x:hidden}
 .betalock{width:100%;min-height:48px;font-size:16px;color:#f1f5f9}
 .betalocknote{font-size:13px;color:var(--dim);margin-top:8px;text-align:center}
 @media (prefers-reduced-motion:reduce){.betagate,.betacard,.betagate.shake .betacard{animation:none;transition:none}}
+
+/* ===== v16: crisp Retina overlay layer (never CSS-scaled) + subtle whole-course preload indicator ===== */
+#ovl{position:absolute;left:0;top:0;width:100%;height:100%;display:block;pointer-events:none;z-index:1}
+#ovl.anim{visibility:hidden}
+.tileload{position:absolute;left:50%;top:6px;width:44px;height:3px;margin-left:-22px;border-radius:2px;overflow:hidden;background:rgba(255,255,255,.14);pointer-events:none;z-index:3;opacity:0;transition:opacity .25s}
+.tileload.on{opacity:1}
+.tileload::after{content:"";display:block;width:40%;height:100%;border-radius:2px;background:rgba(245,197,66,.85);animation:tileload 1.1s ease-in-out infinite}
+.tileload[hidden]{display:none}
+@keyframes tileload{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}
