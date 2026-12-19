@@ -1120,6 +1120,32 @@
    ]
   },
   {
+   "id": "waitomo",
+   "name": "Waitomo",
+   "short": "Waitomo",
+   "region": "Waikato",
+   "holes": 18,
+   "course": "data/waitomo/course.json",
+   "dem": "data/waitomo/dem.bin",
+   "center": [
+    -38.2285,
+    175.1823
+   ]
+  },
+  {
+   "id": "walton",
+   "name": "Walton",
+   "short": "Walton",
+   "region": "Waikato",
+   "holes": 18,
+   "course": "data/walton/course.json",
+   "dem": "data/walton/dem.bin",
+   "center": [
+    -37.7451,
+    175.6716
+   ]
+  },
+  {
    "id": "arikikapakapa",
    "name": "Arikikapakapa",
    "short": "Arikikapakapa",
@@ -2429,6 +2455,162 @@
    ]
   },
   {
+   "id": "riverlands",
+   "name": "Riverlands",
+   "short": "Riverlands",
+   "region": "Canterbury",
+   "holes": 9,
+   "course": "data/riverlands/course.json",
+   "dem": "data/riverlands/dem.bin",
+   "center": [
+    -43.4033,
+    172.658
+   ]
+  },
+  {
+   "id": "russley",
+   "name": "Russley",
+   "short": "Russley",
+   "region": "Canterbury",
+   "holes": 18,
+   "course": "data/russley/course.json",
+   "dem": "data/russley/dem.bin",
+   "center": [
+    -43.4911,
+    172.5553
+   ]
+  },
+  {
+   "id": "templeton",
+   "name": "Templeton",
+   "short": "Templeton",
+   "region": "Canterbury",
+   "holes": 18,
+   "course": "data/templeton/course.json",
+   "dem": "data/templeton/dem.bin",
+   "center": [
+    -43.5364,
+    172.4896
+   ]
+  },
+  {
+   "id": "temuka",
+   "name": "Temuka",
+   "short": "Temuka",
+   "region": "Canterbury",
+   "holes": 18,
+   "course": "data/temuka/course.json",
+   "dem": "data/temuka/dem.bin",
+   "center": [
+    -44.2504,
+    171.2924
+   ]
+  },
+  {
+   "id": "terrace-downs-golf-resort",
+   "name": "Terrace Downs Golf Resort",
+   "short": "Terrace Downs Golf",
+   "region": "Canterbury",
+   "holes": 18,
+   "course": "data/terrace-downs-golf-resort/course.json",
+   "dem": "data/terrace-downs-golf-resort/dem.bin",
+   "center": [
+    -43.4988,
+    171.6487
+   ]
+  },
+  {
+   "id": "the-cairns",
+   "name": "The Cairns",
+   "short": "Cairns",
+   "region": "Canterbury",
+   "holes": 9,
+   "course": "data/the-cairns/course.json",
+   "dem": "data/the-cairns/dem.bin",
+   "center": [
+    -44.0071,
+    170.4675
+   ]
+  },
+  {
+   "id": "timaru",
+   "name": "Timaru",
+   "short": "Timaru",
+   "region": "Canterbury",
+   "holes": 18,
+   "course": "data/timaru/course.json",
+   "dem": "data/timaru/dem.bin",
+   "center": [
+    -44.3038,
+    171.2379
+   ]
+  },
+  {
+   "id": "waimairi-beach",
+   "name": "Waimairi Beach",
+   "short": "Waimairi Beach",
+   "region": "Canterbury",
+   "holes": 18,
+   "course": "data/waimairi-beach/course.json",
+   "dem": "data/waimairi-beach/dem.bin",
+   "center": [
+    -43.4805,
+    172.714
+   ]
+  },
+  {
+   "id": "waimakariri",
+   "name": "Waimakariri",
+   "short": "Waimakariri",
+   "region": "Canterbury",
+   "holes": 18,
+   "course": "data/waimakariri/course.json",
+   "dem": "data/waimakariri/dem.bin",
+   "center": [
+    -43.3526,
+    172.063
+   ]
+  },
+  {
+   "id": "waimakariri-gorge",
+   "name": "Waimakariri Gorge",
+   "short": "Waimakariri Gorge",
+   "region": "Canterbury",
+   "holes": 18,
+   "course": "data/waimakariri-gorge/course.json",
+   "dem": "data/waimakariri-gorge/dem.bin",
+   "center": [
+    -43.3526,
+    172.063
+   ]
+  },
+  {
+   "id": "waimate",
+   "name": "Waimate",
+   "short": "Waimate",
+   "region": "Canterbury",
+   "holes": 18,
+   "course": "data/waimate/course.json",
+   "dem": "data/waimate/dem.bin",
+   "center": [
+    -44.7189,
+    171.0351
+   ]
+  },
+  {
+   "id": "weedons",
+   "name": "Weedons",
+   "short": "Weedons",
+   "region": "Canterbury",
+   "holes": 18,
+   "course": "data/weedons/course.json",
+   "dem": "data/weedons/dem.bin",
+   "center": [
+    -43.5688,
+    172.4089
+   ]
+  },
+  {
    "id": "greymouth",
    "name": "Greymouth",
    "short": "Greymouth",
@@ -2776,6 +2958,149 @@
    "center": [
     -45.1007,
     169.5885
+   ]
+  },
+  {
+   "id": "otago",
+   "name": "Otago",
+   "short": "Otago",
+   "region": "Otago & Southland",
+   "holes": 19,
+   "course": "data/otago/course.json",
+   "dem": "data/otago/dem.bin",
+   "center": [
+    -45.8534,
+    170.4937
+   ]
+  },
+  {
+   "id": "otakou",
+   "name": "Otakou",
+   "short": "Otakou",
+   "region": "Otago & Southland",
+   "holes": 18,
+   "course": "data/otakou/course.json",
+   "dem": "data/otakou/dem.bin",
+   "center": [
+    -45.8083,
+    170.6894
+   ]
+  },
+  {
+   "id": "otautau",
+   "name": "Otautau",
+   "short": "Otautau",
+   "region": "Otago & Southland",
+   "holes": 9,
+   "course": "data/otautau/course.json",
+   "dem": "data/otautau/dem.bin",
+   "center": [
+    -46.1436,
+    167.9815
+   ]
+  },
+  {
+   "id": "port-chalmers",
+   "name": "Port Chalmers",
+   "short": "Port Chalmers",
+   "region": "Otago & Southland",
+   "holes": 9,
+   "course": "data/port-chalmers/course.json",
+   "dem": "data/port-chalmers/dem.bin",
+   "center": [
+    -45.81,
+    170.601
+   ]
+  },
+  {
+   "id": "queens-park",
+   "name": "Queens Park",
+   "short": "Queens Park",
+   "region": "Otago & Southland",
+   "holes": 18,
+   "course": "data/queens-park/course.json",
+   "dem": "data/queens-park/dem.bin",
+   "center": [
+    -46.3995,
+    168.3559
+   ]
+  },
+  {
+   "id": "riversdale",
+   "name": "Riversdale",
+   "short": "Riversdale",
+   "region": "Otago & Southland",
+   "holes": 9,
+   "course": "data/riversdale/course.json",
+   "dem": "data/riversdale/dem.bin",
+   "center": [
+    -45.9058,
+    168.7425
+   ]
+  },
+  {
+   "id": "riverton",
+   "name": "Riverton",
+   "short": "Riverton",
+   "region": "Otago & Southland",
+   "holes": 9,
+   "course": "data/riverton/course.json",
+   "dem": "data/riverton/dem.bin",
+   "center": [
+    -46.3503,
+    168.0264
+   ]
+  },
+  {
+   "id": "roxburgh",
+   "name": "Roxburgh",
+   "short": "Roxburgh",
+   "region": "Otago & Southland",
+   "holes": 18,
+   "course": "data/roxburgh/course.json",
+   "dem": "data/roxburgh/dem.bin",
+   "center": [
+    -45.5512,
+    169.3164
+   ]
+  },
+  {
+   "id": "st-clair",
+   "name": "St Clair",
+   "short": "St Clair",
+   "region": "Otago & Southland",
+   "holes": 18,
+   "course": "data/st-clair/course.json",
+   "dem": "data/st-clair/dem.bin",
+   "center": [
+    -45.9144,
+    170.4737
+   ]
+  },
+  {
+   "id": "taieri-lakes",
+   "name": "Taieri Lakes",
+   "short": "Taieri Lakes",
+   "region": "Otago & Southland",
+   "holes": 18,
+   "course": "data/taieri-lakes/course.json",
+   "dem": "data/taieri-lakes/dem.bin",
+   "center": [
+    -45.8417,
+    170.3862
+   ]
+  },
+  {
+   "id": "tokanui",
+   "name": "Tokanui",
+   "short": "Tokanui",
+   "region": "Otago & Southland",
+   "holes": 9,
+   "course": "data/tokanui/course.json",
+   "dem": "data/tokanui/dem.bin",
+   "center": [
+    -46.5834,
+    168.8029
    ]
   }
  ]
