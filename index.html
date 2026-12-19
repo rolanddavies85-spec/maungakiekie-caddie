@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no">
 <title>Kaddify · Golf Caddie</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0f1419">
@@ -17,17 +17,17 @@
 </head>
 <body>
 <header id="top">
-  <button class="nav" id="prev" aria-label="Previous hole">‹</button>
+  <button class="nav" id="prev" aria-label="Previous hole"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></button>
   <div class="hcol">
     <button class="hinfo" id="hpick" aria-label="Pick hole">
-      <span class="hno">HOLE <span id="hno">1</span> ▾</span>
+      <span class="hno">Hole <span id="hno">1</span><svg class="ico chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></span>
       <span class="hsub" id="hsub">Par 4</span>
     </button>
     <button class="cpill" id="cpill" aria-label="Switch course">Course</button>
   </div>
-  <button class="windpill" id="windpill" aria-label="Wind: tap to refresh or override"><span class="warr" id="warr">↑</span><span class="wtxt" id="wtxt">– km/h</span></button>
-  <div class="scorechip" id="scorechip" aria-label="Round score">–</div>
-  <button class="nav" id="next" aria-label="Next hole">›</button>
+  <button class="windpill" id="windpill" aria-label="Wind and weather (automatic)"><svg class="warr" id="warr" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19.5V5"/><path d="m6.5 10.5 5.5-5.5 5.5 5.5"/></svg><span class="wtxt" id="wtxt">– km/h</span></button>
+  <div class="scorechip" id="scorechip" aria-label="Round score" hidden></div>
+  <button class="nav" id="next" aria-label="Next hole"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg></button>
 </header>
 
 <main>
@@ -36,25 +36,23 @@
     <canvas id="map"></canvas>
     <div class="lcol" id="lcol">
       <div class="hud" id="hud"></div>
-      <div class="badge" id="badge"></div>
-      <button class="teepill" id="teepill" hidden aria-label="Set tee from my GPS">📍 Tee from my GPS</button>
+      <div class="gpsrow">
+        <div class="badge" id="badge"></div>
+        <button class="teepill" id="teepill" hidden aria-label="Set tee from my GPS"></button>
+      </div>
     </div>
     <div class="pinbar" id="pinbar" hidden></div>
-    <div class="chips">
-      <button id="btn-cond" class="cond normal" aria-label="Course conditions (tap to cycle)">Normal</button>
-      <button id="btn-lie" class="liechip fairway" aria-label="Lie (tap to cycle)">Fairway</button>
-    </div>
     <div class="notes" id="notes"></div>
-    <button class="gback" id="gback" aria-label="Back to hole">‹ Back to hole</button>
-    <div class="gcall" id="gcall"></div>
+    <div class="gcall" id="gcall"><i class="grip" aria-hidden="true"></i><span id="gtext"></span><span class="gvhint" id="gvhint">Swipe up to return to the hole</span></div>
+    <button class="resetview" id="resetview" hidden aria-label="Reset map view"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 4.5v4h4"/></svg>Reset view</button>
     <div class="mapcredit" id="mapcredit"><a href="https://www.linz.govt.nz/data/linz-data/linz-basemaps/data-attribution" target="_blank" rel="noopener">© LINZ CC BY 4.0</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OSM</a></div>
   </div>
   <div class="strip puttbar" id="puttbar" hidden></div>
   <div class="strip lastshot" id="lastshot" hidden></div>
   <div class="ctrl">
-    <button id="btn-club" class="clubbtn" aria-label="Choose club"><span id="clubname">–</span><small>▾</small></button>
+    <button id="btn-club" class="clubbtn" aria-label="Choose club"><span id="clubname">–</span><svg class="ico chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></button>
     <button id="btn-mark" class="markbtn"><span id="marktxt">Mark Ball (Shot 1)</span><small id="marksub"></small></button>
-    <button id="btn-more" class="morebtn" aria-label="More">⋯</button>
+    <button id="btn-more" class="morebtn" aria-label="More"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18.5" cy="12" r="1.6"/></svg></button>
   </div>
 </section>
 
@@ -67,12 +65,11 @@
   <div class="card" id="acctcard" hidden></div>
   <h2>Course</h2>
   <div class="card" id="coursecard"></div>
-  <h2>Conditions</h2>
-  <div class="card" id="condcard"></div>
-  <h2>Wind override</h2>
-  <div class="card" id="windcard"></div>
   <h2>Club bag</h2>
   <div class="card" id="bagcard"></div>
+  <h2>Weather</h2>
+  <div class="card" id="wxcard"><div id="wxsum"></div>
+    <details class="adv" id="wxadv"><summary>Manual overrides <small>rarely needed</small></summary><div id="condcard"></div><div id="windcard"></div></details></div>
   <h2>Options</h2>
   <div class="card" id="optcard"></div>
   <footer class="attr">Aerial imagery &amp; elevation: <a href="https://www.linz.govt.nz/data/linz-data/linz-basemaps/data-attribution" target="_blank" rel="noopener">© LINZ CC BY 4.0</a> · Map data: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors, ODbL</a> · Weather: Open-Meteo.com · Guidance only</footer>
@@ -81,12 +78,13 @@
 
 <div id="sheet" class="sheet" hidden><div class="sbk" data-act="close"></div><div class="spanel" id="spanel"></div></div>
 <div id="toast" class="toast" hidden></div>
+<div id="onboard" class="onboard" hidden role="dialog" aria-modal="true" aria-label="Quick tour"></div>
 
 <nav id="tabs">
-  <button data-tab="caddie" class="on"><i>⛳</i>Caddie</button>
-  <button data-tab="score"><i>📋</i>Score</button>
-  <button data-tab="setup"><i>🎒</i>Settings</button>
-  <button data-tab="admin" id="tab-admin" hidden><i>🛡</i>Admin</button>
+  <button data-tab="caddie" class="on"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 21V3.5"/><path d="M7 4h10.5l-2.8 3.7 2.8 3.7H7"/><path d="M3.5 21h7"/></svg><span>Caddie</span></button>
+  <button data-tab="score"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3.5" width="16" height="17" rx="3"/><path d="M4 9.2h16M4 14.8h16M10 3.5v17"/></svg><span>Score</span></button>
+  <button data-tab="setup"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Settings</span></button>
+  <button data-tab="admin" id="tab-admin" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.6-7 9-4-1.4-7-4.5-7-9V6z"/></svg><span>Admin</span></button>
 </nav>
 <script src="app.js"></script>
 <script src="auth.js"></script>

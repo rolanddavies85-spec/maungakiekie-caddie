@@ -31,7 +31,7 @@ const SUPABASE_JS = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/u
         (msg ? '<div class="dim" style="margin-top:6px">' + esc(msg) + '</div>' : '');
     } else {
       card.innerHTML = '<div class="row"><span>' + esc(user.email) + '<span class="pillrole ' + (isAdmin() ? 'admin' : '') + '">' + (isAdmin() ? 'ADMIN' : esc((profile && profile.plan) || 'free').toUpperCase()) + '</span></span></div>' +
-        '<div class="ctl"><button id="au-sync" style="flex:1">' + (busy === 'sync' ? 'Syncing…' : '☁ Sync now') + '</button><button id="au-out" class="sec">Sign out</button></div>' +
+        '<div class="ctl"><button id="au-sync" style="flex:1">' + (busy === 'sync' ? 'Syncing…' : 'Sync now') + '</button><button id="au-out" class="sec">Sign out</button></div>' +
         (msg ? '<div class="dim" style="font-size:13px">' + esc(msg) + '</div>' : '');
     }
   }
