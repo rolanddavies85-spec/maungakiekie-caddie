@@ -683,6 +683,58 @@
    ]
   },
   {
+   "id": "warkworth",
+   "name": "Warkworth",
+   "short": "Warkworth",
+   "region": "Auckland",
+   "holes": 18,
+   "course": "data/warkworth/course.json",
+   "dem": "data/warkworth/dem.bin",
+   "center": [
+    -36.3807,
+    174.6738
+   ]
+  },
+  {
+   "id": "wellsford",
+   "name": "Wellsford",
+   "short": "Wellsford",
+   "region": "Auckland",
+   "holes": 18,
+   "course": "data/wellsford/course.json",
+   "dem": "data/wellsford/dem.bin",
+   "center": [
+    -36.3112,
+    174.5349
+   ]
+  },
+  {
+   "id": "whitford-park",
+   "name": "Whitford Park",
+   "short": "Whitford Park",
+   "region": "Auckland",
+   "holes": 18,
+   "course": "data/whitford-park/course.json",
+   "dem": "data/whitford-park/dem.bin",
+   "center": [
+    -36.9534,
+    174.971
+   ]
+  },
+  {
+   "id": "windross-farm",
+   "name": "Windross Farm",
+   "short": "Windross Farm",
+   "region": "Auckland",
+   "holes": 18,
+   "course": "data/windross-farm/course.json",
+   "dem": "data/windross-farm/dem.bin",
+   "center": [
+    -37.0203,
+    174.9667
+   ]
+  },
+  {
    "id": "cape-turnagain",
    "name": "Cape Turnagain",
    "short": "Cape Turnagain",
@@ -883,6 +935,58 @@
    "center": [
     -38.0664,
     175.7779
+   ]
+  },
+  {
+   "id": "raglan",
+   "name": "Raglan",
+   "short": "Raglan",
+   "region": "Waikato",
+   "holes": 18,
+   "course": "data/raglan/course.json",
+   "dem": "data/raglan/dem.bin",
+   "center": [
+    -37.8174,
+    174.8585
+   ]
+  },
+  {
+   "id": "stewart-alexander",
+   "name": "Stewart Alexander",
+   "short": "Stewart Alexander",
+   "region": "Waikato",
+   "holes": 18,
+   "course": "data/stewart-alexander/course.json",
+   "dem": "data/stewart-alexander/dem.bin",
+   "center": [
+    -38.0326,
+    175.2688
+   ]
+  },
+  {
+   "id": "tairua",
+   "name": "Tairua",
+   "short": "Tairua",
+   "region": "Waikato",
+   "holes": 18,
+   "course": "data/tairua/course.json",
+   "dem": "data/tairua/dem.bin",
+   "center": [
+    -36.9969,
+    175.8431
+   ]
+  },
+  {
+   "id": "taumarunui",
+   "name": "Taumarunui",
+   "short": "Taumarunui",
+   "region": "Waikato",
+   "holes": 18,
+   "course": "data/taumarunui/course.json",
+   "dem": "data/taumarunui/dem.bin",
+   "center": [
+    -38.8637,
+    175.2544
    ]
   },
   {
@@ -1353,6 +1457,58 @@
    "center": [
     -40.3522,
     175.6435
+   ]
+  },
+  {
+   "id": "pungarehu",
+   "name": "Pungarehu",
+   "short": "Pungarehu",
+   "region": "Taranaki & Manawatū",
+   "holes": 18,
+   "course": "data/pungarehu/course.json",
+   "dem": "data/pungarehu/dem.bin",
+   "center": [
+    -39.2929,
+    173.8004
+   ]
+  },
+  {
+   "id": "rangatira",
+   "name": "Rangatira",
+   "short": "Rangatira",
+   "region": "Taranaki & Manawatū",
+   "holes": 18,
+   "course": "data/rangatira/course.json",
+   "dem": "data/rangatira/dem.bin",
+   "center": [
+    -39.8878,
+    175.6715
+   ]
+  },
+  {
+   "id": "rangitikei",
+   "name": "Rangitikei",
+   "short": "Rangitikei",
+   "region": "Taranaki & Manawatū",
+   "holes": 18,
+   "course": "data/rangitikei/course.json",
+   "dem": "data/rangitikei/dem.bin",
+   "center": [
+    -40.1933,
+    175.3316
+   ]
+  },
+  {
+   "id": "stratford",
+   "name": "Stratford",
+   "short": "Stratford",
+   "region": "Taranaki & Manawatū",
+   "holes": 18,
+   "course": "data/stratford/course.json",
+   "dem": "data/stratford/dem.bin",
+   "center": [
+    -39.325,
+    174.2975
    ]
   },
   {
@@ -1909,6 +2065,45 @@
    ]
   },
   {
+   "id": "hororata",
+   "name": "Hororata",
+   "short": "Hororata",
+   "region": "Canterbury",
+   "holes": 18,
+   "course": "data/hororata/course.json",
+   "dem": "data/hororata/dem.bin",
+   "center": [
+    -43.4835,
+    171.9421
+   ]
+  },
+  {
+   "id": "kaiapoi",
+   "name": "Kaiapoi",
+   "short": "Kaiapoi",
+   "region": "Canterbury",
+   "holes": 18,
+   "course": "data/kaiapoi/course.json",
+   "dem": "data/kaiapoi/dem.bin",
+   "center": [
+    -43.3687,
+    172.6613
+   ]
+  },
+  {
+   "id": "kaikoura",
+   "name": "Kaikoura",
+   "short": "Kaikoura",
+   "region": "Canterbury",
+   "holes": 18,
+   "course": "data/kaikoura/course.json",
+   "dem": "data/kaikoura/dem.bin",
+   "center": [
+    -42.4122,
+    173.6365
+   ]
+  },
+  {
    "id": "greymouth",
    "name": "Greymouth",
    "short": "Greymouth",
@@ -2126,6 +2321,45 @@
    "center": [
     -46.4288,
     168.2848
+   ]
+  },
+  {
+   "id": "jacks-point",
+   "name": "Jacks Point",
+   "short": "Jacks Point",
+   "region": "Otago & Southland",
+   "holes": 18,
+   "course": "data/jacks-point/course.json",
+   "dem": "data/jacks-point/dem.bin",
+   "center": [
+    -45.0732,
+    168.7312
+   ]
+  },
+  {
+   "id": "kaitangata",
+   "name": "Kaitangata",
+   "short": "Kaitangata",
+   "region": "Otago & Southland",
+   "holes": 9,
+   "course": "data/kaitangata/course.json",
+   "dem": "data/kaitangata/dem.bin",
+   "center": [
+    -46.2898,
+    169.9225
+   ]
+  },
+  {
+   "id": "kingston",
+   "name": "Kingston",
+   "short": "Kingston",
+   "region": "Otago & Southland",
+   "holes": 9,
+   "course": "data/kingston/course.json",
+   "dem": "data/kingston/dem.bin",
+   "center": [
+    -45.3352,
+    168.7114
    ]
   }
  ]

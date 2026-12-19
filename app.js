@@ -494,11 +494,11 @@ function greenFeatures(h, B) { if (typeof DEM === 'undefined' || !DEM || !DEM.z)
       if (tr) { let so = 0, n = 0; for (let i = 0; i + 1 < N; i++) if (i + 1 <= tr.i || i >= tr.i + 8) { so += Ps[i + 1] - Ps[i]; n++; } const sOut = n >= 6 ? so / n : null, rel = tr.s * 8;
         if (sOut != null && Math.abs(tr.s) >= 0.055 && Math.abs(rel) >= 0.45 && Math.abs(tr.s) >= 2.2 * Math.max(Math.abs(sOut), 0.01) && (!ff || tr.i > ff.x + 3)) V.tier = { dz: rel, up: rel > 0 }; } }
     const zb = u => { let s = 0, n = 0; for (let v = v0 / 2; v <= v1 / 2; v += 1.5) { const q = XY(u, v); if (inDEM(q[0], q[1])) { s += getZ(q[0], q[1]); n++; } } return n ? s / n : null; };   // backstop: bank rising behind the back edge
-    const zi = zb(u1 - 1), zo = zb(u1 + 9); if (zi != null && zo != null && zo - zi >= 1.0) V.back = { rise: zo - zi }; }
+    const zi = zb(u1 - 1), zo = zb(u1 + 9); if (zi != null && zo != null && zo - zi >= 1.5) V.back = { rise: zo - zi }; }
   h._gf = { key, v: V }; return V; }
 const gfText = (g, withBack) => { if (!g) return ''; const t = [];
   if (g.ff) t.push('False front — carry +' + fmt(dU(g.ff.x)) + dUnit() + ' past front');
-  if (g.tier) t.push('Tiered green — back is ' + fmt(Math.abs(g.tier.dz), 1) + 'm ' + (g.tier.up ? 'higher · don\'t be short' : 'lower · don\'t go long'));
+  if (g.tier) t.push('Tiered green — back ' + fmt(Math.abs(g.tier.dz), 1) + 'm ' + (g.tier.up ? 'higher, don\'t be short' : 'lower, don\'t go long'));
   if (withBack && g.back) t.push('Backstop behind green');
   return t.join(' · '); };
 
@@ -566,7 +566,9 @@ function compute() {
   let lieS = null; { const ls = st.ball.src !== 'tee' && !onGreen ? lieSlope(B, d) : null;
     if (ls) { const kn = clubFor(dist), lk = 0.18 + 0.009 * flightFor(st.club || (kn ? kn.n : '')).la, cs = Math.abs(ls.cross) >= LIE_MIN_CROSS ? Math.min(LIE_CAP, Math.abs(ls.cross)) * Math.sign(ls.cross) : 0, al = Math.abs(ls.along) >= LIE_MIN_ALONG ? Math.min(LIE_CAP, Math.abs(ls.along)) * Math.sign(ls.along) : 0;
       if (cs || al) { const lat = cs ? -Math.tan(lk * cs * Math.PI / 180) * dist : 0, pct = al > 0 ? 0.006 * al : al < 0 ? 0.0015 * al : 0;   // lat: + = ball finishes right of the line. uphill ~+3 % per 5 deg, downhill a little shorter + more run
-        const bits = []; if (cs) bits.push('Ball ' + (cs > 0 ? 'above' : 'below') + ' feet (' + Math.round(Math.abs(cs)) + '°) — aim ' + (cs > 0 ? 'right' : 'left')); if (al) bits.push((al > 0 ? 'Uphill' : 'Downhill') + ' lie ' + Math.round(Math.abs(al)) + '°' + (al > 0 ? ' — plays longer' : ' — flies low, runs out'));
+        const both = cs && al, adjM = distYd * pct / YD, bits = [];
+        if (cs) bits.push((both ? (cs > 0 ? 'Above' : 'Below') + ' feet ' : 'Ball ' + (cs > 0 ? 'above' : 'below') + ' feet (') + Math.round(Math.abs(cs)) + (both ? '° — aim ' : '°) — aim ') + (cs > 0 ? 'right' : 'left'));
+        if (al) bits.push(both ? (al > 0 ? 'Uphill ' : 'Downhill ') + Math.round(Math.abs(al)) + '° ' + sg(dU(adjM)) + dUnit() : (al > 0 ? 'Uphill' : 'Downhill') + ' lie ' + Math.round(Math.abs(al)) + '°' + (al > 0 ? ' — plays ' + sg(dU(adjM)) + dUnit() : ' — flies low, runs out'));   // one line, never wider than the HUD note box
         lieS = { cross: cs, along: al, lat, pct, adj: distYd * pct, text: bits.join(' · '), k: lk }; } } }
   const lieLat = lieS ? lieS.lat : 0, drift = driftOf(d, dist), rv = [d[1], -d[0]], A = [L[0] - rv[0] * (drift + lieLat), L[1] - rv[1] * (drift + lieLat)];
   const bear = bearing(B, L);
@@ -819,7 +821,7 @@ function draw() {
   if (Math.abs(c.aimShift) >= 0.8 && hyp(ax - lx, ay - ly) > 6) { const ga = Math.atan2(ly - ay, lx - ax), tip = [lx - 14 * Math.cos(ga), ly - 14 * Math.sin(ga)];   // wind-adjusted aim: where to point (AIM) vs where the ball finishes
     ctx.save(); ctx.fillStyle = '#f8fafc'; ctx.beginPath(); ctx.moveTo(tip[0], tip[1]); ctx.lineTo(tip[0] - 9 * Math.cos(ga - .5), tip[1] - 9 * Math.sin(ga - .5)); ctx.lineTo(tip[0] - 9 * Math.cos(ga + .5), tip[1] - 9 * Math.sin(ga + .5)); ctx.closePath(); ctx.fill();
     ctx.beginPath(); ctx.arc(ax, ay, 6, 0, 7); ctx.fillStyle = 'rgba(15,20,25,.85)'; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = '#eab308'; ctx.stroke(); ctx.restore();
-    label(ctx, 'AIM ' + (c.aimShift > 0 ? '←' : '→') + ' ' + fmt(dU(Math.abs(c.aimShift))) + dUnit() + (Math.abs(c.lieLat) >= 0.8 ? (Math.abs(c.drift) >= 0.8 ? ' wind+lie' : ' lie') : ' wind'), ax, ay - 18, { sz: 11, fg: '#eab308' }); }
+    label(ctx, 'AIM ' + (c.aimShift > 0 ? '←' : '→') + ' ' + fmt(dU(Math.abs(c.aimShift))) + dUnit() + (Math.abs(c.lieLat) >= 0.8 ? (Math.abs(c.drift) >= 0.8 ? ' wind+lie' : ' lie') : ' wind'), ax, (ax < 235 && ay < 150) || ay < 40 ? ay + 26 : ay - 18, { sz: 11, fg: '#eab308' }); }   // below the marker when the badge / HUD would cover it
   // target marker
   ctx.lineWidth = 3; ctx.strokeStyle = '#ff9f0a'; ctx.beginPath(); ctx.arc(lx, ly, 12, 0, 7); ctx.stroke(); ctx.beginPath(); ctx.arc(lx, ly, 3, 0, 7); ctx.fillStyle = '#ff9f0a'; ctx.fill();
   [[-19, 0, -9, 0], [9, 0, 19, 0], [0, -19, 0, -9], [0, 9, 0, 19]].forEach(([a, b, cc, d]) => { ctx.beginPath(); ctx.moveTo(lx + a, ly + b); ctx.lineTo(lx + cc, ly + d); ctx.stroke(); });
