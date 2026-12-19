@@ -2,10 +2,10 @@
    Three independent caches so an app update never forces a re-download of course maps or imagery:
      SHELL  caddie-vN        app code (index.html, app.js, auth.js, style.css, icons). Bump N whenever the app code changes.
      MAPS   kaddify-maps-v1  Course Map Packs (courses.json, <id>/course.json, dem.bin, trees.json), one copy per '?v=<rev>' version
-     TILES  kaddify-tiles-v1 LINZ aerial tiles (cache-first, capped) */
-const CACHE = 'caddie-v42';
+     TILES  kaddify-tiles-v1 LINZ (NZ) + USGS NAIP (US) aerial tiles (cache-first, capped) */
+const CACHE = 'caddie-v44';
 const MAPS = 'kaddify-maps-v1', TILES = 'kaddify-tiles-v1', MAX_TILES = 1500;
-const ASSETS = ['./', 'index.html', 'style.css?v=38', 'app.js?v=38', 'auth.js?v=38', 'manifest.json', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
+const ASSETS = ['./', 'index.html', 'style.css?v=44', 'app.js?v=44', 'auth.js?v=44', 'manifest.json', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 const PACK = /\/(courses\.json|course\.json|dem\.bin|trees\.json)$/;
 
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting())); });
@@ -16,10 +16,10 @@ self.addEventListener('activate', e => {
 // LINZ tiles are <img> (no-cors) requests. Re-fetch them with CORS (LINZ sends Access-Control-Allow-Origin: *) so the cache holds real, size-accountable
 // responses instead of opaque ones. Keyed without the ?api= query so rotating the API key does not orphan the cache.
 async function tileFetch(req) {
-  const u = new URL(req.url), key = u.origin + u.pathname, c = await caches.open(TILES), hit = await c.match(key);
+  const u = new URL(req.url), us = u.hostname === 'imagery.nationalmap.gov', key = u.origin + u.pathname + (us ? u.search : ''), c = await caches.open(TILES), hit = await c.match(key);   // USGS NAIP tiles are addressed by ?bbox=, so the query is part of the key
   if (hit) return hit;
   try {
-    const res = await fetch(key + u.search, { mode: 'cors', credentials: 'omit' });
+    const res = await fetch(us ? key : key + u.search, { mode: 'cors', credentials: 'omit' });
     if (res.ok) { await c.put(key, res.clone()); const ks = await c.keys(); if (ks.length > MAX_TILES) await Promise.all(ks.slice(0, ks.length - MAX_TILES).map(k => c.delete(k))); }
     return res;
   } catch (err) { return Response.error(); }
@@ -44,7 +44,7 @@ async function packFetch(req) {
 self.addEventListener('fetch', e => {
   const r = e.request; if (r.method !== 'GET') return;
   const u = new URL(r.url);
-  if (u.hostname === 'basemaps.linz.govt.nz') return e.respondWith(tileFetch(r));
+  if (u.hostname === 'basemaps.linz.govt.nz' || u.hostname === 'imagery.nationalmap.gov') return e.respondWith(tileFetch(r));
   if (PACK.test(u.pathname)) return e.respondWith(packFetch(r));
   if (u.origin !== location.origin) return; // weather / Supabase / CDN: straight to the network (the app caches what it needs in localStorage)
   e.respondWith(fetch(r, { cache: 'no-cache' }).then(res => {

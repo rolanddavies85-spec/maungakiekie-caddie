@@ -1,6 +1,6 @@
 'use strict';
 /* Kaddify (formerly Maungakiekie Caddie). Static PWA, zero build, no backend required.
-   Map data © OpenStreetMap contributors, ODbL. Aerial imagery + elevation: LINZ CC BY 4.0. Wind: Open-Meteo. */
+   Map data © OpenStreetMap contributors, ODbL. Aerial imagery + elevation: LINZ CC BY 4.0 (NZ), USGS NAIP + 3DEP public domain (US). Wind: Open-Meteo. */
 
 /* ============================== CONFIG ==============================
    App code (this file, index.html, auth.js, style.css, sw.js) is deployed separately from the Course Map Packs
@@ -16,6 +16,11 @@ const MAPS_BASE_URL = window.KADDIFY_MAPS_URL || 'data';
    lock it to the production domain (kaddify.app) and paste it here, or set window.KADDIFY_LINZ_KEY before this script loads. */
 const LINZ_API_KEY = window.KADDIFY_LINZ_KEY || 'c01ma5kht65ynbp4v1tnjzwrx6s';
 const LINZ_TILE_URL = 'https://basemaps.linz.govt.nz/v1/tiles/aerial/WebMercatorQuad/{z}/{x}/{y}.webp?api=' + LINZ_API_KEY;
+/* US courses: USGS NAIP aerial imagery (public domain), rendered per web-mercator tile by the USGS ImageServer (no key). NZ courses keep LINZ. */
+const USGS_NAIP_URL = 'https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportImage?bboxSR=3857&imageSR=3857&size=256,256&format=jpgpng&f=image&bbox=';
+const MERC_R = 20037508.342789244;
+const ctryOf = c => (c && c.country) || 'New Zealand';
+let TILE_US = false;   // set per course in loadCourse
 const YD = 1.09361, MPH = 2.23694;
 let LAT0 = -36.92294, LON0 = 174.72663; // per-course origin (set from course.json meta.origin in loadCourse)
 const $ = id => document.getElementById(id);
@@ -665,7 +670,8 @@ function renderShade() {
 
 /* ---------- aerial imagery (LINZ Basemaps NZ Aerial, plain <img>, no crossOrigin) + hole-corridor focus ---------- */
 const TILES = new Map(); let tileRaf = 0;
-const tileUrl = (z, x, y) => LINZ_TILE_URL.replace('{z}', z).replace('{x}', x).replace('{y}', y);
+const tileUrl = (z, x, y) => { if (!TILE_US) return LINZ_TILE_URL.replace('{z}', z).replace('{x}', x).replace('{y}', y);
+  const w = 2 * MERC_R / Math.pow(2, z), x0 = -MERC_R + x * w, y1 = MERC_R - y * w; return USGS_NAIP_URL + [x0, y1 - w, x0 + w, y1].map(v => v.toFixed(3)).join(','); };
 const mercXY = (lat, lon) => { const s = Math.sin(lat * Math.PI / 180); return [(lon + 180) / 360, 0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)]; };
 const tileLL = (z, x, y) => { const n = Math.pow(2, z); return [Math.atan(Math.sinh(Math.PI * (1 - 2 * y / n))) * 180 / Math.PI, x / n * 360 - 180]; };
 const xy2ll = (x, y) => [LAT0 + y / 110574, LON0 + x / (111320 * Math.cos(LAT0 * Math.PI / 180))];
@@ -704,8 +710,8 @@ function corridorMask(bw, bh, RS) { // feathered alpha (1 inside the hole corrid
   g.clearRect(0, 0, mw, mh); g.putImageData(id, 0, 0);
   const out = document.createElement('canvas'); out.width = bw; out.height = bh; const go = out.getContext('2d'); go.imageSmoothingEnabled = true; go.imageSmoothingQuality = 'high'; go.drawImage(m, 0, 0, bw, bh); return out; }
 const CORR = { line: 36, poly: 40, feather: 16, dim: 0.46 };
-function drawTiles(gs, need, z, RS) {
-  const P = ll => { const q = ll2xy(ll[0], ll[1]), s = xy2s(q[0], q[1]); return [s[0] * RS, s[1] * RS]; };
+function drawTiles(gs, need, z, RS, off) {
+  const oX = off ? off[0] : 0, oY = off ? off[1] : 0, P = ll => { const q = ll2xy(ll[0], ll[1]), s = xy2s(q[0], q[1]); return [(s[0] + oX) * RS, (s[1] + oY) * RS]; };
   const put = (tz, tx, ty, img) => { const a = P(tileLL(tz, tx, ty)), b = P(tileLL(tz, tx + 1, ty)), c = P(tileLL(tz, tx, ty + 1));
     gs.setTransform((b[0] - a[0]) / 256, (b[1] - a[1]) / 256, (c[0] - a[0]) / 256, (c[1] - a[1]) / 256, a[0], a[1]);
     gs.drawImage(img, 0, 0, 256, 256, -0.5, -0.5, 257, 257); };
@@ -727,9 +733,9 @@ function renderBg() {
   const nOk = need.filter(t => t[2].ok).length, key = vkey + '|' + z + '|' + nOk + (drag ? '|d' : '|s'); if (key === st.bgKey && bg) return; st.bgKey = key;
   if (!bg) bg = document.createElement('canvas'); if (bg.width !== bw || bg.height !== bh) { bg.width = bw; bg.height = bh; }
   const g = bg.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0);
-  if (drag) { g.fillStyle = '#18241b'; g.fillRect(0, 0, bw, bh); if (nOk) { st.aerial = true; drawTiles(g, need, z, RS); } else if (shade) g.drawImage(shade, 0, 0); return; }
+  if (drag) { g.fillStyle = '#18241b'; g.fillRect(0, 0, bw, bh); if (nOk) { st.aerial = true; st.tileZ = z; drawTiles(g, need, z, RS); } else if (shade) g.drawImage(shade, 0, 0); return; }
   g.drawImage(shade, 0, 0);
-  if (!nOk) { st.aerial = false; st.maskCv = null; return; } st.aerial = true;
+  if (!nOk) { st.aerial = false; st.maskCv = null; return; } st.aerial = true; st.tileZ = z;
   const sharp = document.createElement('canvas'); sharp.width = bw; sharp.height = bh; const gs = sharp.getContext('2d'); gs.drawImage(shade, 0, 0);
   drawTiles(gs, need, z, RS);
   // blurred + dimmed copy, revealed only outside the feathered hole corridor
@@ -759,6 +765,10 @@ function drawGreenView(h) { const c = st.calc, gs = h.slope, adv = c.gadv || gre
   const pinG = st.target && inPoly(st.target.x, st.target.y, h.gr) ? [st.target.x, st.target.y] : h.gc, [px, py] = xy2s(pinG[0], pinG[1]); st.gvPin = [px, py];   // v14b: a pin tapped on the green is drawn where it was tapped
   ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px, py - 24); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke(); ctx.beginPath(); ctx.moveTo(px, py - 24); ctx.lineTo(px + 14, py - 19); ctx.lineTo(px, py - 14); ctx.fillStyle = '#ff3b30'; ctx.fill(); ctx.beginPath(); ctx.arc(px, py, 3, 0, 7); ctx.fillStyle = '#000'; ctx.fill();
   const sbm = view.sc * 10 > 150 ? 5 : 10, gcH = ($('gcall') && $('gcall').offsetHeight) || 70; ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.fillRect(14, H - gcH - 14, sbm * view.sc, 2); ctx.font = '600 11px -apple-system,BlinkMacSystemFont,Helvetica,sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.fillText(sbm + ' m', 14, H - gcH - 20);
+  if (n) { const it_ = [['#e6f4ff', 'Gentle <1.5%'], ['#ffc23d', 'Moderate 1.5–3%'], ['#ff6b57', 'Steep >3%']], lx = 12, ly = 62; ctx.save(); ctx.font = '700 11px -apple-system,BlinkMacSystemFont,Helvetica,sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';   // v15: slope legend (arrows point downhill)
+    const ws = it_.map(i => ctx.measureText(i[1]).width + 18), hdr = 'Arrows point downhill', hw = ctx.measureText(hdr).width, bw_ = Math.max(hw, ...ws) + 20, bh_ = 20 + it_.length * 17;
+    ctx.fillStyle = 'rgba(15,20,25,.78)'; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(lx, ly, bw_, bh_, 10) : ctx.rect(lx, ly, bw_, bh_); ctx.fill();
+    ctx.fillStyle = 'rgba(248,250,252,.7)'; ctx.fillText(hdr, lx + 10, ly + 13); it_.forEach((i, j) => { const y = ly + 30 + j * 17; ctx.fillStyle = i[0]; ctx.beginPath(); ctx.arc(lx + 14, y, 4, 0, 7); ctx.fill(); ctx.fillStyle = '#f8fafc'; ctx.fillText(i[1], lx + 24, y + .5); }); ctx.restore(); }
   const near = intelFor(h).bunkers.filter(b => b.bi.ok && b.bi.depth >= 0.3 && distToHaz({ haz: [{ kind: 'bunker', f: b.f }] }, h.gc[0], h.gc[1]) < 30).sort((a, b) => b.bi.depth - a.bi.depth)[0];
   const el = $('gtext'); if (el) el.textContent = (adv ? adv.text : 'No slope data for this green') + (near ? ' · ' + bunkerTxt(near.bi, 'Greenside bunker') : '') + (() => { const t = gfText(greenFeatures(h, c.B), true); return t ? ' · ' + t : ''; })(); }
 function treeBadge(x, y, h) { ctx.save(); ctx.font = '800 11px -apple-system,Helvetica,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; const t = h + 'm', w = ctx.measureText(t).width + 10;
@@ -779,7 +789,7 @@ function featOwn(h) { if (h._fown) return h._fown; const others = HOLES.filter(o
   const own = f => { const c = f._c || (f._c = centroid(f.rings[0])), d = dOf(h, c); if (d > 70) return false; for (const o of others) if (dOf(o, c) < d - 4) return false; return true; };
   return (h._fown = f => { if (!f) return true; let v = m.get(f); if (v === undefined) { v = own(f); m.set(f, v); } return v; }); }
 function draw() {
-  if (!C || !DEM || !st.ball || !st.calc || !W || st.anim) return; computeView(); renderBg();
+  if (!C || !DEM || !st.ball || !st.calc || !W || st.anim || st.gx) return; computeView(); renderBg();
   const h = curHole(), c = st.calc, F = C.features; ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.clearRect(0, 0, W, H); ctx.drawImage(bg, 0, 0, W, H);
   const fill = (rings, col, stroke, lw) => { polyPath(ctx, rings); ctx.fillStyle = col; ctx.fill('evenodd'); if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw || 1; ctx.stroke(); } };
   const AE = !!st.aerial, GV = !!st.greenView, own = featOwn(h), it = intelFor(h); st.depthPills = 0;
@@ -975,7 +985,7 @@ function renderLast() { const ho = hdOf(S.hole), el = $('lastshot'), pb = $('put
 function toggleBad(hole, i) { const s = hdOf(hole).shots[i]; if (!s) return; s.bad = !s.bad; if (!s.bad) delete s.bad; saveR(); update(); renderSetupIfOpen(); toast(s.bad ? 'Bad shot: counts for score, not club average' : 'Shot counted in club average again'); }
 const renderSetupIfOpen = () => { if ($('v-setup').classList.contains('active')) renderSetup(); };
 const compass = d => ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'][Math.round(d / 45) % 8] + ' ' + Math.round(d) + '°';
-function update() { if (!C || !DEM || !st.ball) return; if (st.greenView && st.gvKey !== CID + ':' + S.hole) st.greenView = false; $('mapwrap').classList.toggle('gv', !!st.greenView); compute(); updateHeader(); updatePanel(); draw(); if ($('v-score').classList.contains('active')) renderScore(); }
+function update() { if (!C || !DEM || !st.ball) return; if (st.gx) { st.gxPend = true; return; } if (st.greenView && st.gvKey !== CID + ':' + S.hole) st.greenView = false; $('mapwrap').classList.toggle('gv', !!st.greenView); compute(); updateHeader(); updatePanel(); draw(); if ($('v-score').classList.contains('active')) renderScore(); }
 S.zoom = 'hole';
 
 /* ---------- v13: wind pill / wind sheet, tee card, admin tee-pin tool ---------- */
@@ -1127,7 +1137,8 @@ function renderFinish() { const h = HOLES[sh.n - 1], o = hdOf(sh.n), tot = sh.ba
     '<div class="row"><span>Hole score</span><b id="ftot">' + tot + ' (' + relStr(tot - h.par) + ')</b></div>' +
     '<button class="primary" data-act="fsave">' + (sh.edit ? 'Save score' : 'Save & next hole') + '</button>' +
     '<div class="grid ' + (sh.edit ? 'g3' : 'g2') + '"><button data-act="fgo">Go to hole ' + sh.n + '</button>' + (sh.edit ? '<button data-act="fclear">Clear score</button>' : '') + '<button data-act="close">Cancel</button></div>'); }
-function sheetClick(e) { const pr = e.target.closest('[data-creg]'); if (pr) { cReg = pr.dataset.creg; refreshCourses(); const on = $('crspills').querySelector('.on'); if (on) on.scrollIntoView({ inline: 'nearest', block: 'nearest' }); return; }
+function sheetClick(e) { const pc = e.target.closest('[data-ccty]'); if (pc) { cCty = pc.dataset.ccty; cReg = 'All'; refreshCourses(); return; }
+  const pr = e.target.closest('[data-creg]'); if (pr) { cReg = pr.dataset.creg; refreshCourses(); const on = $('crspills').querySelector('.on'); if (on) on.scrollIntoView({ inline: 'nearest', block: 'nearest' }); return; }
   const cb = e.target.closest('[data-course]'); if (cb) return switchCourse(cb.dataset.course, true);
   const t = e.target.closest('[data-act]'); if (!t) return; const a = t.dataset.act;
   if (a === 'close') closeSheet();
@@ -1258,46 +1269,96 @@ function mapTap(cx, cy) { if (st.anim || st.pin || !h_ok()) return; const r = $(
   const hb = bunkerAt(h, x, y) || null, hl = !hb && S.lidarBunkers ? lidarAt(h, x, y) : null;
   if (st.place === 'ball') { st.cur = { x, y, src: 'tap' }; st.test = true; } else st.target = { x, y }; autoLie(); update();
   if (hb) toast(bunkerTxt(hb.bi) + (hb.bi.ok ? ' · ' + hb.bi.cls : ''), 3200); else if (hl) toast(lidarTxt(hl), 3200); }
-const G = { pts: new Map(), mode: null, k: 1, tx: 0, ty: 0, lastTap: -1e9, wheelT: 0 };
+/* v15: smooth pinch / pan. While fingers are down the LAST RENDERED FRAME is moved with a GPU CSS transform (translate3d + scale, rAF-batched):
+   no canvas redraw, no tile fetch, no HUD / DOM work per touchmove. An "overscan" layer (#gl, built once at gesture start from already-cached tiles only)
+   sits under the frame and extends 75% of a screen beyond every edge, so panning / zooming out never exposes black. When the last finger lifts the transform is
+   committed into st.uv, ONE sharp render happens and the transform is removed in the same task (same paint = no flash / snap). */
+const G = { pts: new Map(), mode: null, k: 1, tx: 0, ty: 0, k0: 1, f0: [0, 0], d0: 1, lastTap: -1e9, wheelT: 0, settleT: 0, raf: 0, animRaf: 0, on: false, v0: null, gl: null, ox: 0, oy: 0, key: '' };
 const uvIdle = () => !st.uv || (Math.abs(st.uv.z - 1) < 0.02 && Math.abs(st.uv.du) < 1 && Math.abs(st.uv.dv) < 1);
 const zLim = () => st.greenView ? [0.6, 4] : [0.8, 7];
-function renderResetBtn() { const b = $('resetview'); if (b) b.hidden = uvIdle() || !!st.pin || !!st.anim; }
-function resetView() { resetUV(); G.k = 1; G.tx = G.ty = 0; cv.style.transform = ''; st.bgKey = ''; renderResetBtn(); update(); }
-const gxSet = () => { cv.style.transformOrigin = '0 0'; cv.style.transform = G.k === 1 && !G.tx && !G.ty ? '' : 'translate3d(' + G.tx.toFixed(1) + 'px,' + G.ty.toFixed(1) + 'px,0) scale(' + G.k.toFixed(4) + ')'; };
-function clampK(k) { const v = G.v0 || view; if (!v || !v.base) return k; const [lo, hi] = zLim(), z = v.sc * k / v.base.sc; return z < lo ? lo * v.base.sc / v.sc : z > hi ? hi * v.base.sc / v.sc : k; }
-let panRaf = 0;
-const schedDraw = () => { if (!panRaf) panRaf = requestAnimationFrame(() => { panRaf = 0; draw(); }); };
+function renderResetBtn() { const b = $('resetview'); if (b) b.hidden = uvIdle() || !!st.pin || !!st.anim || G.on; }
+const gxStr = () => G.k === 1 && !G.tx && !G.ty ? '' : 'translate3d(' + G.tx.toFixed(2) + 'px,' + G.ty.toFixed(2) + 'px,0) scale(' + G.k.toFixed(5) + ')';
+function gxSet() { const s = gxStr(); cv.style.transformOrigin = '0 0'; cv.style.transform = s; if (G.gl) G.gl.style.transform = s; }
+function gxReq() { if (!G.raf) G.raf = requestAnimationFrame(() => { G.raf = 0; gxSet(); }); }   // batch transform writes: at most one per frame
+const gxKey = () => CID + ':' + S.hole + ':' + !!st.greenView;
+const gxKMin = () => G.gl ? Math.max(W / (W + 2 * G.ox), H / (H + 2 * G.oy)) : 0.05;
+function gxClampPos() { if (!G.gl) return; const k = G.k; G.tx = Math.min(k * G.ox, Math.max(W - k * (W + G.ox), G.tx)); G.ty = Math.min(k * G.oy, Math.max(H - k * (H + G.oy), G.ty)); }   // the viewport always stays inside the overscan layer
+function clampK(k) { const v = G.v0 || view; if (v && v.base) { const [lo, hi] = zLim(), z = v.sc * k / v.base.sc; k = z < lo ? lo * v.base.sc / v.sc : z > hi ? hi * v.base.sc / v.sc : k; } return Math.max(gxKMin(), k); }
+/* overscan layer: aerial tiles that are ALREADY cached (parent-tile fallback), dimmed like the far corridor; missing tiles are requested async and only appear in the settled render */
+function gxBuildLayer() {
+  const ox = Math.round(W * 0.75), oy = Math.round(H * 0.75), RS = 1, lw = W + 2 * ox, lh = H + 2 * oy; G.ox = ox; G.oy = oy;
+  const gl = document.createElement('canvas'); gl.id = 'gl'; gl.width = lw * RS; gl.height = lh * RS; gl.style.cssText = 'width:' + lw + 'px;height:' + lh + 'px;left:' + (-ox) + 'px;top:' + (-oy) + 'px;transform-origin:' + ox + 'px ' + oy + 'px';
+  const g = gl.getContext('2d'); g.fillStyle = '#18241b'; g.fillRect(0, 0, gl.width, gl.height);
+  try { if (st.aerial && view) { const cs = [[-ox, -oy], [W + ox, -oy], [-ox, H + oy], [W + ox, H + oy]].map(([x, y]) => { const [px, py] = s2xy(x, y), [la, lo] = xy2ll(px, py); return mercXY(la, lo); });
+      const z = st.tileZ || 19, n = Math.pow(2, z);   // v15b: same tile zoom the settled render loaded (cached), not a lower zoom with nothing cached
+      const tx0 = Math.floor(Math.min(...cs.map(c => c[0])) * n), tx1 = Math.floor(Math.max(...cs.map(c => c[0])) * n), ty0 = Math.floor(Math.min(...cs.map(c => c[1])) * n), ty1 = Math.floor(Math.max(...cs.map(c => c[1])) * n);
+      const need = []; let asked = 0; for (let x = tx0; x <= tx1; x++) for (let y = ty0; y <= ty1; y++) { let t = TILES.get(z + '/' + x + '/' + y); if (!t) { if (asked++ < 24) getTile(z, x, y); t = { ok: false }; } need.push([x, y, t]); }
+      drawTiles(g, need, z, RS, [ox, oy]); g.fillStyle = 'rgba(8,12,16,' + (st.greenView ? 0.2 : 0.5) + ')'; g.fillRect(0, 0, gl.width, gl.height); } } catch (e) { /* plain fill is fine */ }
+  try { const fc = document.createElement('canvas'); fc.width = Math.round(W * RS); fc.height = Math.round(H * RS); const fg = fc.getContext('2d'), F = 36 * RS;
+    fg.drawImage(cv, 0, 0, fc.width, fc.height); fg.globalCompositeOperation = 'destination-in';
+    const gx_ = fg.createLinearGradient(0, 0, fc.width, 0); gx_.addColorStop(0, 'rgba(0,0,0,0)'); gx_.addColorStop(F / fc.width, '#000'); gx_.addColorStop(1 - F / fc.width, '#000'); gx_.addColorStop(1, 'rgba(0,0,0,0)'); fg.fillStyle = gx_; fg.fillRect(0, 0, fc.width, fc.height);
+    const gy_ = fg.createLinearGradient(0, 0, 0, fc.height); gy_.addColorStop(0, 'rgba(0,0,0,0)'); gy_.addColorStop(F / fc.height, '#000'); gy_.addColorStop(1 - F / fc.height, '#000'); gy_.addColorStop(1, 'rgba(0,0,0,0)'); fg.fillStyle = gy_; fg.fillRect(0, 0, fc.width, fc.height);
+    g.drawImage(fc, ox * RS, oy * RS); } catch (e) {}   // v15b: the exact current frame (overlays included) in the middle, so zooming out shows no rectangle seam
+  gl.addEventListener('pointerdown', G.down); gl.addEventListener('wheel', G.wheel, { passive: false }); if (G.glOn) G.glOn(gl);
+  $('mapwrap').insertBefore(gl, cv); G.gl = gl; cv.style.opacity = '0'; }   // the layer carries the picture during the gesture
+function gxBegin() { if (G.on) return; G.on = true; st.gx = true; G.key = gxKey(); G.v0 = view ? { sc: view.sc, cu: view.cu, cv: view.cv, base: view.base } : null; G.k = 1; G.tx = G.ty = 0;
+  cv.style.willChange = 'transform'; gxBuildLayer(); const b = $('resetview'); if (b) b.hidden = true; }
+function gxEnd() {
+  clearTimeout(G.settleT); clearTimeout(G.wheelT); cancelAnimationFrame(G.raf); G.raf = 0; if (G.animRaf) { cancelAnimationFrame(G.animRaf); G.animRaf = 0; } if (!G.on) return;
+  if (G.key === gxKey() && G.v0 && G.v0.base && (Math.abs(G.k - 1) >= 1e-3 || Math.abs(G.tx) >= 0.5 || Math.abs(G.ty) >= 0.5)) applyUV(G.k, G.tx, G.ty, G.v0);
+  const pend = st.gxPend; G.on = false; st.gx = false; st.gxPend = false; st.dragging = false; st.bgKey = ''; G.mode = null;
+  if (pend) update(); else draw();                       // ONE sharp render (corridor blur / dim included) ...
+  G.k = 1; G.tx = G.ty = 0; G.v0 = null; gxSet(); cv.style.willChange = '';   // ... and the transform comes off in the same task, so the browser paints both together
+  cv.style.opacity = ''; if (G.gl) { G.gl.remove(); G.gl.width = G.gl.height = 0; G.gl = null; } renderResetBtn(); }
 function applyUV(k, tx, ty, baseV) {
   const sc = baseV.sc, yc = YC(), b = baseV.base, cu2 = baseV.cu - (k * W / 2 + tx - W / 2) / (sc * k), cv2 = baseV.cv + (k * yc + ty - yc) / (sc * k);
   const mu = W / b.sc * 1.5, mv = H / b.sc * 1.5;
   st.uv = { z: sc * k / b.sc, du: Math.max(-mu, Math.min(mu, cu2 - b.cu)), dv: Math.max(-mv, Math.min(mv, cv2 - b.cv)) }; if (uvIdle()) resetUV(); }
-function gxCommit() { st.dragging = false; if (view && view.base && (Math.abs(G.k - 1) >= 1e-3 || Math.abs(G.tx) >= 0.5 || Math.abs(G.ty) >= 0.5)) applyUV(G.k, G.tx, G.ty, G.v0 || view);
-  G.k = 1; G.tx = G.ty = 0; G.v0 = null; st.bgKey = ''; draw(); gxSet(); renderResetBtn(); }
+/* Reset view: glide back with a GPU transform when the target is covered by the overscan layer, otherwise snap */
+function resetView() { gxEnd(); if (!view || !view.base || !W || st.anim) { resetUV(); st.bgKey = ''; renderResetBtn(); update(); return; }
+  const b = view.base, v = view, k = b.sc / v.sc, yc = YC(), tx = (v.cu - b.cu) * b.sc + W / 2 - k * W / 2, ty = (b.cv - v.cv) * b.sc + yc - k * yc;
+  gxBegin(); const ok = k >= gxKMin() && tx - k * G.ox <= 1 && tx + k * (W + G.ox) >= W - 1 && ty - k * G.oy <= 1 && ty + k * (H + G.oy) >= H - 1;
+  if (!ok || matchMedia('(prefers-reduced-motion: reduce)').matches) { G.k = k; G.tx = tx; G.ty = ty; gxEnd(); return; }
+  const t0 = performance.now(), D = 260, step = now => { const t = Math.min(1, (now - t0) / D), e = 1 - Math.pow(1 - t, 3); G.k = 1 + (k - 1) * e; G.tx = tx * e; G.ty = ty * e; gxSet();
+    if (t < 1) G.animRaf = requestAnimationFrame(step); else { G.animRaf = 0; G.k = k; G.tx = tx; G.ty = ty; gxEnd(); } };
+  G.animRaf = requestAnimationFrame(step); }
 function wireGestures() { const wrap = $('mapwrap'), rel = e => { const r = wrap.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
   const two = () => { const [a, b] = [...G.pts.values()]; return { d: hyp(a[0] - b[0], a[1] - b[1]) || 1, m: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2] }; };
-  const anchor = () => { G.k = 1; G.tx = 0; G.ty = 0; G.k0 = 1; G.tx0 = 0; G.ty0 = 0; G.v0 = view ? { sc: view.sc, cu: view.cu, cv: view.cv, base: view.base } : null;
-    if (G.pts.size >= 2) { const q = two(); G.d0 = q.d; G.s0 = [q.m[0], q.m[1]]; } else if (G.pts.size === 1) { G.p0 = [...G.pts.values()][0]; } };
-  cv.addEventListener('pointerdown', e => { if (st.pin || st.anim || !h_ok()) return; if (e.pointerType === 'mouse' && e.button !== 0) return;
-    G.pts.set(e.pointerId, rel(e)); try { cv.setPointerCapture(e.pointerId); } catch (_) {}
-    if (G.pts.size === 1) { G.mode = 'tap'; G.t0 = performance.now(); G.start = rel(e); anchor(); } else if (G.pts.size === 2) { G.mode = 'pinch'; st.dragging = true; anchor(); }
-    e.preventDefault(); });
-  cv.addEventListener('pointermove', e => { if (!G.pts.has(e.pointerId)) return; G.pts.set(e.pointerId, rel(e));
-    if (G.mode === 'pinch' && G.pts.size >= 2 && G.v0) { const q = two(); const k = clampK(q.d / G.d0), tx = q.m[0] - k * G.s0[0], ty = q.m[1] - k * G.s0[1];
-      st.dragging = true; applyUV(k, tx, ty, G.v0); schedDraw(); return; }
-    const p = rel(e), dx = p[0] - G.start[0], dy = p[1] - G.start[1];
-    if (G.mode === 'tap' && hyp(dx, dy) > 9) { G.mode = st.greenView && uvIdle() && G.k === 1 && dy < 0 && Math.abs(dy) > Math.abs(dx) * 1.2 ? 'swipe' : 'pan'; if (G.mode === 'pan') { st.dragging = true; anchor(); } }
-    if (G.mode === 'pan' && G.v0) { st.dragging = true; applyUV(1, p[0] - G.p0[0], p[1] - G.p0[1], G.v0); schedDraw(); }
-    else if (G.mode === 'swipe') { G.ty = Math.min(0, dy) * 0.35; G.tx = 0; gxSet(); $('mapwrap').classList.toggle('gvgo', dy < -60); } });
+  /* (re)base the gesture on whatever is on screen right now: remember which FRAME point sits under the fingers' midpoint, so continuing 1 <-> 2 fingers never jumps */
+  const anchor = () => { G.k0 = G.k; if (G.pts.size >= 2) { const q = two(); G.d0 = q.d; G.f0 = [(q.m[0] - G.tx) / G.k, (q.m[1] - G.ty) / G.k]; }
+    else if (G.pts.size === 1) { const p = [...G.pts.values()][0]; G.f0 = [(p[0] - G.tx) / G.k, (p[1] - G.ty) / G.k]; } };
+  const follow = () => { if (!G.on) return; let m, k = G.k0; if (G.pts.size >= 2) { const q = two(); m = q.m; k = clampK(G.k0 * q.d / G.d0); } else if (G.pts.size === 1) m = [...G.pts.values()][0]; else return;
+    G.k = k; G.tx = m[0] - k * G.f0[0]; G.ty = m[1] - k * G.f0[1]; gxClampPos(); gxReq(); };
+  G.down = e => { if (st.pin || st.anim || !h_ok()) return; if (e.pointerType === 'mouse' && e.button !== 0) return;
+    if (G.animRaf) { cancelAnimationFrame(G.animRaf); G.animRaf = 0; }   // grab the map mid-glide
+    clearTimeout(G.settleT); G.pts.set(e.pointerId, rel(e)); try { cv.setPointerCapture(e.pointerId); } catch (_) {}
+    if (G.pts.size === 1) { G.mode = 'tap'; G.t0 = performance.now(); G.start = rel(e); if (G.on) anchor(); }
+    else if (G.pts.size === 2) { G.mode = 'pinch'; gxBegin(); anchor(); }
+    e.preventDefault(); };
+  cv.addEventListener('pointerdown', G.down);
+  const onMove = e => { if (!G.pts.has(e.pointerId)) return; const p = rel(e); G.pts.set(e.pointerId, p);
+    if (G.mode === 'pinch') { follow(); return; }
+    const dx = p[0] - G.start[0], dy = p[1] - G.start[1];
+    if (G.mode === 'tap' && hyp(dx, dy) > 9) { G.mode = !G.on && st.greenView && uvIdle() && G.k === 1 && dy < 0 && Math.abs(dy) > Math.abs(dx) * 1.2 ? 'swipe' : 'pan'; if (G.mode === 'pan') { gxBegin(); anchor(); if (G.start) G.f0 = [(G.start[0] - G.tx) / G.k, (G.start[1] - G.ty) / G.k]; } }
+    if (G.mode === 'pan') follow();
+    else if (G.mode === 'swipe') { G.ty = Math.min(0, dy) * 0.35; G.tx = 0; gxReq(); $('mapwrap').classList.toggle('gvgo', dy < -60); } };
+  cv.addEventListener('pointermove', onMove);
   const up = e => { if (!G.pts.has(e.pointerId)) return; const p = rel(e); G.pts.delete(e.pointerId);
-    if (G.mode === 'pinch') { G.lastTap = performance.now(); if (G.pts.size === 1) { G.mode = 'pan'; anchor(); } else if (!G.pts.size) { G.mode = null; gxCommit(); } return; }
-    if (G.pts.size) return; const dx = p[0] - G.start[0], dy = p[1] - G.start[1], dt = performance.now() - G.t0, m = G.mode; G.mode = null;
+    if (G.mode === 'pinch') { G.lastTap = performance.now();   // one finger lifted: keep the current transform, re-anchor the remaining finger exactly where the map is
+      if (G.pts.size >= 2) anchor(); else if (G.pts.size === 1) { G.mode = 'pan'; G.start = [...G.pts.values()][0]; anchor(); } else { G.mode = null; G.settleT = setTimeout(gxEnd, 90); } return; }
+    if (G.pts.size) { if (G.mode === 'pan') anchor(); return; }
+    const dx = p[0] - G.start[0], dy = p[1] - G.start[1], dt = performance.now() - G.t0, m = G.mode; G.mode = null;
     if (m !== 'tap') G.lastTap = performance.now();   // a drag / swipe must never also fire the mouse click that follows it
-    if (m === 'tap' && e.type !== 'pointercancel') { if (dt < 700) { G.lastTap = performance.now(); mapTap(e.clientX, e.clientY); } return; }
-    if (m === 'swipe') { $('mapwrap').classList.remove('gvgo'); G.k = 1; G.tx = G.ty = 0; gxSet(); if (e.type !== 'pointercancel' && (dy < -60 || (dy < -30 && dt < 320)) && Math.abs(dy) > Math.abs(dx)) setGreenView(false); return; }
-    if (m === 'pan') gxCommit(); };
+    if (m === 'tap' && e.type !== 'pointercancel') { if (dt < 700) { G.lastTap = performance.now(); gxEnd(); mapTap(e.clientX, e.clientY); } else gxEnd(); return; }
+    if (m === 'tap') { gxEnd(); return; }
+    if (m === 'swipe') { $('mapwrap').classList.remove('gvgo'); cancelAnimationFrame(G.raf); G.raf = 0; const go = e.type !== 'pointercancel' && (dy < -60 || (dy < -30 && dt < 320)) && Math.abs(dy) > Math.abs(dx);
+      G.k = 1; G.tx = G.ty = 0; if (go) { gxSet(); setGreenView(false); } else { cv.style.transition = 'transform .22s cubic-bezier(.2,.8,.2,1)'; gxSet(); setTimeout(() => { cv.style.transition = ''; }, 260); } return; }   // v15: not far enough -> glide back instead of snapping
+    if (m === 'pan') { if (e.type === 'pointercancel') gxEnd(); else G.settleT = setTimeout(gxEnd, 90); } };
   cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
-  cv.addEventListener('wheel', e => { if (st.pin || st.anim || !h_ok()) return; e.preventDefault(); const m = rel(e), s0 = [(m[0] - G.tx) / G.k, (m[1] - G.ty) / G.k];   // desktop: wheel / trackpad zoom about the cursor
-    G.k = clampK(G.k * Math.exp(-Math.max(-60, Math.min(60, e.deltaY)) * 0.004)); G.tx = m[0] - G.k * s0[0]; G.ty = m[1] - G.k * s0[1]; gxSet(); clearTimeout(G.wheelT); G.wheelT = setTimeout(gxCommit, 160); }, { passive: false });
+  G.glOn = gl => { gl.addEventListener('pointermove', onMove); gl.addEventListener('pointerup', up); gl.addEventListener('pointercancel', up); };
+  G.wheel = e => { if (st.pin || st.anim || !h_ok() || G.pts.size) return; e.preventDefault(); gxBegin(); const m = rel(e), s0 = [(m[0] - G.tx) / G.k, (m[1] - G.ty) / G.k];   // desktop: wheel / trackpad zoom about the cursor
+    G.k = clampK(G.k * Math.exp(-Math.max(-60, Math.min(60, e.deltaY * (e.deltaMode === 1 ? 16 : 1))) * 0.004)); G.tx = m[0] - G.k * s0[0]; G.ty = m[1] - G.k * s0[1]; gxClampPos(); gxReq(); clearTimeout(G.wheelT); G.wheelT = setTimeout(gxEnd, 160); };
+  cv.addEventListener('wheel', G.wheel, { passive: false });
 }
 
 /* ---------- v14b: 20-second onboarding (first launch / first sign-in): quick bag setup, then a 3-card overview ---------- */
@@ -1351,7 +1412,7 @@ const COURSE_CACHE = {}; let booted = false;
    '?v=<rev>' makes each pack individually cache-busted: the service worker keeps one copy per version and only re-downloads a course when its rev/updatedAt changed. */
 const MAPS_REMOTE = /^https?:\/\//.test(MAPS_BASE_URL), MAPS_ROOT = MAPS_REMOTE ? MAPS_BASE_URL.replace(/\/$/, '') + '/nz' : MAPS_BASE_URL.replace(/\/$/, '');
 const packRev = c => c.rev || c.updatedAt || '';
-function packUrl(c, kind) { const file = kind === 'course' ? 'course.json' : 'dem.bin'; let u = /^https?:/.test(c[kind] || '') ? c[kind] : MAPS_REMOTE ? MAPS_ROOT + '/' + c.id + '/' + file : MAPS_ROOT + '/' + String(c[kind] || (c.id + '/' + file)).replace(/^data\//, '');
+function packUrl(c, kind) { const file = kind === 'course' ? 'course.json' : 'dem.bin'; let u = /^https?:/.test(c[kind] || '') ? c[kind] : MAPS_REMOTE ? MAPS_ROOT.replace(/\/nz$/, '') + '/' + (ctryOf(c) === 'United States' ? 'us' : 'nz') + '/' + c.id + '/' + file : MAPS_ROOT + '/' + String(c[kind] || (c.id + '/' + file)).replace(/^data\//, '');
   return packRev(c) ? u + '?v=' + encodeURIComponent(packRev(c)) : u; }
 let OFF = LS.get('offline', {});   // course id -> rev that is saved on this device for offline play
 const offlineStatus = () => { const ids = Object.keys(OFF).filter(id => COURSES.some(c => c.id === id)), stale = ids.filter(id => OFF[id] !== packRev(COURSES.find(c => c.id === id))); return { n: ids.length, stale: stale.length }; };
@@ -1361,12 +1422,14 @@ async function saveOffline() { const near = lastLL ? COURSES.filter(c => kmTo(c)
   for (const c of list) { try { toast('Saving ' + c.name + ' (' + (++n) + '/' + list.length + ')…', 4000); await fetchPack(c); } catch (e) { console.warn(e); } }
   toast(list.length + ' course' + (list.length === 1 ? '' : 's') + ' saved for offline play'); renderCourseUI(); }
 const nearestCourse = (lat, lon) => { let b = null; COURSES.forEach(c => { const d = hyp((lon - c.center[1]) * 111320 * Math.cos(c.center[0] * Math.PI / 180), (lat - c.center[0]) * 110574); if (!b || d < b.d) b = { c, d }; }); return b; };
+function setImagery(cd) { const us = ctryOf(cd) === 'United States'; if (us !== TILE_US) TILES.clear(); TILE_US = us;
+  const mc = $('mapcredit'); if (mc) mc.innerHTML = us ? '<a href="https://www.usgs.gov/centers/eros/science/usgs-eros-archive-aerial-photography-national-agriculture-imagery-program-naip" target="_blank" rel="noopener">USGS NAIP</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OSM</a>' : '<a href="https://www.linz.govt.nz/data/linz-data/linz-basemaps/data-attribution" target="_blank" rel="noopener">© LINZ CC BY 4.0</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OSM</a>'; }
 async function loadCourse(id) {
   const cd = COURSES.find(c => c.id === id) || COURSES[0]; let k = COURSE_CACHE[cd.id];
   if (!k) { const [cj, buf] = await fetchPack(cd);
     [LAT0, LON0] = cj.meta.origin; DEM = prepDEM(cj.meta.dem, buf); C = cj; prepCourse(cj); k = COURSE_CACHE[cd.id] = { C, DEM, HOLES, o: cj.meta.origin }; }
   if (CID !== cd.id && HOLES.length) { S.holeBy[CID] = S.hole; }                  // remember where we were on the course we're leaving
-  C = k.C; DEM = k.DEM; HOLES = k.HOLES; [LAT0, LON0] = k.o; CID = cd.id; LS.set('course', CID); TREES = k.trees || null; HOLES.forEach(applyTee); st.pin = null;
+  C = k.C; DEM = k.DEM; HOLES = k.HOLES; [LAT0, LON0] = k.o; CID = cd.id; setImagery(cd); LS.set('course', CID); TREES = k.trees || null; HOLES.forEach(applyTee); st.pin = null;
   R = loadRound(CID); PAST = loadPast(CID); OTHER = [];                             // scores + shot logs: this course only
   COURSES.forEach(c => { if (c.id !== CID) { const r = loadRound(c.id); OTHER.push(r, ...loadPast(c.id)); } }); // learned club averages: all courses (same bag)
   S.hole = Math.min(HOLES.length, Math.max(1, booted ? (S.holeBy[CID] || 1) : S.hole)); S.holeBy[CID] = S.hole; booted = true; saveS();
@@ -1380,16 +1443,19 @@ function roundSummary(id) { const r = id === CID ? R : loadRound(id), n = Object
   let par = 0; if (hs) Object.keys(r.holes).forEach(k => { if (r.holes[k].done && hs[k - 1]) par += hs[k - 1].par; }); return ' · round: ' + n + ' hole' + (n === 1 ? '' : 's') + (par ? ' (' + relStr(sc - par) + ')' : ''); }
 const REGION_ORDER = ['Northland', 'Auckland', 'Waikato', 'Bay of Plenty', "Gisborne & Hawke's Bay", 'Taranaki & Manawatū', 'Wellington', 'Top of South', 'Canterbury', 'West Coast', 'Otago & Southland'];
 const esc = t => String(t).replace(/[&<>"]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]));
-let lastLL = null, cq = '', cReg = 'All';
+let lastLL = null, cq = '', cReg = 'All', cCty = 'All';
 const kmTo = c => lastLL ? hyp((lastLL[1] - c.center[1]) * 111320 * Math.cos(c.center[0] * Math.PI / 180), (lastLL[0] - c.center[0]) * 110574) / 1000 : null;
 const tag = c => (c.region ? c.region + ' · ' : '') + c.holes + ' holes';
+const COUNTRY_ORDER = ['New Zealand', 'United States'];
+const countriesPresent = () => { const have = new Set(COURSES.map(ctryOf)); return COUNTRY_ORDER.filter(x => have.has(x)).concat([...have].filter(x => !COUNTRY_ORDER.includes(x)).sort()); };
 const crsRow = (c, km) => '<button class="crs ' + (c.id === CID ? 'on' : '') + '" data-course="' + c.id + '"><b>' + esc(c.name) + '</b><small>' + esc(tag(c)) + (c.id === CID ? roundSummary(c.id) : '') + '</small><i>' + (c.id === CID ? ico('check') : km != null ? '<em>' + (km < 10 ? km.toFixed(1) : Math.round(km)) + ' km</em>' : '') + '</i></button>';
 const courseBtns = () => COURSES.map(c => crsRow(c, null)).join('');
-function regionsPresent() { const have = new Set(COURSES.map(c => c.region).filter(Boolean)); return REGION_ORDER.filter(r => have.has(r)).concat([...have].filter(r => !REGION_ORDER.includes(r)).sort()); }
-function crsPills() { const rs = ['All'].concat(lastLL ? ['Nearby'] : [], regionsPresent());
-  return rs.map(r => '<button class="pill ' + (r === cReg ? 'on' : '') + '" data-creg="' + esc(r) + '">' + esc(r) + '</button>').join(''); }
+function regionsPresent() { const have = new Set(COURSES.filter(c => cCty === 'All' || ctryOf(c) === cCty).map(c => c.region).filter(Boolean)); return REGION_ORDER.filter(r => have.has(r)).concat([...have].filter(r => !REGION_ORDER.includes(r)).sort()); }
+function crsPills() { const rs = ['All'].concat(lastLL ? ['Nearby'] : [], regionsPresent()), cs = countriesPresent();
+  return (cs.length > 1 ? ['All'].concat(cs).map(r => '<button class="pill ' + (r === cCty ? 'on' : '') + '" data-ccty="' + esc(r) + '">' + esc(r === 'All' ? 'All countries' : r) + '</button>').join('') + '<span class="pillsep"></span>' : '') +
+  rs.map(r => '<button class="pill ' + (r === cReg ? 'on' : '') + '" data-creg="' + esc(r) + '">' + esc(r) + '</button>').join(''); }
 function crsListHtml() {
-  const q = cq.trim().toLowerCase(); let L = COURSES.map(c => ({ c, km: kmTo(c) }));
+  const q = cq.trim().toLowerCase(); let L = COURSES.filter(c => cCty === 'All' || ctryOf(c) === cCty).map(c => ({ c, km: kmTo(c) }));
   if (cReg === 'Nearby') L = L.filter(x => x.km != null && x.km <= 60); else if (cReg !== 'All') L = L.filter(x => x.c.region === cReg);
   if (q) L = L.filter(x => (x.c.name + ' ' + (x.c.short || '') + ' ' + (x.c.region || '')).toLowerCase().includes(q));
   if (lastLL) L.sort((a, b) => a.km - b.km);
@@ -1397,10 +1463,10 @@ function crsListHtml() {
   return L.length ? L.slice(0, 200).map(x => crsRow(x.c, lastLL ? x.km : null)).join('') + (L.length > 200 ? '<div class="dim crsmore">Showing 200 of ' + L.length + ' · refine search</div>' : '') : '<div class="dim crsmore">No courses match</div>'; }
 function refreshCourses() { const l = $('crsl'); if (l) l.innerHTML = crsListHtml(); const p = $('crspills'); if (p) p.innerHTML = crsPills(); }
 function openCourses() { sh = { t: 'course' }; if (cReg === 'Nearby' && !lastLL) cReg = 'All';
-  openSheet('<h2>Courses <small class="dim">' + COURSES.length + '</small></h2><input id="crsq" class="crsq" type="search" placeholder="Search NZ courses..." autocomplete="off" autocapitalize="off" spellcheck="false" value="' + esc(cq) + '"><div class="crspills" id="crspills">' + crsPills() + '</div><div class="crslist crsscroll" id="crsl">' + crsListHtml() + '</div><button class="sec crsclose" data-act="close">Close</button>');
+  openSheet('<h2>Courses <small class="dim">' + COURSES.length + '</small></h2><input id="crsq" class="crsq" type="search" placeholder="Search courses..." autocomplete="off" autocapitalize="off" spellcheck="false" value="' + esc(cq) + '"><div class="crspills" id="crspills">' + crsPills() + '</div><div class="crslist crsscroll" id="crsl">' + crsListHtml() + '</div><button class="sec crsclose" data-act="close">Close</button>');
   $('spanel').classList.add('crspanel'); }
 function renderCourseUI() { const cp = $('cpill'); if (cp && COURSES.length) cp.innerHTML = esc(curCourse().name) + (COURSES.length > 1 ? ico('chevD', 'chev') : ''); const cc = $('coursecard'); if (cc) { const o = offlineStatus();
-  cc.innerHTML = '<button class="crsrow" data-act="courses" aria-label="Switch course"><span>' + COURSES.length + ' NZ courses</span><b>' + esc(curCourse().name) + ico('chevR') + '</b></button>' +
+  cc.innerHTML = '<button class="crsrow" data-act="courses" aria-label="Switch course"><span>' + COURSES.length + ' courses</span><b>' + esc(curCourse().name) + ico('chevR') + '</b></button>' +
     '<div class="ctl"><button class="sec" data-act="offline">' + ico('down') + 'Save nearby courses offline</button></div><div class="dim" style="font-size:12px">' + o.n + ' saved on this device' + (o.stale ? ' · ' + o.stale + ' updated since (refreshes next time you open them online)' : '') + '</div>'; } }
 
 /* ---------- hooks for auth.js (Supabase cloud sync + admin).  Nothing here talks to a server. ---------- */

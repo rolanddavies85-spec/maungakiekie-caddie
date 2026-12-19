@@ -427,7 +427,7 @@ h2,.spanel h2{color:var(--fg);letter-spacing:-.01em}
 .notes .tr.lieS{color:#cfe3ff}.notes .tr.lieS::before{background:#7fb4ff;border-radius:1px;transform:skewX(-28deg)}
 .notes .tr.gf{color:var(--dim)}
 
-/* ======================================================================================================
+/* ===============================================================================================
    v14b: declutter + Apple-iOS polish. "Think of an old man golfer. Simple is better."
    SF Pro system type, tabular numbers, frosted materials, 1px hairlines, continuous 16-20px corners, 1.5px line icons, >= 44px targets.
    ====================================================================================================== */
@@ -671,3 +671,28 @@ header .nav{position:relative}header .nav::before{content:"";position:absolute;i
 .scorechip{flex-direction:column;justify-content:center;height:40px;min-width:46px;padding:0 9px;border-radius:14px;line-height:1.05}
 .scorechip b{font-size:16px;font-weight:800}.scorechip small{font-size:9.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--sec)}
 @media (max-height:700px){.scorechip{height:36px}}
+
+.pillsep{flex:none;width:1px;margin:6px 2px;background:var(--line)}
+/* ===== v15: smooth gesture layers ===== */
+.mapwrap{isolation:isolate;overflow:hidden;overscroll-behavior:none}
+#map{touch-action:none;transform-origin:0 0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+#gl{position:absolute;display:block;z-index:-1;touch-action:none;pointer-events:auto;will-change:transform;backface-visibility:hidden;-webkit-backface-visibility:hidden;-webkit-user-select:none;user-select:none}
+
+/* ===== v15 A: viewport / safe-area / touch targets ===== */
+html{overscroll-behavior:none;-webkit-text-size-adjust:100%;text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+body{overscroll-behavior:none;padding-left:var(--sal);padding-right:var(--sar);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+header{padding-top:calc(var(--sat) + 4px)}
+header .nav,header .hinfo{min-height:44px}
+header .nav{min-width:44px}
+nav#tabs{padding-bottom:calc(2px + max(var(--sab),0px))}
+.mapwrap.gv .gback{min-height:44px}
+.resetview{min-height:44px;height:44px;border-radius:22px}
+.resetview::before{inset:-2px}
+.ctrl button,.sheet button,.spanel button{min-height:44px}
+.toast{left:calc(12px + var(--sal));right:calc(12px + var(--sar))}
+input,select,textarea{font-size:16px}   /* iOS Safari zooms the page on focus below 16px */
+main{overflow-x:hidden}
+
+/* ===== v15 D: onboarding keeps its primary button reachable on short phones ===== */
+.onboard .obgo{position:sticky;bottom:calc(10px + var(--sab));z-index:2;box-shadow:0 -14px 18px 6px rgba(10,14,19,.85)}
+.onboard{padding-bottom:var(--sab)}
