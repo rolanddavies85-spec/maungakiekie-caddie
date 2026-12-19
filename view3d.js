@@ -313,7 +313,7 @@
   function buildAerialTextureCanvas(ctxData, bounds, skipAerial) {
     const { C, MOS, frame, xy2ll, mercXY } = ctxData;
     const { u0, u1, v0, v1 } = bounds;
-    const SIZE = 2048;
+    const SIZE = (window.innerWidth <= 500 || window.innerHeight <= 500) ? 1024 : 1536;
     const cv = document.createElement('canvas');
     cv.width = SIZE;
     cv.height = SIZE;
@@ -882,6 +882,13 @@
       cv.width = W;
       cv.height = H;
       gl.viewport(0, 0, W, H);
+      requestRender();
+    }
+    let rafId = 0, texTimer = 0;
+    function requestRender() {
+      if (!S3 || rafId) return;
+      lastTime = performance.now();
+      rafId = requestAnimationFrame(frameStep);
     }
     resize();
 
@@ -912,6 +919,7 @@
         prevDist = Math.hypot(b.x - a.x, b.y - a.y);
         prevMid = { x: (a.x + b.x) * 0.5, y: (a.y + b.y) * 0.5 };
       }
+      requestRender();
     }
     function onPointerMove(e) {
       if (!ptrs.has(e.pointerId)) return;
@@ -938,6 +946,7 @@
         prevDist = d;
         prevMid = mid;
       }
+      requestRender();
     }
     function onPointerUp(e) {
       ptrs.delete(e.pointerId);
@@ -954,6 +963,7 @@
       cancelFlyover();
       const factor = Math.exp(e.deltaY * 0.0012);
       goal.dist = clamp(goal.dist * factor, 30, 480);
+      requestRender();
     }
     function onContextMenu(e) { e.preventDefault(); }
     function onKeyDown(e) { if (e.key === 'Escape') close(); }
@@ -961,7 +971,7 @@
     const exitBtn = document.getElementById('v3-exit');
     const flyBtn = document.getElementById('v3-fly');
     const onExitClick = () => close();
-    const onFlyClick = () => startFlyover();
+    const onFlyClick = () => { startFlyover(); requestRender(); };
 
     cv.addEventListener('pointerdown', onPointerDown);
     cv.addEventListener('pointermove', onPointerMove);
@@ -1043,24 +1053,29 @@
     }
 
     let lastTime = performance.now();
-    let lastTexCheck = lastTime;
-    let rafId = 0;
 
-    function frameStep(now) {
-      if (!S3) return;
-      const dt = Math.min(0.05, (now - lastTime) * 0.001);
-      lastTime = now;
-
-      // Refresh aerial texture once if background tile preload finished more tiles
-      if (now - lastTexCheck > 1000 && ctxData.mosPaint && ctxData.MOS) {
-        lastTexCheck = now;
+    // Lightweight background check for newly-loaded aerial tiles (stops once mosaic is complete)
+    if (ctxData.mosPaint && ctxData.MOS) {
+      texTimer = setInterval(() => {
+        if (!S3) { clearInterval(texTimer); texTimer = 0; return; }
         ctxData.mosPaint();
         if (ctxData.MOS.n > lastMosN) {
           lastMosN = ctxData.MOS.n;
           const updated = buildAerialTextureCanvas(ctxData, bounds);
           uploadTexture(gl, tex, updated, () => buildAerialTextureCanvas(ctxData, bounds, true));
+          requestRender();
         }
-      }
+        if (ctxData.MOS.list && ctxData.MOS.n >= ctxData.MOS.list.length) {
+          clearInterval(texTimer); texTimer = 0;
+        }
+      }, 1200);
+    }
+
+    function frameStep(now) {
+      rafId = 0;
+      if (!S3) return;
+      const dt = Math.min(0.05, (now - lastTime) * 0.001);
+      lastTime = now;
 
       if (flyActive) {
         const raw = (now - flyT0) / FLY_DUR;
@@ -1168,7 +1183,15 @@
       // 6. Glowing shot trajectory arc, target ring & pennant flag
       if (overlays && overlays.unlit) drawSolid(overlays.unlit, mvp, eye, true, true, false);
 
-      rafId = requestAnimationFrame(frameStep);
+      // Render-on-demand: only keep rAF ticking during flyover, active touch, or camera damping
+      const moving = flyActive || ptrs.size > 0 ||
+        Math.abs(cam.tx - goal.tx) > 1e-3 || Math.abs(cam.ty - goal.ty) > 1e-3 || Math.abs(cam.tz - goal.tz) > 1e-3 ||
+        Math.abs(cam.yaw - goal.yaw) > 1e-4 || Math.abs(cam.pitch - goal.pitch) > 1e-4 || Math.abs(cam.dist - goal.dist) > 1e-2;
+      if (moving) {
+        rafId = requestAnimationFrame(frameStep);
+      } else {
+        Object.assign(cam, goal);
+      }
     }
 
     S3 = {
@@ -1177,9 +1200,13 @@
         flyActive = false;
         Object.assign(cam, restCam);
         Object.assign(goal, restCam);
+        requestRender();
       },
       cleanup() {
         cancelAnimationFrame(rafId);
+        rafId = 0;
+        clearInterval(texTimer);
+        texTimer = 0;
         clearTimeout(hintTimer);
         cv.removeEventListener('pointerdown', onPointerDown);
         cv.removeEventListener('pointermove', onPointerMove);
@@ -1214,7 +1241,7 @@
     };
 
     startFlyover();
-    rafId = requestAnimationFrame(frameStep);
+    requestRender();
     return true;
   }
 

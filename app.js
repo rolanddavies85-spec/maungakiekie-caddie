@@ -57,7 +57,7 @@ const saveS = () => LS.set('settings2', S), saveBag = () => LS.set('bag2', bag);
 
 const st = { ball: null, cur: null, club: null, target: null, test: false, place: 'ball', zoom: 'hole', gps: null, gpsValid: false, wx: null, wxStatus: '', calc: null, bgKey: '', lie: 'fairway', arrows: 0, greenView: false };
 S.gpsOn = true;
-let C = null, DEM = null, HOLES = [], cv, ctx, W = 0, H = 0, DPR = 1, bg = null, shade = null, view = null;
+let C = null, DEM = null, HOLES = [], cv, ctx, W = 0, H = 0, DPR = 1, MAP_DPR = 1, bg = null, shade = null, view = null;
 let ov = null, octx = null, baseCtx = null;   // v16: crisp Retina overlay canvas (#ovl) that carries every vector / label and is never CSS-scaled
 window.__caddie = { learned,  S, st, get round() { return R; }, get calc() { return st.calc; }, get bag() { return bag; } };
 
@@ -666,9 +666,9 @@ function compute() {
 }
 
 /* ---------- map rendering ---------- */
-function fitCanvas() { const r = $('mapwrap').getBoundingClientRect(); DPR = Math.min(window.devicePixelRatio || 1, 2); W = Math.round(r.width); H = Math.round(r.height);
-  cv.width = W * DPR; cv.height = H * DPR; ctx.setTransform(DPR, 0, 0, DPR, 0, 0); st.bgKey = '';
-  if (ov) { ov.width = W * DPR; ov.height = H * DPR; octx.setTransform(DPR, 0, 0, DPR, 0, 0); } }
+function fitCanvas() { const r = $('mapwrap').getBoundingClientRect(); DPR = Math.min(window.devicePixelRatio || 1, 2); MAP_DPR = Math.min(window.devicePixelRatio || 1, 1.5); W = Math.round(r.width); H = Math.round(r.height);
+  cv.width = Math.round(W * MAP_DPR); cv.height = Math.round(H * MAP_DPR); ctx.setTransform(MAP_DPR, 0, 0, MAP_DPR, 0, 0); st.bgKey = '';
+  if (ov) { ov.width = Math.round(W * DPR); ov.height = Math.round(H * DPR); octx.setTransform(DPR, 0, 0, DPR, 0, 0); } }
 function computeView() {
   const h = curHole(), f = frame(h); let pts = [];
   if (st.greenView) { for (const p of h.gr[0]) pts.push(f.toUV(p[0], p[1])); }
@@ -683,7 +683,7 @@ function computeView() {
 const resetUV = () => (st.uv = { z: 1, du: 0, dv: 0 });
 const TOPPAD = () => st.greenView ? 16 : 54, BOTPAD = () => st.greenView ? 78 : 34, YC = () => TOPPAD() + (H - TOPPAD() - BOTPAD()) / 2;
 /* v14b: screen boxes of the HTML overlays on the map (HUD stack, credit, Reset View, caddie notes, pin bar, green callout) so canvas labels never land underneath them */
-function ovRects() { const w = $('mapwrap'), m = w.getBoundingClientRect(), o = [];
+function ovRects() { if (st.gxLive && G.ovR) return G.ovR; const w = $('mapwrap'), m = w.getBoundingClientRect(), o = [];
   for (const id of ['lcol', 'mapcredit', 'resetview', 'btn-3d', 'notes', 'pinbar', 'gcall']) { const e = $(id); if (!e || e.hidden) continue; const r = e.getBoundingClientRect(); if (!r.width || !r.height || getComputedStyle(e).display === 'none') continue; o.push([r.left - m.left, r.top - m.top, r.right - m.left, r.bottom - m.top, id]); }
   return o; }
 const rHit = (a, b, pad = 0) => a[0] - pad < b[2] && a[2] + pad > b[0] && a[1] - pad < b[3] && a[3] + pad > b[1];
@@ -721,8 +721,15 @@ const tileUrl = (z, x, y) => { if (!TILE_US) return LINZ_TILE_URL.replace('{z}',
 const mercXY = (lat, lon) => { const s = Math.sin(lat * Math.PI / 180); return [(lon + 180) / 360, 0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)]; };
 const tileLL = (z, x, y) => { const n = Math.pow(2, z); return [Math.atan(Math.sinh(Math.PI * (1 - 2 * y / n))) * 180 / Math.PI, x / n * 360 - 180]; };
 const xy2ll = (x, y) => [LAT0 + y / 110574, LON0 + x / (111320 * Math.cos(LAT0 * Math.PI / 180))];
+let tileT = 0, tileLast = 0;
+function scheduleTileRedraw() {
+  if (st.gx || st.anim) { st.gxPend = true; return; }
+  const now = performance.now(), wait = tileLast ? Math.max(0, 200 - (now - tileLast)) : 0;
+  if (tileT) return;
+  tileT = setTimeout(() => { tileT = 0; tileLast = performance.now(); if (!st.gx && !st.anim) update(); else st.gxPend = true; }, wait);
+}
 function getTile(z, x, y) { const k = z + '/' + x + '/' + y; let t = TILES.get(k);
-  if (!t) { const img = new Image(); img.crossOrigin = 'anonymous'; t = { img, ok: false, bad: false }; img.onload = () => { t.ok = true; if (!tileRaf) tileRaf = requestAnimationFrame(() => { tileRaf = 0; update(); }); }; img.onerror = () => { t.bad = true; };
+  if (!t) { const img = new Image(); img.crossOrigin = 'anonymous'; t = { img, ok: false, bad: false }; img.onload = () => { t.ok = true; scheduleTileRedraw(); }; img.onerror = () => { t.bad = true; };
     img.src = tileUrl(z, x, y); TILES.set(k, t); }
   return t; }
 function blurCanvas(src, dst, f1) { // guaranteed-everywhere blur: stepped downscale then stepped bilinear upscale (+ ctx.filter polish where supported)
@@ -763,7 +770,7 @@ const MOS = { id: '', z: 0, tx0: 0, ty0: 0, tx1: -1, ty1: -1, cv: null, blur: nu
 function mosPlan() { const b = courseBoundsM(PRE_MARGIN); if (!b) return null;
   for (const z of [18, 17, 16, 15]) { const ts = tilesInBounds(b, z); if (!ts.length) continue; const xs = ts.map(t => t[1]), ys = ts.map(t => t[2]);
     const tx0 = Math.min(...xs), tx1 = Math.max(...xs), ty0 = Math.min(...ys), ty1 = Math.max(...ys);
-    if ((tx1 - tx0 + 1) * 256 <= 4096 && (ty1 - ty0 + 1) * 256 <= 4096) return { z, ts, tx0, tx1, ty0, ty1 };
+    if ((tx1 - tx0 + 1) * 256 <= 2560 && (ty1 - ty0 + 1) * 256 <= 2560) return { z, ts, tx0, tx1, ty0, ty1 };
     if (z === 15) return { z, ts, tx0, tx1, ty0, ty1 }; } return null; }
 function mosEnsure() { if (MOS.id === CID && MOS.cv) return MOS; const p = mosPlan(); if (!p) return null;
   MOS.id = CID; MOS.z = p.z; MOS.tx0 = p.tx0; MOS.tx1 = p.tx1; MOS.ty0 = p.ty0; MOS.ty1 = p.ty1; MOS.list = p.ts; MOS.painted = new Set(); MOS.n = 0; MOS.blur = null;
@@ -777,8 +784,10 @@ function mosXform(RS, off) { const M = MOS, oX = off ? off[0] : 0, oY = off ? of
   const a = P(tileLL(z, M.tx0, M.ty0)), b = P(tileLL(z, M.tx1 + 1, M.ty0)), c = P(tileLL(z, M.tx0, M.ty1 + 1)), w = M.cv.width, h = M.cv.height;
   return [(b[0] - a[0]) / w, (b[1] - a[1]) / w, (c[0] - a[0]) / h, (c[1] - a[1]) / h, a[0], a[1]]; }
 function mosDraw(gs, RS, off, blurred) { const M = MOS; if (!M.cv || !M.n) return false; let src = M.cv;
-  if (blurred) { if (!M.blur) { M.blur = document.createElement('canvas'); M.blur.width = M.cv.width; M.blur.height = M.cv.height; blurCanvas(M.cv, M.blur, 8); } src = M.blur; }
-  gs.imageSmoothingEnabled = true; gs.imageSmoothingQuality = 'high'; gs.setTransform(...mosXform(RS, off)); gs.drawImage(src, 0, 0); gs.setTransform(1, 0, 0, 1, 0, 0); return true; }
+  if (blurred) { if (!M.blur) { M.blur = document.createElement('canvas'); M.blur.width = Math.max(16, Math.round(M.cv.width / 4)); M.blur.height = Math.max(16, Math.round(M.cv.height / 4)); const gb = M.blur.getContext('2d'); gb.imageSmoothingEnabled = true; gb.imageSmoothingQuality = 'high'; gb.drawImage(M.cv, 0, 0, M.blur.width, M.blur.height); blurCanvas(M.blur, M.blur, 2); } src = M.blur; }
+  const xf = mosXform(RS, off), sx = M.cv.width / src.width, sy = M.cv.height / src.height;
+  gs.imageSmoothingEnabled = true; gs.imageSmoothingQuality = st.gxLive ? 'medium' : 'high';
+  gs.setTransform(xf[0] * sx, xf[1] * sx, xf[2] * sy, xf[3] * sy, xf[4], xf[5]); gs.drawImage(src, 0, 0); gs.setTransform(1, 0, 0, 1, 0, 0); return true; }
 function drawTiles(gs, need, z, RS, off) {
   const oX = off ? off[0] : 0, oY = off ? off[1] : 0, P = ll => { const q = ll2xy(ll[0], ll[1]), s = xy2s(q[0], q[1]); return [(s[0] + oX) * RS, (s[1] + oY) * RS]; };
   const put = (tz, tx, ty, img) => { const a = P(tileLL(tz, tx, ty)), b = P(tileLL(tz, tx + 1, ty)), c = P(tileLL(tz, tx, ty + 1));
@@ -792,13 +801,13 @@ function drawTiles(gs, need, z, RS, off) {
 function renderBg() {
   const RS = Math.min(DPR, 1.5), bw = Math.round(W * RS), bh = Math.round(H * RS), drag = !!st.dragging;
   const vkey = [S.hole, W, H, view.sc.toFixed(2), view.cu.toFixed(1), view.cv.toFixed(1)].join('|');
-  if (!drag && (vkey !== st.shadeKey || !shade)) { renderShade(); st.shadeKey = vkey; st.maskKey = ''; }
+  if (!drag && !st.greenView && (vkey !== st.shadeKey || !shade)) { renderShade(); st.shadeKey = vkey; st.maskKey = ''; }
   // needed aerial tiles + 1-tile preload ring around the viewport so dragging never hits black edges
   const cs = [[0, 0], [W, 0], [0, H], [W, H]].map(([x, y]) => { const [px, py] = s2xy(x, y), [la, lo] = xy2ll(px, py); return mercXY(la, lo); });
   const M = mosEnsure(), z = M ? M.z : 18, nOk = mosPaint(), key = vkey + '|' + z + '|' + nOk + (drag ? '|d' : '|s'); if (key === st.bgKey && bg) return; st.bgKey = key;
   if (!bg) bg = document.createElement('canvas'); if (bg.width !== bw || bg.height !== bh) { bg.width = bw; bg.height = bh; }
   const g = bg.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0);
-  if (drag) { g.fillStyle = '#18241b'; g.fillRect(0, 0, bw, bh); if (nOk) { st.aerial = true; st.tileZ = z; mosDraw(g, RS); } else if (shade) g.drawImage(shade, 0, 0); return; }
+  if (drag || st.greenView) { g.fillStyle = '#18241b'; g.fillRect(0, 0, bw, bh); if (nOk) { st.aerial = true; st.tileZ = z; mosDraw(g, RS); } else if (shade) g.drawImage(shade, 0, 0); return; }
   g.drawImage(shade, 0, 0);
   if (!nOk) { st.aerial = false; st.maskCv = null; return; } st.aerial = true; st.tileZ = z;
   const sharp = document.createElement('canvas'); sharp.width = bw; sharp.height = bh; const gs = sharp.getContext('2d'); gs.drawImage(shade, 0, 0);
@@ -815,7 +824,7 @@ function chaikin(r, it = 2) { let p = r.length > 1 && r[0][0] === r[r.length - 1
 const smoothRings = f => f._sm || (f._sm = f.rings.map(r => chaikin(r)));
 function polyPath(c, rings) { c.beginPath(); for (const r of rings) { r.forEach((p, i) => { const [x, y] = xy2s(p[0], p[1]); i ? c.lineTo(x, y) : c.moveTo(x, y); }); c.closePath(); } }
 function label(c, txt, x, y, o = {}) { c.font = (o.w || '800') + ' ' + (o.sz || 13) + 'px -apple-system,BlinkMacSystemFont,"SF Pro Text",Helvetica,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
-  const w = c.measureText(txt).width + 10; c.save(); c.shadowColor = 'rgba(0,0,0,.55)'; c.shadowBlur = 5; c.shadowOffsetY = 1; c.fillStyle = o.bg || 'rgba(12,17,22,.88)'; c.beginPath(); c.roundRect ? c.roundRect(x - w / 2, y - 10, w, 20, 10) : c.rect(x - w / 2, y - 10, w, 20); c.fill(); c.lineWidth = 1; c.strokeStyle = 'rgba(255,255,255,.14)'; c.stroke(); c.restore();
+  const w = c.measureText(txt).width + 10; c.save(); c.beginPath(); c.roundRect ? c.roundRect(x - w / 2, y - 10, w, 20, 10) : c.rect(x - w / 2, y - 10, w, 20); c.lineWidth = 2.5; c.strokeStyle = 'rgba(0,0,0,.52)'; c.stroke(); c.fillStyle = o.bg || 'rgba(12,17,22,.90)'; c.fill(); c.lineWidth = 1; c.strokeStyle = 'rgba(255,255,255,.16)'; c.stroke(); c.restore();
   c.fillStyle = o.fg || '#f8fafc'; c.fillText(txt, x, y + 1); return [x - w / 2, y - 10, x + w / 2, y + 10]; }
 /* ---------- v47 Green View: Tour greens-book read on the crisp overlay ----------
    slope-intensity tint (grid-space canvas, bilinear-scaled, clipped to the putting surface) + 10 cm hairline contours (marching squares) +
@@ -841,25 +850,60 @@ function gvContours(G, step = 0.1) { if (G._ct) return G._ct; const { nx, ny, x0
       else { const m = (a + b + c + d) / 4; if ((m < L) === (a < L)) out.push(px[0][0], px[0][1], px[3][0], px[3][1], px[1][0], px[1][1], px[2][0], px[2][1]); else out.push(px[0][0], px[0][1], px[1][0], px[1][1], px[2][0], px[2][1], px[3][0], px[3][1]); } } }   // saddle: centre value decides the pairing
   return G._ct = { minor: new Float32Array(minor), major: new Float32Array(major) }; }
 function gvAffine() { const o = xy2s(0, 0), ex = xy2s(1, 0), ey = xy2s(0, 1); return [ex[0] - o[0], ex[1] - o[1], ey[0] - o[0], ey[1] - o[1], o[0], o[1]]; }   // world metres -> CSS px
-function gvSurface(h, G) {   // tint + contours, cached as one device-pixel layer per hole / view / data source
-  const A = gvAffine(), key = [CID, h.ref, G.hd ? 'hd' : 'dem', W, H, DPR].concat(A.map(v => v.toFixed(2))).join('|'), sc = draw._gvs || (draw._gvs = { cv: document.createElement('canvas'), key: '' });
-  if (sc.key !== key) { const cw = Math.round(W * DPR), ch = Math.round(H * DPR); if (sc.cv.width !== cw || sc.cv.height !== ch) { sc.cv.width = cw; sc.cv.height = ch; }
-    const g = sc.cv.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cw, ch); g.setTransform(DPR, 0, 0, DPR, 0, 0); g.save(); polyPath(g, h.gr); g.clip('evenodd');
-    const T = gvTint(G), cs = G.cs, wx0 = G.x0 - cs / 2, wy1 = G.y0 + (G.ny - .5) * cs;   // image (0,0) = NW corner of the grid
-    g.setTransform(DPR * A[0] * cs, DPR * A[1] * cs, -DPR * A[2] * cs, -DPR * A[3] * cs, DPR * (A[4] + A[0] * wx0 + A[2] * wy1), DPR * (A[5] + A[1] * wx0 + A[3] * wy1));
-    g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(T, 0, 0);
-    const ct = gvContours(G), seg = (arr, col, lw) => { g.setTransform(DPR * A[0], DPR * A[1], DPR * A[2], DPR * A[3], DPR * A[4], DPR * A[5]); g.beginPath();
-      for (let k = 0; k < arr.length; k += 4) { g.moveTo(arr[k], arr[k + 1]); g.lineTo(arr[k + 2], arr[k + 3]); } g.setTransform(DPR, 0, 0, DPR, 0, 0); g.strokeStyle = col; g.lineWidth = lw; g.stroke(); };
-    g.lineCap = 'round'; g.lineJoin = 'round'; seg(ct.minor, 'rgba(255,255,255,.42)', .8); seg(ct.major, 'rgba(255,255,255,.62)', 1);
-    g.restore(); sc.key = key; }
-  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(sc.cv, 0, 0); ctx.restore(); }
+function gvSurface(h, G) {   // v49: world-space cached 0.5 m tint + 10 cm contours — built ONCE per hole/green, composited in <0.5 ms during pinch/pan & target drag
+  const key = CID + '|' + h.ref + '|' + (G.hd ? 'hd' : 'dem');
+  let sc = G._wSurf;
+  if (!sc || sc.key !== key) {
+    const [bx0, bx1, by0, by1] = bboxOf(h.gr[0]);
+    const pad = 1.5, x0 = bx0 - pad, y0 = by0 - pad, x1 = bx1 + pad, y1 = by1 + pad, span = Math.max(x1 - x0, y1 - y0, 1);
+    const ppm = Math.min(18, Math.max(8, Math.floor(768 / span)));
+    const cw = Math.max(16, Math.ceil((x1 - x0) * ppm)), ch = Math.max(16, Math.ceil((y1 - y0) * ppm));
+    const cv_ = document.createElement('canvas'); cv_.width = cw; cv_.height = ch;
+    const g = cv_.getContext('2d');
+    g.save();
+    g.beginPath();
+    for (const r of h.gr) { r.forEach((p, i) => { const cx = (p[0] - x0) * ppm, cy = (y1 - p[1]) * ppm; i ? g.lineTo(cx, cy) : g.moveTo(cx, cy); }); g.closePath(); }
+    g.clip('evenodd');
+    const T = gvTint(G), cs = G.cs, wx0 = G.x0 - cs / 2, wy1 = G.y0 + (G.ny - .5) * cs;
+    g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+    g.drawImage(T, (wx0 - x0) * ppm, (y1 - wy1) * ppm, G.nx * cs * ppm, G.ny * cs * ppm);
+    const ct = gvContours(G), seg = (arr, col, lw) => {
+      g.beginPath();
+      for (let k = 0; k < arr.length; k += 4) { g.moveTo((arr[k] - x0) * ppm, (y1 - arr[k + 1]) * ppm); g.lineTo((arr[k + 2] - x0) * ppm, (y1 - arr[k + 3]) * ppm); }
+      g.strokeStyle = col; g.lineWidth = lw; g.stroke();
+    };
+    g.lineCap = 'round'; g.lineJoin = 'round';
+    seg(ct.minor, 'rgba(255,255,255,.45)', Math.max(0.85, ppm * 0.08));
+    seg(ct.major, 'rgba(255,255,255,.68)', Math.max(1.15, ppm * 0.11));
+    g.restore();
+    sc = G._wSurf = { cv: cv_, key, x0, y1, ppm };
+  }
+  const A = gvAffine(), inv = 1 / sc.ppm;
+  ctx.save();
+  ctx.setTransform(DPR * A[0] * inv, DPR * A[1] * inv, -DPR * A[2] * inv, -DPR * A[3] * inv, DPR * (A[4] + A[0] * sc.x0 + A[2] * sc.y1), DPR * (A[5] + A[1] * sc.x0 + A[3] * sc.y1));
+  ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = st.gxLive ? 'medium' : 'high';
+  ctx.drawImage(sc.cv, 0, 0);
+  ctx.restore(); }
+function gvChevData(h, G, step) {   // v49: precompute valid inside-green chevron sample points ONCE per (hole, step)
+  const map = G._chv || (G._chv = {}); if (map[step]) return map[step];
+  const [bx0, bx1, by0, by1] = bboxOf(h.gr[0]), pts = [];
+  for (let x = Math.ceil(bx0 / step) * step; x <= bx1; x += step) {
+    for (let y = Math.ceil(by0 / step) * step; y <= by1; y += step) {
+      if (!inPoly(x, y, h.gr)) continue;
+      const ed = edgeDist(h, x, y); if (ed < 0.8) continue;
+      const gx = gridAt(G, G.sx, x, y), gy = gridAt(G, G.sy, x, y); if (!isFinite(gx)) continue;
+      pts.push([x, y, ed, gx, gy, hyp(gx, gy) * 100]);
+    }
+  }
+  return map[step] = pts;
+}
 function drawGreenView(h) { const c = st.calc, G = gvGrid(h), gs = gvSlope(h) || h.slope, adv = gs ? greenAdvice(h, c.B, gs) : c.gadv, sc = view.sc;
   const near = intelFor(h).bunkers.filter(b => b.bi.ok && b.bi.depth >= 0.3 && distToHaz({ haz: [{ kind: 'bunker', f: b.f }] }, h.gc[0], h.gc[1]) < 30).sort((a, b) => b.bi.depth - a.bi.depth)[0];
   const el = $('gtext'), txt = (adv ? adv.text : 'No slope data for this green') + (near ? ' · ' + bunkerTxt(near.bi, 'Greenside bunker') : '') + (() => { const t = gfText(greenFeatures(h, c.B), true); return t ? ' · ' + t : ''; })();
   if (el && el.textContent !== txt) el.textContent = txt; const hint = $('gvhint'); if (hint && hint.textContent[0] !== '›') hint.textContent = '› points downhill · Swipe up to return to the hole';
   gvSurface(h, G);
-  // layout: everything that must stay clear of chevrons, in CSS px
-  const mw = $('mapwrap').getBoundingClientRect(), gcl = $('gcall'), gTop = gcl && gcl.offsetHeight ? gcl.getBoundingClientRect().top - mw.top : H - 78, boxes = ovRects().filter(r => r[4] !== 'gcall').map(r => r.slice(0, 4)).concat(st.gvPills || []);
+  // layout: everything that must stay clear of chevrons, in CSS px (cached during gestures -> zero forced DOM reflow)
+  const ovR = ovRects(), gcBox = ovR.find(r => r[4] === 'gcall'), gTop = gcBox ? gcBox[1] : H - 78, boxes = ovR.filter(r => r[4] !== 'gcall').map(r => r.slice(0, 4)).concat(st.gvPills || []);
   const pinG = st.target && inPoly(st.target.x, st.target.y, h.gr) ? [st.target.x, st.target.y] : h.gc, [px, py] = xy2s(pinG[0], pinG[1]); st.gvPin = [px, py];   // v14b: a pin tapped on the green is drawn where it was tapped
   const circles = [[px, py, 20]]; boxes.push([px - 8, py - 30, px + 22, py + 4]);
   let ring = null; if (adv) { const [rx, ry] = xy2s(adv.P[0], adv.P[1]), rr = adv.r * sc; ring = [rx, ry, rr]; circles.push([rx, ry, rr * 1.45 + 8]); }
@@ -869,36 +913,39 @@ function drawGreenView(h) { const c = st.calc, G = gvGrid(h), gs = gvSlope(h) ||
   const HDon = !!G.hd, items = [['<1.5', 0], ['1.5–3', 1], ['>3%', 2]]; ctx.save(); ctx.font = '600 11px -apple-system,BlinkMacSystemFont,"SF Pro Text",Helvetica,sans-serif';
   const iw = items.map(i => ctx.measureText(i[0]).width), hdW = HDon ? ctx.measureText('0.5 m HD').width + 14 : 0, pw = 11 + iw.reduce((s, w) => s + w + 10, 0) + 2 * 9 + (HDon ? 8 + hdW + 4 : 11), ph = 24;
   const sRing = h.gr.map(r => r.map(p => xy2s(p[0], p[1]))), inGreen = (x, y) => { let k = false; for (const r of sRing) if (inRing(x, y, r)) k = !k; return k; };
-  const credit = ovRects().find(r => r[4] === 'mapcredit'), cB = credit ? credit[3] : 30;
+  const credit = ovR.find(r => r[4] === 'mapcredit'), cB = credit ? credit[3] : 30;
   const cands = [[10, 10], [10, cB + 8], [W - pw - 10, cB + 8], [10, sbY - 28 - ph]], cost = ([x, y]) => { let n = 0; for (let a = 0; a <= 6; a++) for (let b = 0; b <= 2; b++) if (inGreen(x - 6 + (pw + 12) * a / 6, y - 6 + (ph + 12) * b / 2)) n++;
       if (boxes.concat([[W - 160, 30, W, 84]]).some(r => rHit(r, [x, y, x + pw, y + ph], 4)) || circles.some(q => cHit([q[0], q[1], q[2]], [x, y, x + pw, y + ph]))) n += 50; return n; };
   let lp = cands[0], lc = 1e9; for (const p of cands) { const k = cost(p); if (k < lc) { lc = k; lp = p; } if (!k) break; } boxes.push([lp[0], lp[1], lp[0] + pw, lp[1] + ph]);
   ctx.restore();
-  // chevron grid, aligned to course metres so it does not swim while panning
-  const step = [1.5, 2, 2.5, 3, 4, 5, 6, 8, 10].find(s => s * sc >= 38) || 10, [bx0, bx1, by0, by1] = bboxOf(h.gr[0]), lim = Math.max(0.8, 9 / sc), chev = new Path2D(), dots = new Path2D();
+  // chevron grid, aligned to course metres so it does not swim while panning (v49: precomputed points + zero shadowBlur)
+  const step = [1.5, 2, 2.5, 3, 4, 5, 6, 8, 10].find(s => s * sc >= 38) || 10, lim = Math.max(0.8, 9 / sc), chev = new Path2D(), dots = new Path2D();
   let n = 0; const clear = (x, y, r) => x > r && x < W - r && y > r && y < gTop - r && !circles.some(q => hyp(x - q[0], y - q[1]) < q[2] + r) && !boxes.some(b => x > b[0] - r && x < b[2] + r && y > b[1] - r && y < b[3] + r);
-  const A = gvAffine();
-  for (let x = Math.ceil(bx0 / step) * step; x <= bx1; x += step) for (let y = Math.ceil(by0 / step) * step; y <= by1; y += step) { if (!inPoly(x, y, h.gr) || edgeDist(h, x, y) < lim) continue;
+  const A = gvAffine(), pts = gvChevData(h, G, step);
+  for (let i = 0; i < pts.length; i++) { const [x, y, ed, gx, gy, pct] = pts[i]; if (ed < lim) continue;
     const sx = A[0] * x + A[2] * y + A[4], sy = A[1] * x + A[3] * y + A[5]; if (!clear(sx, sy, 9)) continue;
-    const gx = gridAt(G, G.sx, x, y), gy = gridAt(G, G.sy, x, y); if (!isFinite(gx)) continue; const pct = hyp(gx, gy) * 100;
     if (pct < 0.25) { dots.moveTo(sx + 1.1, sy); dots.arc(sx, sy, 1.1, 0, 7); continue; }
     let fx = -(A[0] * gx + A[2] * gy), fy = -(A[1] * gx + A[3] * gy); const l = hyp(fx, fy) || 1; fx /= l; fy /= l; const nx_ = -fy, ny_ = fx;
     const m = pct < 1.5 ? 1 : pct < 3 ? 2 : 3, L = 5.6, ca = .62, sa = .78, gap = 3.8;   // arms 5.6 px at ~52 deg from the fall line
     for (let k = 0; k < m; k++) { const o = (k - (m - 1) / 2) * gap + 1.6, tx = sx + fx * o, ty = sy + fy * o;
       chev.moveTo(tx - fx * L * ca + nx_ * L * sa, ty - fy * L * ca + ny_ * L * sa); chev.lineTo(tx, ty); chev.lineTo(tx - fx * L * ca - nx_ * L * sa, ty - fy * L * ca - ny_ * L * sa); }
     n++; }
-  st.arrows = n; ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.shadowColor = 'rgba(0,0,0,.38)'; ctx.shadowBlur = 2.5; ctx.shadowOffsetY = .5;
-  ctx.strokeStyle = 'rgba(255,255,255,.94)'; ctx.lineWidth = 1.45; ctx.stroke(chev); ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.fill(dots); ctx.restore();
-  // recommended landing ring: one clean gold hairline ring with a soft halo
-  if (ring) { const [rx, ry, rr] = ring; ctx.save(); const gr = ctx.createRadialGradient(rx, ry, rr * .55, rx, ry, rr * 1.45); gr.addColorStop(0, 'rgba(250,204,21,.16)'); gr.addColorStop(.7, 'rgba(250,204,21,.07)'); gr.addColorStop(1, 'rgba(250,204,21,0)');
-    ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(rx, ry, rr * 1.45, 0, 7); ctx.fill(); ctx.shadowColor = 'rgba(250,204,21,.55)'; ctx.shadowBlur = 8; ctx.lineWidth = 2.25; ctx.strokeStyle = '#facc15'; ctx.beginPath(); ctx.arc(rx, ry, rr, 0, 7); ctx.stroke(); ctx.shadowBlur = 0;
+  st.arrows = n; ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.strokeStyle = 'rgba(0,0,0,.52)'; ctx.lineWidth = 3.1; ctx.stroke(chev);
+  ctx.strokeStyle = 'rgba(255,255,255,.95)'; ctx.lineWidth = 1.45; ctx.stroke(chev); ctx.fillStyle = 'rgba(255,255,255,.62)'; ctx.fill(dots); ctx.restore();
+  // recommended landing ring: one clean gold hairline ring with a soft halo (zero shadowBlur)
+  if (ring) { const [rx, ry, rr] = ring; ctx.save(); const gr = ctx.createRadialGradient(rx, ry, rr * .55, rx, ry, rr * 1.45); gr.addColorStop(0, 'rgba(250,204,21,.18)'); gr.addColorStop(.7, 'rgba(250,204,21,.08)'); gr.addColorStop(1, 'rgba(250,204,21,0)');
+    ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(rx, ry, rr * 1.45, 0, 7); ctx.fill();
+    ctx.lineWidth = 4.2; ctx.strokeStyle = 'rgba(0,0,0,.55)'; ctx.beginPath(); ctx.arc(rx, ry, rr, 0, 7); ctx.stroke();
+    ctx.lineWidth = 2.25; ctx.strokeStyle = '#facc15'; ctx.beginPath(); ctx.arc(rx, ry, rr, 0, 7); ctx.stroke();
     ctx.lineWidth = 1.25; ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.beginPath(); ctx.arc(rx, ry, 2.5, 0, 7); ctx.stroke(); ctx.restore(); }
-  // flag
-  ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.35)'; ctx.shadowBlur = 3; ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px, py - 24); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.75; ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(px, py - 24); ctx.lineTo(px + 14, py - 19); ctx.lineTo(px, py - 14); ctx.closePath(); ctx.fillStyle = '#ff3b30'; ctx.fill(); ctx.shadowBlur = 0;
+  // flag (zero shadowBlur, crisp dark halo)
+  ctx.save(); ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px, py - 24); ctx.strokeStyle = 'rgba(0,0,0,.55)'; ctx.lineWidth = 3.5; ctx.stroke(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.75; ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(px, py - 24); ctx.lineTo(px + 14, py - 19); ctx.lineTo(px, py - 14); ctx.closePath(); ctx.lineWidth = 1.6; ctx.strokeStyle = 'rgba(0,0,0,.48)'; ctx.stroke(); ctx.fillStyle = '#ff3b30'; ctx.fill();
   ctx.beginPath(); ctx.arc(px, py, 3, 0, 7); ctx.fillStyle = '#0b0f13'; ctx.fill(); ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.stroke(); ctx.restore();
-  // scale bar, just above the caddie card
-  ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 2; ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.fillRect(14, sbY, sbm * sc, 1.5); ctx.fillRect(14, sbY - 3, 1.5, 4.5); ctx.fillRect(14 + sbm * sc - 1.5, sbY - 3, 1.5, 4.5);
+  // scale bar, just above the caddie card (zero shadowBlur, crisp dark outline)
+  ctx.save(); ctx.fillStyle = 'rgba(0,0,0,.52)'; ctx.fillRect(13, sbY - 1, sbm * sc + 2, 3.5); ctx.fillRect(13, sbY - 4, 3.5, 6.5); ctx.fillRect(13 + sbm * sc - 1.5, sbY - 4, 3.5, 6.5);
+  ctx.fillStyle = 'rgba(255,255,255,.94)'; ctx.fillRect(14, sbY, sbm * sc, 1.5); ctx.fillRect(14, sbY - 3, 1.5, 4.5); ctx.fillRect(14 + sbm * sc - 1.5, sbY - 3, 1.5, 4.5);
   ctx.font = '600 11px -apple-system,BlinkMacSystemFont,"SF Pro Text",Helvetica,sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.fillText(sbm + ' m', 14, sbY - 6); ctx.restore();
   // legend pill
   { const [lx, ly] = lp; ctx.save(); ctx.font = '600 11px -apple-system,BlinkMacSystemFont,"SF Pro Text",Helvetica,sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
@@ -928,7 +975,7 @@ function featOwn(h) { if (h._fown) return h._fown; const others = HOLES.filter(o
   return (h._fown = f => { if (!f) return true; let v = m.get(f); if (v === undefined) { v = own(f); m.set(f, v); } return v; }); }
 function draw() {
   if (!C || !DEM || !st.ball || !st.calc || !W || st.anim || st.gx) return; computeView(); renderBg();
-  const h = curHole(), c = st.calc, F = C.features; ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.clearRect(0, 0, W, H); ctx.drawImage(bg, 0, 0, W, H);
+  const h = curHole(), c = st.calc, F = C.features; ctx.setTransform(MAP_DPR, 0, 0, MAP_DPR, 0, 0); ctx.clearRect(0, 0, W, H); ctx.drawImage(bg, 0, 0, W, H);
   if (octx) { ctx = octx; ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.clearRect(0, 0, W, H); ov.classList.remove('anim'); }   // v16: vectors + labels go on the crisp overlay layer
   try { drawVectors(h, c, F); } finally { ctx = baseCtx || ctx; } }
 function drawVectors(h, c, F) {
@@ -955,8 +1002,8 @@ function drawVectors(h, c, F) {
     if (mine && S.lidarBunkers && (GV || S.bunkerVis)) for (const d of it.lid) { const [tx_, ty_] = xy2s(d.c[0], d.c[1]); if (GV && !onScr(tx_, ty_)) continue;
       polyPath(ctx, d.rings); ctx.fillStyle = 'rgba(255,170,40,.07)'; ctx.fill(); ctx.setLineDash([5, 4]); ctx.strokeStyle = d.depth >= 0.6 ? 'rgba(255,176,40,.9)' : 'rgba(255,176,40,.55)'; ctx.lineWidth = 1.5; ctx.stroke(); ctx.setLineDash([]);   // shallow dips (<0.6 m) are drawn fainter: lower confidence
       if (onScr(tx_, ty_)) { st.gvPills.push(label(ctx, '~' + d.depth.toFixed(1) + 'm', tx_, ty_, { sz: 10, bg: 'rgba(60,34,0,.62)', fg: '#ffc766' })); st.depthPills++; } } };
-  if (!GV) {   // neighbouring holes: render into a layer clipped by the hole spotlight, so their tees / greens / bunkers never sit crisp on top of the dimmed, blurred surroundings
-    const oc = draw._oc || (draw._oc = document.createElement('canvas')); if (oc.width !== cv.width || oc.height !== cv.height) { oc.width = cv.width; oc.height = cv.height; }
+  if (!GV && !st.gxLive) {   // neighbouring holes: render into a layer clipped by the hole spotlight, so their tees / greens / bunkers never sit crisp on top of the dimmed, blurred surroundings (skipped mid-gesture for 60fps)
+    const oc = draw._oc || (draw._oc = document.createElement('canvas')); const ow = ctx.canvas.width, oh = ctx.canvas.height; if (oc.width !== ow || oc.height !== oh) { oc.width = ow; oc.height = oh; }
     const og = oc.getContext('2d'), main = ctx; og.setTransform(1, 0, 0, 1, 0, 0); og.clearRect(0, 0, oc.width, oc.height); og.setTransform(DPR, 0, 0, DPR, 0, 0);
     ctx = og; try { drawFeat(false); } finally { ctx = main; }
     if (st.maskCv) { og.setTransform(1, 0, 0, 1, 0, 0); og.globalCompositeOperation = 'destination-in';
@@ -1010,15 +1057,14 @@ function drawVectors(h, c, F) {
   { const ds = c.dsp, rvv = [c.d[1], -c.d[0]], ec = [c.L[0] + rvv[0] * (S.aimBias ? 0 : ds.bias), c.L[1] + rvv[1] * (S.aimBias ? 0 : ds.bias)], [ex, ey] = xy2s(ec[0], ec[1]), e2 = xy2s(ec[0] + c.d[0], ec[1] + c.d[1]), th = Math.atan2(e2[1] - ey, e2[0] - ex);
     const orx = Math.max(7, 2 * ds.depSd * view.sc), ory = Math.max(5, 2 * ds.sd * view.sc);   // v13c: dispersion OVAL — long axis along the shot line = carry spread, short axis across = lateral spread (2 sigma)
     st.oval = { cx: ex, cy: ey, rx: orx, ry: ory, rot: th, depSd: ds.depSd, latSd: ds.sd, club: c.rec && c.rec.n };
-    ctx.save(); ctx.beginPath(); ctx.ellipse(ex, ey, orx, ory, th, 0, Math.PI * 2); ctx.fillStyle = 'rgba(234,179,8,.20)'; ctx.fill(); ctx.lineWidth = 2.2; ctx.strokeStyle = 'rgba(234,179,8,.95)'; ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur = 3; ctx.stroke();
-    ctx.shadowBlur = 0; ctx.beginPath(); ctx.ellipse(ex, ey, orx * .5, ory * .5, th, 0, Math.PI * 2); ctx.lineWidth = 1; ctx.setLineDash([2, 3]); ctx.strokeStyle = 'rgba(248,250,252,.6)'; ctx.stroke(); ctx.restore();
+    ctx.save(); ctx.beginPath(); ctx.ellipse(ex, ey, orx, ory, th, 0, Math.PI * 2); ctx.fillStyle = 'rgba(234,179,8,.20)'; ctx.fill(); ctx.lineWidth = 4.2; ctx.strokeStyle = 'rgba(0,0,0,.55)'; ctx.stroke(); ctx.lineWidth = 2.2; ctx.strokeStyle = 'rgba(234,179,8,.95)'; ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(ex, ey, orx * .5, ory * .5, th, 0, Math.PI * 2); ctx.lineWidth = 1; ctx.setLineDash([2, 3]); ctx.strokeStyle = 'rgba(248,250,252,.6)'; ctx.stroke(); ctx.restore();
     if (S.aimBias && Math.abs(c.biasAim) >= 0.7) { const [bx0, by0] = xy2s(c.B[0], c.B[1]), [a2x, a2y] = xy2s(c.A2[0], c.A2[1]); ctx.save(); ctx.setLineDash([7, 6]); ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(190,235,255,.7)'; ctx.beginPath(); ctx.moveTo(bx0, by0); ctx.lineTo(a2x, a2y); ctx.stroke(); ctx.setLineDash([]); ctx.fillStyle = 'rgba(190,235,255,.85)'; ctx.beginPath(); ctx.arc(a2x, a2y, 3.5, 0, 7); ctx.fill(); ctx.restore(); } }
   // aim line (ball -> aim point) and flight to landing target
   const [bx, by] = xy2s(c.B[0], c.B[1]), [ax, ay] = xy2s(c.A[0], c.A[1]), [lx, ly] = xy2s(c.L[0], c.L[1]);
-  ctx.save(); ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(ax, ay); ctx.lineWidth = 6.5; ctx.strokeStyle = 'rgba(0,0,0,.65)'; ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur = 5; ctx.stroke(); ctx.shadowBlur = 0; ctx.lineWidth = 4; ctx.strokeStyle = '#eab308'; ctx.stroke(); ctx.restore();   // v47: dark halo so the aim line pops over sand
+  ctx.save(); ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(ax, ay); ctx.lineWidth = 6.5; ctx.strokeStyle = 'rgba(0,0,0,.68)'; ctx.stroke(); ctx.lineWidth = 4; ctx.strokeStyle = '#eab308'; ctx.stroke(); ctx.restore();   // v49: crisp dark halo, zero shadowBlur
   const ang = Math.atan2(ay - by, ax - bx); ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(ax - 14 * Math.cos(ang - .45), ay - 14 * Math.sin(ang - .45)); ctx.lineTo(ax - 14 * Math.cos(ang + .45), ay - 14 * Math.sin(ang + .45)); ctx.fillStyle = '#eab308'; ctx.fill();
-  if (Math.hypot(ax - lx, ay - ly) > 4) { ctx.save(); ctx.setLineDash([3, 5]); ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(ax, ay); ctx.quadraticCurveTo((ax + lx) / 2, (ay + ly) / 2, lx, ly); ctx.lineWidth = 5.5; ctx.strokeStyle = 'rgba(0,0,0,.65)'; ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = 4; ctx.stroke(); ctx.shadowBlur = 0; ctx.lineWidth = 3; ctx.strokeStyle = '#fff'; ctx.stroke(); ctx.restore(); }
-  ctx.shadowBlur = 0;
+  if (Math.hypot(ax - lx, ay - ly) > 4) { ctx.save(); ctx.setLineDash([3, 5]); ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(ax, ay); ctx.quadraticCurveTo((ax + lx) / 2, (ay + ly) / 2, lx, ly); ctx.lineWidth = 5.5; ctx.strokeStyle = 'rgba(0,0,0,.68)'; ctx.stroke(); ctx.lineWidth = 3; ctx.strokeStyle = '#fff'; ctx.stroke(); ctx.restore(); }
   // distance along the shot (placed clear of the crosshair, HUD and notes)
   const dTxt = fmt(dU(c.dist)) + dUnit(), mdx = (bx + lx) / 2, mdy = (by + ly) / 2, dl = fitLabel(dTxt, 14, [[mdx + 30, mdy], [mdx - 30, mdy], [mdx + 30, mdy + 40], [mdx - 30, mdy - 40], [mdx + 30, mdy - 40], [mdx - 30, mdy + 40]], ov.map(r => r.slice(0, 4)).concat([[lx, ly, 26], [bx, by, 16]], (st.treePts || []).map(q => [q[0] - 24, q[1] - 11, q[0] + 24, q[1] + 11]), (st.arcPts || []).map(q => [q[0], q[1], 22])));
   st.aimLabel = null;
@@ -1032,7 +1078,7 @@ function drawVectors(h, c, F) {
     const avoid = ov.map(r => r.slice(0, 4)).concat([[lx, ly, 25], [ax, ay, 9], [bx, by, 16]], dl ? [dl.r] : [], (st.treePts || []).map(q => [q[0] - 24, q[1] - 11, q[0] + 24, q[1] + 11]), (st.arcPts || []).map(q => [q[0], q[1], 22])), fl = fitLabel(at, 11, cand, avoid);
     if (fl) { label(ctx, at, fl.x, fl.y, { sz: 11, fg: '#eab308' }); st.aimLabel = { r: fl.r, cross: [lx, ly, 19] }; } }
   // target marker
-  ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur = 4; ctx.lineWidth = 5.5; ctx.strokeStyle = 'rgba(0,0,0,.6)'; ctx.beginPath(); ctx.arc(lx, ly, 12, 0, 7); ctx.stroke(); [[-19, 0, -9, 0], [9, 0, 19, 0], [0, -19, 0, -9], [0, 9, 0, 19]].forEach(([a, b, cc, d]) => { ctx.beginPath(); ctx.moveTo(lx + a, ly + b); ctx.lineTo(lx + cc, ly + d); ctx.stroke(); }); ctx.restore();   // v47 halo
+  ctx.save(); ctx.lineWidth = 5.5; ctx.strokeStyle = 'rgba(0,0,0,.68)'; ctx.beginPath(); ctx.arc(lx, ly, 12, 0, 7); ctx.stroke(); [[-19, 0, -9, 0], [9, 0, 19, 0], [0, -19, 0, -9], [0, 9, 0, 19]].forEach(([a, b, cc, d]) => { ctx.beginPath(); ctx.moveTo(lx + a, ly + b); ctx.lineTo(lx + cc, ly + d); ctx.stroke(); }); ctx.restore();   // v49 crisp halo
   ctx.lineWidth = 3; ctx.strokeStyle = '#ff9f0a'; ctx.beginPath(); ctx.arc(lx, ly, 12, 0, 7); ctx.stroke(); ctx.beginPath(); ctx.arc(lx, ly, 3, 0, 7); ctx.fillStyle = '#ff9f0a'; ctx.fill();
   [[-19, 0, -9, 0], [9, 0, 19, 0], [0, -19, 0, -9], [0, 9, 0, 19]].forEach(([a, b, cc, d]) => { ctx.beginPath(); ctx.moveTo(lx + a, ly + b); ctx.lineTo(lx + cc, ly + d); ctx.stroke(); });
   st.cross = [lx, ly, 19];
@@ -1040,7 +1086,7 @@ function drawVectors(h, c, F) {
   // logged shot trail
   const hr = R.holes[S.hole];
   if (hr) hr.shots.forEach((sh, i) => { const [x1, y1] = xy2s(sh.fx, sh.fy), [x2, y2] = xy2s(sh.tx, sh.ty), last = i === hr.shots.length - 1;
-    ctx.save(); ctx.lineCap = 'round'; ctx.setLineDash(last ? [] : [8, 5]); ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.lineWidth = 5.5; ctx.strokeStyle = 'rgba(0,0,0,.65)'; ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = 4; ctx.stroke(); ctx.shadowBlur = 0; ctx.lineWidth = 3; ctx.strokeStyle = '#fff'; ctx.stroke(); ctx.restore(); ctx.setLineDash([]);
+    ctx.save(); ctx.lineCap = 'round'; ctx.setLineDash(last ? [] : [8, 5]); ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.lineWidth = 5.5; ctx.strokeStyle = 'rgba(0,0,0,.68)'; ctx.stroke(); ctx.lineWidth = 3; ctx.strokeStyle = '#fff'; ctx.stroke(); ctx.restore(); ctx.setLineDash([]);
     label(ctx, fmt(dU(sh.m)) + dUnit(), (x1 + x2) / 2 - 24, (y1 + y2) / 2, { sz: 12, fg: '#fff' }); });
   if (hr) hr.shots.forEach((sh, i) => { const [x2, y2] = xy2s(sh.tx, sh.ty); ctx.beginPath(); ctx.arc(x2, y2, 10, 0, 7); ctx.fillStyle = '#e8412f'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#fff'; ctx.stroke();
     ctx.fillStyle = '#fff'; ctx.font = '800 12px -apple-system,BlinkMacSystemFont,Helvetica,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(String(i + 1), x2, y2 + 1); });
@@ -1053,7 +1099,7 @@ function drawVectors(h, c, F) {
   // current lie
   if (hr && hr.shots.length) { ctx.beginPath(); ctx.arc(bx, by, 14, 0, 7); ctx.lineWidth = 3; ctx.strokeStyle = '#eab308'; ctx.stroke(); } else { ctx.beginPath(); ctx.arc(bx, by, 7, 0, 7); ctx.fillStyle = '#fff'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = '#eab308'; ctx.stroke(); }
   // small north arrow (the map is rotated to play up the screen), tucked bottom-right above the caddie line. No scale bar: the 100 / 150 arcs do that job.
-  const na = -h.ang; ctx.save(); ctx.translate(NA[0], NA[1]); ctx.rotate(na); ctx.beginPath(); ctx.moveTo(0, -11); ctx.lineTo(5, 5); ctx.lineTo(0, 1.5); ctx.lineTo(-5, 5); ctx.closePath(); ctx.fillStyle = 'rgba(248,250,252,.9)'; ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = 3; ctx.fill(); ctx.restore();
+  const na = -h.ang; ctx.save(); ctx.translate(NA[0], NA[1]); ctx.rotate(na); ctx.beginPath(); ctx.moveTo(0, -11); ctx.lineTo(5, 5); ctx.lineTo(0, 1.5); ctx.lineTo(-5, 5); ctx.closePath(); ctx.lineWidth = 2.4; ctx.strokeStyle = 'rgba(0,0,0,.62)'; ctx.stroke(); ctx.fillStyle = 'rgba(248,250,252,.94)'; ctx.fill(); ctx.restore();
   ctx.fillStyle = 'rgba(248,250,252,.85)'; ctx.font = '700 9.5px -apple-system,BlinkMacSystemFont,Helvetica,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('N', NA[0] + Math.sin(na) * 18, NA[1] - Math.cos(na) * 18);
   if (st.pin && st.pin.p) { const [qx, qy] = xy2s(st.pin.p[0], st.pin.p[1]); st.pinScreen = [qx, qy]; ctx.save(); ctx.beginPath(); ctx.arc(qx, qy, 17, 0, 7); ctx.fillStyle = 'rgba(15,20,25,.5)'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = '#eab308'; ctx.stroke();
     ctx.beginPath(); ctx.arc(qx, qy, 8, 0, 7); ctx.fillStyle = teeCol(st.pin.col)[2]; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#fff'; ctx.stroke(); ctx.restore(); }
@@ -1208,7 +1254,7 @@ function setGreenView(on) { on = !!on; if (on === !!st.greenView || st.anim || !
   st.greenView = on; st.gvKey = CID + ':' + S.hole; $('mapwrap').classList.toggle('gv', on); resetUV(); if (typeof renderResetBtn === 'function') renderResetBtn(); computeView(); const n = Object.assign({}, view); st.anim = true; const t0 = performance.now(), D = 340;
   const done = () => { st.anim = false; st.bgKey = ''; update(); };
   const step = now => { let t = Math.min(1, (now - t0) / D); const e = t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2, sc = o.sc * Math.pow(n.sc / o.sc, e), cu = o.cu + (n.cu - o.cu) * e, cvv = o.cv + (n.cv - o.cv) * e, yc = o.yc + (n.yc - o.yc) * e, k = sc / o.sc;
-    ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.fillStyle = '#0f1419'; ctx.fillRect(0, 0, W, H); ctx.save(); ctx.setTransform(DPR * k, 0, 0, DPR * k, DPR * (W / 2 - k * W / 2 + (o.cu - cu) * sc), DPR * (yc - k * o.yc - (o.cv - cvv) * sc)); ctx.drawImage(snap, 0, 0, W, H); ctx.restore();
+    ctx.setTransform(MAP_DPR, 0, 0, MAP_DPR, 0, 0); ctx.fillStyle = '#0f1419'; ctx.fillRect(0, 0, W, H); ctx.save(); ctx.setTransform(MAP_DPR * k, 0, 0, MAP_DPR * k, MAP_DPR * (W / 2 - k * W / 2 + (o.cu - cu) * sc), MAP_DPR * (yc - k * o.yc - (o.cv - cvv) * sc)); ctx.drawImage(snap, 0, 0, W, H); ctx.restore();
     if (t < 1) requestAnimationFrame(step); else done(); };
   try { requestAnimationFrame(step); } catch (e) { done(); } }
 const h_ok = () => !!(C && HOLES.length && st.calc);
@@ -1369,7 +1415,8 @@ function wire() {
     if (t.dataset.pc) { st.pin.col = t.dataset.pc; st.pin.p = ((pinsOf()[h.ref] || {})[t.dataset.pc] || h.tee0).slice(); renderPinbar(); draw(); } else if (t.dataset.pa === 'done') endPin(); else if (t.dataset.pa === 'reset') { clearTeePin(S.hole, st.pin.col); st.pin.p = h.tee0.slice(); renderPinbar(); update(); toast(teeCol(st.pin.col)[1] + ' pin cleared'); } });
   const pinXY = e => { const r = cv.getBoundingClientRect(); return s2xy(e.clientX - r.left, e.clientY - r.top); };
   cv.addEventListener('pointerdown', e => { if (!st.pin || st.anim) return; st.pin.drag = true; try { cv.setPointerCapture(e.pointerId); } catch (_) {} st.pin.p = pinXY(e); draw(); e.preventDefault(); });
-  cv.addEventListener('pointermove', e => { if (st.pin && st.pin.drag) { st.pin.p = pinXY(e); draw(); } });
+  let pinRaf = 0;
+  cv.addEventListener('pointermove', e => { if (st.pin && st.pin.drag) { st.pin.p = pinXY(e); if (!pinRaf) pinRaf = requestAnimationFrame(() => { pinRaf = 0; draw(); }); } });
   const pinUp = () => { if (st.pin && st.pin.drag) { st.pin.drag = false; pinSave(); } }; cv.addEventListener('pointerup', pinUp); cv.addEventListener('pointercancel', pinUp);
   document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => showTab(b.dataset.tab));
   $('resetview').onclick = resetView;
@@ -1438,14 +1485,13 @@ const gxStr = () => G.k === 1 && !G.tx && !G.ty ? '' : 'translate3d(' + G.tx.toF
    reproduces it is scale sc*k with the centre shifted by the same formula applyUV() uses when the gesture commits. */
 function liveView() { const b0 = G.v0; if (!b0 || !view) return false; const k = G.k || 1, sc = b0.sc, yc = YC();
   view = { sc: sc * k, cu: b0.cu - (k * W / 2 + G.tx - W / 2) / (sc * k), cv: b0.cv + (k * yc + G.ty - yc) / (sc * k), f: view.f, yc, base: b0.base }; return true; }
-function drawLive() {   // v47: aerial (base canvas) + crisp vectors (#ovl) painted together for the CURRENT gesture view: zero drift, zero CSS scale, sharp
+function drawLive() {   // v49: direct GPU mosaic blit on #map + cached vectors/Green View on #ovl — ZERO renderShade/corridorMask/gvSurface rebuilds mid-gesture!
   if (!octx || !G.v0 || !st.calc || !C || st.anim) return; const saved = view;
-  try { if (!liveView()) return; st.gxLive = true; const h = curHole();
-        st.bgKey = ''; renderBg();
-    ctx = baseCtx; ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.clearRect(0, 0, W, H);
-    if (swipeLive() && G.ty) { ctx.drawImage(bg, 0, G.ty, W, H); } else ctx.drawImage(bg, 0, 0, W, H);
+  try { if (!liveView()) return; st.gxLive = true; const h = curHole(), swY = swipeLive() && G.ty ? G.ty : 0;
+    ctx = baseCtx; ctx.setTransform(MAP_DPR, 0, 0, MAP_DPR, 0, 0); ctx.fillStyle = '#18241b'; ctx.fillRect(0, 0, W, H);
+    if (!mosDraw(ctx, MAP_DPR, swY ? [0, swY] : null) && bg) ctx.drawImage(bg, 0, swY, W, H);
     ctx = octx; ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.clearRect(0, 0, W, H); ov.classList.remove('anim');
-    if (swipeLive() && G.ty) { ctx.translate(0, G.ty); }
+    if (swY) ctx.translate(0, swY);
     drawVectors(h, st.calc, C.features); G.liveN = (G.liveN || 0) + 1; }
   catch (e) { console.warn('live overlay', e); }
   finally { st.gxLive = false; ctx = baseCtx || ctx; view = saved; } }
@@ -1460,11 +1506,11 @@ function clampK(k) { const v = G.v0 || view; if (v && v.base) { const [lo, hi] =
 /* overscan layer: aerial tiles that are ALREADY cached (parent-tile fallback), dimmed like the far corridor; missing tiles are requested async and only appear in the settled render */
 function gxBuildLayer() { G.ox = Math.round(W * 0.75); G.oy = Math.round(H * 0.75); G.gl = null; }   // v47: gestures redraw the base canvas directly; no CSS-transformed overscan layer
 function gxBegin() { if (G.on) return; G.on = true; st.gx = true; G.key = gxKey(); G.v0 = view ? { sc: view.sc, cu: view.cu, cv: view.cv, base: view.base } : null; G.k = 1; G.tx = G.ty = 0;
-  gxBuildLayer(); const b = $('resetview'); if (b) b.hidden = true; }
+  G.ovR = ovRects(); gxBuildLayer(); const b = $('resetview'); if (b) b.hidden = true; }
 function gxEnd() {
   clearTimeout(G.settleT); clearTimeout(G.wheelT); cancelAnimationFrame(G.raf); G.raf = 0; if (G.animRaf) { cancelAnimationFrame(G.animRaf); G.animRaf = 0; } if (!G.on) return;
   if (G.key === gxKey() && G.v0 && G.v0.base && (Math.abs(G.k - 1) >= 1e-3 || Math.abs(G.tx) >= 0.5 || Math.abs(G.ty) >= 0.5)) applyUV(G.k, G.tx, G.ty, G.v0);
-  const pend = st.gxPend; G.on = false; st.gx = false; st.gxPend = false; st.dragging = false; st.bgKey = ''; G.mode = null;
+  const pend = st.gxPend; G.on = false; st.gx = false; st.gxPend = false; st.dragging = false; st.bgKey = ''; G.mode = null; G.ovR = null;
   if (pend) update(); else draw();                       // ONE sharp render (corridor blur / dim included) ...
   G.k = 1; G.tx = G.ty = 0; G.v0 = null; cv.style.transform = ''; cv.style.willChange = '';   // ... and the transform comes off in the same task, so the browser paints both together
   if (ov) ov.style.transform = ''; if (G.gl) { G.gl.remove(); G.gl.width = G.gl.height = 0; G.gl = null; } renderResetBtn(); }
@@ -1718,5 +1764,5 @@ async function boot() {
   if (!LS.get('onboarded', null)) { if (HAD_SETTINGS) LS.set('onboarded', 1); else openOnboard(0); }   // v14b: quick tour once, on first launch only (returning golfers are never nagged)
   window.__caddie.ready = true;
 }
-Object.defineProperties(window.__caddie, { greensHD: { get: () => ({ loaded: !!GHD, n: GHD ? GHD.n : 0, slug: GHD ? GHD.slug : '', course: CID }) }, trees: { get: () => TREES }, HOLES: { get: () => HOLES } }); Object.assign(window.__caddie, { setHole, setGreenView, open3D, preload: PRE, tiles: TILES, G, bagFrom, openOnboard, resetView, G, lieSlope, greenFeatures, expCost, sampleCost, esFair, esGreen, gfText, airFrac, autoCond, condNow, rain48, airNow, rollFor, setSteep: v => { STEEP = !!v; compute(); update(); }, dispersion, steepInfo, ownership, onOwnFairway, otherHolePen, neighbours, teeExport, treeCheck, trajectory, windNow, isAdmin, applyAllTees, dispLen });
+Object.defineProperties(window.__caddie, { greensHD: { get: () => ({ loaded: !!GHD, n: GHD ? GHD.n : 0, slug: GHD ? GHD.slug : '', course: CID }) }, trees: { get: () => TREES }, HOLES: { get: () => HOLES }, mos: { get: () => MOS.cv ? { z: MOS.z, w: MOS.cv.width, h: MOS.cv.height, n: MOS.n, total: MOS.list.length, ramMB: +((MOS.cv.width * MOS.cv.height * 4) / 1048576).toFixed(2), blurRamMB: MOS.blur ? +((MOS.blur.width * MOS.blur.height * 4) / 1048576).toFixed(2) : 0 } : null } }); Object.assign(window.__caddie, { setHole, setGreenView, open3D, preload: PRE, tiles: TILES, G, bagFrom, openOnboard, resetView, G, lieSlope, greenFeatures, expCost, sampleCost, esFair, esGreen, gfText, airFrac, autoCond, condNow, rain48, airNow, rollFor, setSteep: v => { STEEP = !!v; compute(); update(); }, dispersion, steepInfo, ownership, onOwnFairway, otherHolePen, neighbours, teeExport, treeCheck, trajectory, windNow, isAdmin, applyAllTees, dispLen });
 boot().catch(e => { document.body.insertAdjacentHTML('afterbegin', '<pre style="color:#f88;padding:12px">Load error: ' + e.message + '</pre>'); console.error(e); });
