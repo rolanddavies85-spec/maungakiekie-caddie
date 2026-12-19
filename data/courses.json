@@ -1460,6 +1460,24 @@
     -46.1555,
     168.1489
    ]
+  },
+  {
+   "id": "gemini-golf",
+   "name": "Geminigolf",
+   "short": "Geminigolf",
+   "holes": 9,
+   "course": "data/gemini-golf/course.json",
+   "dem": "data/gemini-golf/dem.bin",
+   "center": [
+    -36.488999,
+    174.680738
+   ],
+   "region": "Auckland",
+   "updatedAt": "2026-12-19T00:37:52Z",
+   "schemaVersion": 1,
+   "rev": "c53fb5c6c3",
+   "bytes": 257351
   }
- ]
+ ],
+ "updatedAt": "2026-12-19T00:37:52Z"
 }
