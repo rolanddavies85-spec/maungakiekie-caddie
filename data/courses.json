@@ -1,6 +1,6 @@
 {
  "schemaVersion": 1,
- "updatedAt": "2026-12-19T09:40:35Z",
+ "updatedAt": "2026-12-19T14:44:15Z",
  "courses": [
   {
    "id": "maungakiekie",
@@ -14,10 +14,10 @@
     174.72635
    ],
    "region": "Auckland",
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:14Z",
    "schemaVersion": 1,
-   "rev": "39a190c1c0",
-   "bytes": 1916854
+   "rev": "3d24089a58",
+   "bytes": 1914442
   },
   {
    "id": "whangamata-titoki",
@@ -31,10 +31,10 @@
     175.86021
    ],
    "region": "Waikato",
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:14Z",
    "schemaVersion": 1,
-   "rev": "f98fca21e4",
-   "bytes": 4606693
+   "rev": "48516479dd",
+   "bytes": 4610547
   },
   {
    "id": "omokoroa",
@@ -48,10 +48,10 @@
     176.0285
    ],
    "region": "Bay of Plenty",
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:14Z",
    "schemaVersion": 1,
-   "rev": "b26621df1d",
-   "bytes": 2316947
+   "rev": "4f1d9de3c8",
+   "bytes": 2320517
   },
   {
    "id": "waitakere",
@@ -65,10 +65,10 @@
     174.5219
    ],
    "region": "Auckland",
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:14Z",
    "schemaVersion": 1,
-   "rev": "0337a6fe88",
-   "bytes": 2233209
+   "rev": "50cbc2b4e5",
+   "bytes": 2237865
   },
   {
    "id": "howick",
@@ -82,10 +82,10 @@
     174.9027
    ],
    "region": "Auckland",
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:14Z",
    "schemaVersion": 1,
-   "rev": "06754c405a",
-   "bytes": 1321776
+   "rev": "e6404edb33",
+   "bytes": 1319408
   },
   {
    "id": "titirangi",
@@ -99,10 +99,10 @@
     174.6874
    ],
    "region": "Auckland",
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:14Z",
    "schemaVersion": 1,
-   "rev": "0db5ee13bb",
-   "bytes": 2614269
+   "rev": "0fef92b4cc",
+   "bytes": 2601776
   },
   {
    "id": "takapuna",
@@ -116,10 +116,10 @@
     174.7478
    ],
    "region": "Auckland",
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:14Z",
    "schemaVersion": 1,
-   "rev": "25f4b6c4b8",
-   "bytes": 1847433
+   "rev": "03b698f204",
+   "bytes": 1853834
   },
   {
    "id": "akarana",
@@ -133,10 +133,10 @@
     174.74
    ],
    "region": "Auckland",
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:14Z",
    "schemaVersion": 1,
-   "rev": "b2ebeafee0",
-   "bytes": 1491944
+   "rev": "46fecc63f9",
+   "bytes": 1498345
   },
   {
    "id": "thames",
@@ -150,10 +150,10 @@
     175.5826
    ],
    "region": "Waikato",
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:14Z",
    "schemaVersion": 1,
-   "rev": "2af1b9d242",
-   "bytes": 2367890
+   "rev": "3697e36d05",
+   "bytes": 2372908
   },
   {
    "id": "huapai",
@@ -167,10 +167,10 @@
     174.5972
    ],
    "region": "Auckland",
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:14Z",
    "schemaVersion": 1,
-   "rev": "e741c9a338",
-   "bytes": 2899381
+   "rev": "b9ee972223",
+   "bytes": 2896348
   },
   {
    "id": "maramarua",
@@ -184,10 +184,10 @@
     175.1658
    ],
    "region": "Waikato",
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:14Z",
    "schemaVersion": 1,
-   "rev": "e6dfeb5d8d",
-   "bytes": 2345285
+   "rev": "d129c99361",
+   "bytes": 2350268
   },
   {
    "id": "waiuku",
@@ -201,10 +201,10 @@
     174.7366
    ],
    "region": "Auckland",
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:14Z",
    "schemaVersion": 1,
-   "rev": "40c84f6643",
-   "bytes": 1428376
+   "rev": "e1eac5c29f",
+   "bytes": 1430577
   },
   {
    "id": "pupuke",
@@ -218,10 +218,10 @@
     174.7514
    ],
    "region": "Auckland",
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:14Z",
    "schemaVersion": 1,
-   "rev": "a4dffe6381",
-   "bytes": 2225877
+   "rev": "5587251799",
+   "bytes": 2230785
   },
   {
    "id": "redwood-park",
@@ -235,10 +235,10 @@
     174.5792
    ],
    "region": "Auckland",
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:14Z",
    "schemaVersion": 1,
-   "rev": "2e1f2fe8a5",
-   "bytes": 2322833
+   "rev": "eab32feeef",
+   "bytes": 2329438
   },
   {
    "id": "chamberlain-park",
@@ -252,10 +252,10 @@
     174.7199
    ],
    "region": "Auckland",
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:14Z",
    "schemaVersion": 1,
-   "rev": "28c83e9bc6",
-   "bytes": 1477075
+   "rev": "94df79174b",
+   "bytes": 1484153
   },
   {
    "id": "whangaparaoa",
@@ -269,10 +269,10 @@
     174.7973
    ],
    "region": "Auckland",
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:14Z",
    "schemaVersion": 1,
-   "rev": "d49380dd76",
-   "bytes": 2451609
+   "rev": "ed84592dd0",
+   "bytes": 2448414
   },
   {
    "id": "gemini-golf",
@@ -286,10 +286,10 @@
     174.680738
    ],
    "region": "Auckland",
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:14Z",
    "schemaVersion": 1,
-   "rev": "b2ef9c67cf",
-   "bytes": 1017028
+   "rev": "d1dbcdd847",
+   "bytes": 1019073
   },
   {
    "id": "bay-of-islands",
@@ -303,10 +303,10 @@
     -35.2255,
     173.9388
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:14Z",
    "schemaVersion": 1,
-   "rev": "919ee98e25",
-   "bytes": 14013216
+   "rev": "f545d28cd1",
+   "bytes": 14016610
   },
   {
    "id": "carrington-estate",
@@ -320,10 +320,10 @@
     -34.8585,
     173.383
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "ec891a6e48",
-   "bytes": 4716713
+   "rev": "df61e4853b",
+   "bytes": 4708706
   },
   {
    "id": "hikurangi",
@@ -337,10 +337,10 @@
     -35.5749,
     174.3066
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "83a95ac3d0",
-   "bytes": 2579599
+   "rev": "b149041812",
+   "bytes": 2583719
   },
   {
    "id": "houhora",
@@ -354,10 +354,10 @@
     -34.7742,
     173.0804
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "83ab4fef48",
-   "bytes": 1274947
+   "rev": "5eaa1f50aa",
+   "bytes": 1278812
   },
   {
    "id": "kaikohe",
@@ -371,10 +371,10 @@
     -35.3945,
     173.8431
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "d33896ac26",
-   "bytes": 1645987
+   "rev": "2db5278a9a",
+   "bytes": 1650965
   },
   {
    "id": "kaitaia",
@@ -388,10 +388,10 @@
     -35.1537,
     173.1616
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "8eb32a4584",
-   "bytes": 2160915
+   "rev": "3a0122aae5",
+   "bytes": 2167146
   },
   {
    "id": "mangawhai",
@@ -405,10 +405,10 @@
     -36.0971,
     174.5818
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "3ad2fa1e6e",
-   "bytes": 1649057
+   "rev": "b1ba1520dd",
+   "bytes": 1652681
   },
   {
    "id": "northern-wairoa",
@@ -422,10 +422,10 @@
     -35.9551,
     173.7572
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "b8a9356420",
-   "bytes": 2091583
+   "rev": "2f07f0741f",
+   "bytes": 2096703
   },
   {
    "id": "northland",
@@ -439,10 +439,10 @@
     -35.6712,
     174.2785
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "2098d8d300",
-   "bytes": 2986737
+   "rev": "d17803a2a5",
+   "bytes": 2990453
   },
   {
    "id": "okaihau",
@@ -456,10 +456,10 @@
     -35.2831,
     173.8315
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "a37cd80088",
-   "bytes": 1080244
+   "rev": "cbf12b493a",
+   "bytes": 1081966
   },
   {
    "id": "pines",
@@ -473,10 +473,10 @@
     -35.7815,
     174.4276
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "e5ec0127ad",
-   "bytes": 1705972
+   "rev": "3072b8843f",
+   "bytes": 1710066
   },
   {
    "id": "rawene",
@@ -490,10 +490,10 @@
     -35.4116,
     173.514
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "8f56cfd73f",
-   "bytes": 1066575
+   "rev": "41cf22ff7a",
+   "bytes": 1067836
   },
   {
    "id": "sherwood-park",
@@ -507,10 +507,10 @@
     -35.7376,
     174.2477
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "8141d3a824",
-   "bytes": 1499403
+   "rev": "ccffd344f1",
+   "bytes": 1502337
   },
   {
    "id": "tara-iti",
@@ -524,10 +524,10 @@
     -36.1259,
     174.6181
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "728c323d6c",
-   "bytes": 5619287
+   "rev": "34e55cdc24",
+   "bytes": 5607442
   },
   {
    "id": "waipu",
@@ -541,10 +541,10 @@
     -35.9457,
     174.4602
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "6893756674",
-   "bytes": 1667992
+   "rev": "9c22753bea",
+   "bytes": 1673438
   },
   {
    "id": "waitangi",
@@ -558,10 +558,10 @@
     -35.2635,
     174.0775
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "01ac5b9fbb",
-   "bytes": 2646327
+   "rev": "bcb159c383",
+   "bytes": 2651857
   },
   {
    "id": "whangarei",
@@ -575,10 +575,10 @@
     -35.6857,
     174.3155
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "b90cb6042f",
-   "bytes": 2561127
+   "rev": "3a6fe16852",
+   "bytes": 2563977
   },
   {
    "id": "whangaroa",
@@ -592,10 +592,10 @@
     -35.0323,
     173.6443
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "2822712f66",
-   "bytes": 2002824
+   "rev": "32be21e155",
+   "bytes": 2008032
   },
   {
    "id": "clarks-beach",
@@ -609,10 +609,10 @@
     -37.1399,
     174.698
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "1463822ca0",
-   "bytes": 2852053
+   "rev": "9b886dd232",
+   "bytes": 2851648
   },
   {
    "id": "great-barrier-island",
@@ -626,10 +626,10 @@
     -36.2346,
     175.442
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "6e89bc9750",
-   "bytes": 891082
+   "rev": "27f8ff1cff",
+   "bytes": 892875
   },
   {
    "id": "helensville",
@@ -643,10 +643,10 @@
     -36.642,
     174.5152
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "f0ea34de71",
-   "bytes": 1863176
+   "rev": "bfb71f3fc3",
+   "bytes": 1867727
   },
   {
    "id": "mercury-bay",
@@ -660,10 +660,10 @@
     -36.8313,
     175.6675
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "c021da2ba4",
-   "bytes": 1811430
+   "rev": "08ebb9bf9f",
+   "bytes": 1816266
   },
   {
    "id": "muriwai",
@@ -677,10 +677,10 @@
     -36.8187,
     174.4257
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "52c022a9e2",
-   "bytes": 3953957
+   "rev": "01e65b5183",
+   "bytes": 3947733
   },
   {
    "id": "north-shore",
@@ -694,10 +694,10 @@
     -36.7456,
     174.685
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "c93d72081d",
-   "bytes": 2746798
+   "rev": "c58c613c70",
+   "bytes": 2755576
   },
   {
    "id": "pakuranga",
@@ -711,10 +711,10 @@
     -36.917,
     174.9078
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "cd3c7e08f1",
-   "bytes": 1368675
+   "rev": "ee9a5df421",
+   "bytes": 1374244
   },
   {
    "id": "pukekohe",
@@ -728,10 +728,10 @@
     -37.133,
     174.8819
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "552d9ba3ad",
-   "bytes": 2275113
+   "rev": "c40a7ef3e7",
+   "bytes": 2273641
   },
   {
    "id": "remuera",
@@ -745,10 +745,10 @@
     -36.8822,
     174.8327
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "a6403c5545",
-   "bytes": 3280481
+   "rev": "b2060ce561",
+   "bytes": 3284686
   },
   {
    "id": "rnzaf",
@@ -762,10 +762,10 @@
     -36.7916,
     174.6336
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "7f0d4661b2",
-   "bytes": 4073525
+   "rev": "1e0d729601",
+   "bytes": 4078763
   },
   {
    "id": "rydges-formosa-golf-resort",
@@ -779,10 +779,10 @@
     -36.8977,
     174.9977
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "fa4d925832",
-   "bytes": 6264870
+   "rev": "55ede430bc",
+   "bytes": 6272203
   },
   {
    "id": "south-head",
@@ -796,10 +796,10 @@
     -36.5593,
     174.3203
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "b785f29635",
-   "bytes": 1835825
+   "rev": "0216018f1b",
+   "bytes": 1840281
   },
   {
    "id": "tapora",
@@ -813,10 +813,10 @@
     -36.3657,
     174.2757
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "03a03de480",
-   "bytes": 964860
+   "rev": "d9b031ca0f",
+   "bytes": 966095
   },
   {
    "id": "wainui",
@@ -830,10 +830,10 @@
     -36.6114,
     174.625
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "8d6cd37217",
-   "bytes": 3510700
+   "rev": "f40bc876ad",
+   "bytes": 3498969
   },
   {
    "id": "warkworth",
@@ -847,10 +847,10 @@
     -36.3807,
     174.6738
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "755ae0543d",
-   "bytes": 1378233
+   "rev": "6ee9cc16b2",
+   "bytes": 1380787
   },
   {
    "id": "wellsford",
@@ -864,10 +864,10 @@
     -36.3112,
     174.5349
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "b31e6b470a",
-   "bytes": 1535978
+   "rev": "b1b6d22743",
+   "bytes": 1540363
   },
   {
    "id": "whitford-park",
@@ -881,10 +881,10 @@
     -36.9534,
     174.971
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "28fc92b362",
-   "bytes": 3271328
+   "rev": "25785cab57",
+   "bytes": 3274511
   },
   {
    "id": "windross-farm",
@@ -898,10 +898,10 @@
     -37.0203,
     174.9667
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "b594a027fc",
-   "bytes": 2542214
+   "rev": "9520dc3d62",
+   "bytes": 2545474
   },
   {
    "id": "cape-turnagain",
@@ -915,10 +915,10 @@
     -40.495,
     176.5576
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "664e361804",
-   "bytes": 3969726
+   "rev": "7d708baa71",
+   "bytes": 3971915
   },
   {
    "id": "hamilton",
@@ -932,10 +932,10 @@
     -37.7516,
     175.2617
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "8439e96de2",
-   "bytes": 1862101
+   "rev": "2d291c8229",
+   "bytes": 1858893
   },
   {
    "id": "hauraki",
@@ -949,10 +949,10 @@
     -37.2938,
     175.3769
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "c573420392",
-   "bytes": 1621394
+   "rev": "8c921694ed",
+   "bytes": 1624439
   },
   {
    "id": "huntly",
@@ -966,10 +966,10 @@
     -37.4977,
     175.1509
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "4033305dfe",
-   "bytes": 2264947
+   "rev": "685d3d0a3f",
+   "bytes": 2270304
   },
   {
    "id": "lakes-resort",
@@ -983,10 +983,10 @@
     -37.0659,
     175.8352
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "281335a23e",
-   "bytes": 2782440
+   "rev": "bb02a08700",
+   "bytes": 2785957
   },
   {
    "id": "matamata",
@@ -1000,10 +1000,10 @@
     -37.7865,
     175.8349
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "a2b3d9c285",
-   "bytes": 2611750
+   "rev": "c10d4f2186",
+   "bytes": 2613528
   },
   {
    "id": "morrinsville",
@@ -1017,10 +1017,10 @@
     -37.6389,
     175.539
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "dbbfcde37c",
-   "bytes": 1638713
+   "rev": "1f201803c1",
+   "bytes": 1643830
   },
   {
    "id": "ngaruawahia",
@@ -1034,10 +1034,10 @@
     -37.6855,
     175.1775
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "a0abb4bdc3",
-   "bytes": 1963885
+   "rev": "262cc1157d",
+   "bytes": 1968889
   },
   {
    "id": "okoroire",
@@ -1051,10 +1051,10 @@
     -37.9539,
     175.8067
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "f15aa096b8",
-   "bytes": 726468
+   "rev": "5d90e479c0",
+   "bytes": 729186
   },
   {
    "id": "onewhero",
@@ -1068,10 +1068,10 @@
     -37.3544,
     174.9872
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "df5920db7f",
-   "bytes": 1153060
+   "rev": "7b4fb7d27b",
+   "bytes": 1159742
   },
   {
    "id": "paeroa",
@@ -1085,10 +1085,10 @@
     -37.4282,
     175.6851
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "c9ebeb3a0c",
-   "bytes": 1548448
+   "rev": "6ebab56c63",
+   "bytes": 1552627
   },
   {
    "id": "piopio-aria",
@@ -1102,10 +1102,10 @@
     -38.4443,
     175.0531
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "c9bafc876c",
-   "bytes": 2414610
+   "rev": "b13f4af019",
+   "bytes": 2418576
   },
   {
    "id": "pirongia",
@@ -1119,10 +1119,10 @@
     -37.9788,
     175.1969
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "8177b083fd",
-   "bytes": 1577154
+   "rev": "338b363b16",
+   "bytes": 1579267
   },
   {
    "id": "pongaroa",
@@ -1136,10 +1136,10 @@
     -40.5412,
     176.1779
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "c0344b7458",
-   "bytes": 1213543
+   "rev": "2892d752e4",
+   "bytes": 1215701
   },
   {
    "id": "purangi",
@@ -1153,10 +1153,10 @@
     -36.8749,
     175.7653
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "1c531d1770",
-   "bytes": 964492
+   "rev": "1d57cd1b66",
+   "bytes": 966412
   },
   {
    "id": "putaruru",
@@ -1170,10 +1170,10 @@
     -38.0664,
     175.7779
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "588851b6da",
-   "bytes": 2277196
+   "rev": "e528646eb1",
+   "bytes": 2279671
   },
   {
    "id": "raglan",
@@ -1187,10 +1187,10 @@
     -37.8174,
     174.8585
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "a02800f353",
-   "bytes": 1900516
+   "rev": "7c5940f518",
+   "bytes": 1902506
   },
   {
    "id": "stewart-alexander",
@@ -1204,10 +1204,10 @@
     -38.0326,
     175.2688
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "ec457eab31",
-   "bytes": 1419627
+   "rev": "e8dabdf95b",
+   "bytes": 1422990
   },
   {
    "id": "tahuna",
@@ -1221,10 +1221,10 @@
     -37.5058,
     175.492
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "369d2a2361",
-   "bytes": 1201721
+   "rev": "68597d2890",
+   "bytes": 1205380
   },
   {
    "id": "tairua",
@@ -1238,10 +1238,10 @@
     -36.9969,
     175.8431
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "1758afa561",
-   "bytes": 2616972
+   "rev": "a5cfe6a42f",
+   "bytes": 2621660
   },
   {
    "id": "taumarunui",
@@ -1255,10 +1255,10 @@
     -38.8637,
     175.2544
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "f31ab0751d",
-   "bytes": 1574396
+   "rev": "bf28f82d9f",
+   "bytes": 1581212
   },
   {
    "id": "taupo",
@@ -1272,10 +1272,10 @@
     -38.6778,
     176.103
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "a2377d0530",
-   "bytes": 4189981
+   "rev": "756910b336",
+   "bytes": 4177217
   },
   {
    "id": "te-aroha",
@@ -1289,10 +1289,10 @@
     -37.5222,
     175.7097
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "4c25f83f58",
-   "bytes": 1112561
+   "rev": "bd89b3eabd",
+   "bytes": 1116124
   },
   {
    "id": "te-awamutu",
@@ -1306,10 +1306,10 @@
     -38.0276,
     175.3399
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "244d3d4ba7",
-   "bytes": 1725482
+   "rev": "6b383318fc",
+   "bytes": 1727460
   },
   {
    "id": "te-kowhai",
@@ -1323,10 +1323,10 @@
     -37.7952,
     175.1577
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "3214432f43",
-   "bytes": 603600
+   "rev": "326a554046",
+   "bytes": 604979
   },
   {
    "id": "the-kinloch-club",
@@ -1340,10 +1340,10 @@
     -38.6533,
     175.9348
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "32191dd23d",
-   "bytes": 6556029
+   "rev": "b7cf76bef5",
+   "bytes": 6561659
   },
   {
    "id": "tirau",
@@ -1357,10 +1357,10 @@
     -37.9714,
     175.7495
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "33c72d15cd",
-   "bytes": 1251147
+   "rev": "3c20b05cf7",
+   "bytes": 1255172
   },
   {
    "id": "tokoroa",
@@ -1374,10 +1374,10 @@
     -38.2871,
     175.9115
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "146b333590",
-   "bytes": 2261355
+   "rev": "f0dcfd53d9",
+   "bytes": 2265425
   },
   {
    "id": "waihi",
@@ -1391,10 +1391,10 @@
     -37.4477,
     175.8637
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "4cf9c9d7e0",
-   "bytes": 2182836
+   "rev": "40c719aef1",
+   "bytes": 2187551
   },
   {
    "id": "waikare",
@@ -1408,10 +1408,10 @@
     -37.3967,
     175.1533
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "8b1a77269e",
-   "bytes": 1239190
+   "rev": "f101a7aee6",
+   "bytes": 1243367
   },
   {
    "id": "wairakei-9-hole",
@@ -1425,10 +1425,10 @@
     -38.6359,
     176.0821
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "0d64509bc6",
-   "bytes": 5120700
+   "rev": "c687f2dd3d",
+   "bytes": 5102857
   },
   {
    "id": "wairakei-international",
@@ -1442,10 +1442,10 @@
     -38.637,
     176.0816
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "97c7762d63",
-   "bytes": 5200368
+   "rev": "fbe3a8cf07",
+   "bytes": 5178690
   },
   {
    "id": "waiterimu",
@@ -1459,10 +1459,10 @@
     -37.4679,
     175.3014
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "8af9af1325",
-   "bytes": 1163868
+   "rev": "19911f76d3",
+   "bytes": 1166197
   },
   {
    "id": "waitomo",
@@ -1476,10 +1476,10 @@
     -38.2285,
     175.1823
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "de5294d2e7",
-   "bytes": 1468584
+   "rev": "55cfe0445c",
+   "bytes": 1475092
   },
   {
    "id": "walton",
@@ -1493,10 +1493,10 @@
     -37.7451,
     175.6716
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "c43b43e9f8",
-   "bytes": 1832685
+   "rev": "8895079418",
+   "bytes": 1836528
   },
   {
    "id": "arikikapakapa",
@@ -1510,10 +1510,10 @@
     -38.1571,
     176.2406
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "1195765a44",
-   "bytes": 3947990
+   "rev": "0025a4b8ab",
+   "bytes": 3943919
   },
   {
    "id": "fairview-estate",
@@ -1527,10 +1527,10 @@
     -37.5927,
     175.9184
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "995d284825",
-   "bytes": 3245266
+   "rev": "f0523f93df",
+   "bytes": 3245775
   },
   {
    "id": "hamurana",
@@ -1544,10 +1544,10 @@
     -38.0327,
     176.2539
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "e202685f3b",
-   "bytes": 856267
+   "rev": "9d467b7500",
+   "bytes": 858280
   },
   {
    "id": "kawerau",
@@ -1561,10 +1561,10 @@
     -38.1086,
     176.6964
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "8bafd264e5",
-   "bytes": 1971040
+   "rev": "287ee9d367",
+   "bytes": 1973190
   },
   {
    "id": "lake-view",
@@ -1578,10 +1578,10 @@
     -38.0685,
     176.1512
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "5bd6fb789b",
-   "bytes": 1888077
+   "rev": "71ab3a396e",
+   "bytes": 1891976
   },
   {
    "id": "mount-maunganui",
@@ -1595,10 +1595,10 @@
     -37.6694,
     176.2168
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "e08024df77",
-   "bytes": 4693574
+   "rev": "31b4393bb8",
+   "bytes": 4700686
   },
   {
    "id": "omanu",
@@ -1612,10 +1612,10 @@
     -37.6694,
     176.2168
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "e4e32216b9",
-   "bytes": 4693762
+   "rev": "16ff4720be",
+   "bytes": 4681067
   },
   {
    "id": "reporoa",
@@ -1629,10 +1629,10 @@
     -38.5009,
     176.3624
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "01913897da",
-   "bytes": 1783920
+   "rev": "b0c5d61d94",
+   "bytes": 1786888
   },
   {
    "id": "tauranga",
@@ -1646,10 +1646,10 @@
     -37.729,
     176.1223
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "cd5427df58",
-   "bytes": 2412108
+   "rev": "35d8d53ccf",
+   "bytes": 2405461
   },
   {
    "id": "te-puke",
@@ -1663,10 +1663,10 @@
     -37.8011,
     176.4055
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "f5759842ef",
-   "bytes": 1613292
+   "rev": "61213530b9",
+   "bytes": 1614918
   },
   {
    "id": "te-teko",
@@ -1680,10 +1680,10 @@
     -38.056,
     176.7978
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "b56611d481",
-   "bytes": 1055838
+   "rev": "66945f809b",
+   "bytes": 1058392
   },
   {
    "id": "whakatane",
@@ -1697,10 +1697,10 @@
     -37.9269,
     176.9364
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "53b9bd020d",
-   "bytes": 1777192
+   "rev": "9f331e04cc",
+   "bytes": 1780328
   },
   {
    "id": "ohope-beach",
@@ -1714,10 +1714,10 @@
     -37.9878,
     177.1321
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "3ead581254",
-   "bytes": 1891951
+   "rev": "770b7f6a09",
+   "bytes": 1901114
   },
   {
    "id": "opotiki",
@@ -1731,10 +1731,10 @@
     -38.0132,
     177.2655
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "8172fd3b7b",
-   "bytes": 1417543
+   "rev": "b76f982abb",
+   "bytes": 1420573
   },
   {
    "id": "awatoto-golf-public-course",
@@ -1748,10 +1748,10 @@
     -39.5335,
     176.9125
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "a326376982",
-   "bytes": 1607313
+   "rev": "631f66ecf6",
+   "bytes": 1608849
   },
   {
    "id": "cape-kidnappers",
@@ -1765,10 +1765,10 @@
     -39.6526,
     177.0431
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "ef8d5a3464",
-   "bytes": 5602815
+   "rev": "e721aac63e",
+   "bytes": 5580075
   },
   {
    "id": "gisborne-park",
@@ -1782,10 +1782,10 @@
     -38.6523,
     177.9849
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "8270f0f48f",
-   "bytes": 1462335
+   "rev": "74a2d6b118",
+   "bytes": 1466028
   },
   {
    "id": "hastings",
@@ -1799,10 +1799,10 @@
     -39.6443,
     176.7717
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "58107654ca",
-   "bytes": 5425160
+   "rev": "83fbf4c64d",
+   "bytes": 5413941
   },
   {
    "id": "hawke-s-bay",
@@ -1816,10 +1816,10 @@
     -39.6401,
     176.7708
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "c4fd2dcd87",
-   "bytes": 4635409
+   "rev": "74dcd68b4a",
+   "bytes": 4624435
   },
   {
    "id": "napier",
@@ -1833,10 +1833,10 @@
     -39.559,
     176.832
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "e4d4877573",
-   "bytes": 2780649
+   "rev": "f08912e3db",
+   "bytes": 2784102
   },
   {
    "id": "onga-onga",
@@ -1850,10 +1850,10 @@
     -39.9192,
     176.4014
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "9ba66b7462",
-   "bytes": 1127164
+   "rev": "d5439e21bd",
+   "bytes": 1130283
   },
   {
    "id": "patutahi",
@@ -1867,10 +1867,10 @@
     -38.6395,
     177.9106
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "ac2c875643",
-   "bytes": 1047832
+   "rev": "5d6ba5ef32",
+   "bytes": 1049584
   },
   {
    "id": "poverty-bay",
@@ -1884,10 +1884,10 @@
     -38.6688,
     177.9904
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "03fb2e15c4",
-   "bytes": 2178827
+   "rev": "c9bdfee55c",
+   "bytes": 2184552
   },
   {
    "id": "apiti",
@@ -1901,10 +1901,10 @@
     -39.9429,
     175.9085
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "d127963023",
-   "bytes": 1170571
+   "rev": "bc27b4046c",
+   "bytes": 1172112
   },
   {
    "id": "castlecliff",
@@ -1918,10 +1918,10 @@
     -39.9243,
     174.9727
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "7a541c89cd",
-   "bytes": 3195201
+   "rev": "1ceb8c7837",
+   "bytes": 3191793
   },
   {
    "id": "dannevirke",
@@ -1935,10 +1935,10 @@
     -40.2248,
     176.064
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "b007ccdbbf",
-   "bytes": 3216856
+   "rev": "e19d82baee",
+   "bytes": 3222566
   },
   {
    "id": "foxton",
@@ -1952,10 +1952,10 @@
     -40.4519,
     175.2886
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "ad0d04bcd6",
-   "bytes": 1767359
+   "rev": "4b957ce2d9",
+   "bytes": 1773164
   },
   {
    "id": "hawkestone",
@@ -1969,10 +1969,10 @@
     -40.118,
     175.4361
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "e7ac8e574e",
-   "bytes": 1751040
+   "rev": "3804519838",
+   "bytes": 1753573
   },
   {
    "id": "inglewood",
@@ -1986,10 +1986,10 @@
     -39.1699,
     174.1665
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "08b2502c09",
-   "bytes": 1084185
+   "rev": "5cca31604b",
+   "bytes": 1087736
   },
   {
    "id": "kaitake",
@@ -2003,10 +2003,10 @@
     -39.1276,
     173.9435
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "bdc05cbf5a",
-   "bytes": 1559618
+   "rev": "40717fcb2f",
+   "bytes": 1562147
   },
   {
    "id": "levin",
@@ -2020,10 +2020,10 @@
     -40.5963,
     175.2415
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "df6b12ee1a",
-   "bytes": 2474417
+   "rev": "d588979af6",
+   "bytes": 2474520
   },
   {
    "id": "linton",
@@ -2037,10 +2037,10 @@
     -40.3986,
     175.5799
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "f1fa71ad42",
-   "bytes": 2910095
+   "rev": "8e3c7d54b5",
+   "bytes": 2912899
   },
   {
    "id": "manaia",
@@ -2054,10 +2054,10 @@
     -39.5479,
     174.1389
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "c547e6c86f",
-   "bytes": 2024040
+   "rev": "bd9486bb4e",
+   "bytes": 2029217
   },
   {
    "id": "manawatu",
@@ -2071,10 +2071,10 @@
     -40.3718,
     175.6349
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "b48ef975f5",
-   "bytes": 2009259
+   "rev": "d5211a1f59",
+   "bytes": 2003653
   },
   {
    "id": "manukorihi",
@@ -2088,10 +2088,10 @@
     -39.0115,
     174.2672
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "58e084d6ed",
-   "bytes": 1774853
+   "rev": "5dba3883af",
+   "bytes": 1777667
   },
   {
    "id": "marton",
@@ -2105,10 +2105,10 @@
     -40.1306,
     175.293
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "bebfce517b",
-   "bytes": 2271701
+   "rev": "201b622a37",
+   "bytes": 2277640
   },
   {
    "id": "opunake",
@@ -2122,10 +2122,10 @@
     -39.4253,
     173.8569
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "a2172c76d9",
-   "bytes": 1927844
+   "rev": "e59ccf7756",
+   "bytes": 1934308
   },
   {
    "id": "pahiatua",
@@ -2139,10 +2139,10 @@
     -40.4111,
     175.8703
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "6548eb15f8",
-   "bytes": 2307415
+   "rev": "86f90ff3ea",
+   "bytes": 2312181
   },
   {
    "id": "palmerston-north",
@@ -2156,10 +2156,10 @@
     -40.3522,
     175.6435
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "35084d1d8a",
-   "bytes": 2390908
+   "rev": "ae49d0fe7f",
+   "bytes": 2390783
   },
   {
    "id": "pungarehu",
@@ -2173,10 +2173,10 @@
     -39.2929,
     173.8004
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "1b7a260634",
-   "bytes": 1101428
+   "rev": "cdc10b2d79",
+   "bytes": 1106738
   },
   {
    "id": "rangatira",
@@ -2190,10 +2190,10 @@
     -39.8878,
     175.6715
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "9ec3800e64",
-   "bytes": 2473835
+   "rev": "fb6a3fe918",
+   "bytes": 2479921
   },
   {
    "id": "rangitikei",
@@ -2207,10 +2207,10 @@
     -40.1933,
     175.3316
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "ccd4e32a6b",
-   "bytes": 1926478
+   "rev": "2dbc2af2fe",
+   "bytes": 1928448
   },
   {
    "id": "stratford",
@@ -2224,10 +2224,10 @@
     -39.325,
     174.2975
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "c6fb0abed4",
-   "bytes": 1318664
+   "rev": "565640f0ce",
+   "bytes": 1322951
   },
   {
    "id": "tawhero",
@@ -2241,10 +2241,10 @@
     -39.9374,
     175.0225
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "ba1e479d32",
-   "bytes": 699556
+   "rev": "2c1e9482b7",
+   "bytes": 701906
   },
   {
    "id": "te-ngutu",
@@ -2258,10 +2258,10 @@
     -39.5283,
     174.2616
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "714cb91ed6",
-   "bytes": 1693343
+   "rev": "38b28122de",
+   "bytes": 1695181
   },
   {
    "id": "turangi",
@@ -2275,10 +2275,10 @@
     -39.0097,
     175.8006
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "693354131e",
-   "bytes": 1950767
+   "rev": "3515ff2533",
+   "bytes": 1958052
   },
   {
    "id": "waimarino",
@@ -2292,10 +2292,10 @@
     -39.4256,
     175.3483
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "586303ac57",
-   "bytes": 1287442
+   "rev": "f0ee034f2d",
+   "bytes": 1291223
   },
   {
    "id": "wanganui",
@@ -2309,10 +2309,10 @@
     -39.9211,
     175.0003
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "42177d77be",
-   "bytes": 2954271
+   "rev": "3665cfaaa5",
+   "bytes": 2943942
   },
   {
    "id": "waverley",
@@ -2326,10 +2326,10 @@
     -39.7824,
     174.6128
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "3d658a0bf5",
-   "bytes": 3640450
+   "rev": "967badfbe5",
+   "bytes": 3644706
   },
   {
    "id": "westown",
@@ -2343,10 +2343,10 @@
     -39.1307,
     174.0853
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "bcf9d08b32",
-   "bytes": 1526694
+   "rev": "4aded7b169",
+   "bytes": 1531391
   },
   {
    "id": "berhampore-municipal",
@@ -2360,10 +2360,10 @@
     -41.3256,
     174.7729
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "0a912bdcc4",
-   "bytes": 1818132
+   "rev": "29da7f63f0",
+   "bytes": 1820999
   },
   {
    "id": "boulcott-s-farm-heritage",
@@ -2377,10 +2377,10 @@
     -41.1975,
     174.9263
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "358c7c955c",
-   "bytes": 2433168
+   "rev": "36517948f8",
+   "bytes": 2429261
   },
   {
    "id": "carterton",
@@ -2394,10 +2394,10 @@
     -40.9992,
     175.5407
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "8ec55d7977",
-   "bytes": 1922170
+   "rev": "35b71f771b",
+   "bytes": 1923855
   },
   {
    "id": "hutt-park",
@@ -2411,10 +2411,10 @@
     -41.2277,
     174.8968
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "5f48ac0e70",
-   "bytes": 2953272
+   "rev": "be154765c7",
+   "bytes": 2955746
   },
   {
    "id": "karori",
@@ -2428,10 +2428,10 @@
     -41.2898,
     174.6861
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "d2db5c804d",
-   "bytes": 2194124
+   "rev": "20c8071bc3",
+   "bytes": 2197715
   },
   {
    "id": "manor-park-golf-sanctuary",
@@ -2445,10 +2445,10 @@
     -41.1551,
     174.9832
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "ea6ce0dc60",
-   "bytes": 6164424
+   "rev": "5a28f32537",
+   "bytes": 6169386
   },
   {
    "id": "martinborough",
@@ -2462,10 +2462,10 @@
     -41.228,
     175.475
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "fb1c34372e",
-   "bytes": 1611474
+   "rev": "cc0a60a518",
+   "bytes": 1616306
   },
   {
    "id": "masterton",
@@ -2479,10 +2479,10 @@
     -40.9322,
     175.6831
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "9b512cbc57",
-   "bytes": 1587975
+   "rev": "eab75d7d1c",
+   "bytes": 1589892
   },
   {
    "id": "new-judgeford",
@@ -2496,10 +2496,10 @@
     -41.1202,
     174.9429
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "117003ee6c",
-   "bytes": 2081394
+   "rev": "36838cb97d",
+   "bytes": 2084122
   },
   {
    "id": "paraparaumu-beach",
@@ -2513,10 +2513,10 @@
     -40.8898,
     174.9888
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "fd27021fb6",
-   "bytes": 2386661
+   "rev": "42b4a52029",
+   "bytes": 2381331
   },
   {
    "id": "riversdale-beach",
@@ -2547,10 +2547,10 @@
     -41.1355,
     175.0213
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "2c6e11de94",
-   "bytes": 3871753
+   "rev": "3386a9b5fa",
+   "bytes": 3844085
   },
   {
    "id": "te-marua",
@@ -2564,10 +2564,10 @@
     -41.0884,
     175.1314
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "67bc32ce59",
-   "bytes": 3970261
+   "rev": "9cea068cb9",
+   "bytes": 3974368
   },
   {
    "id": "the-morgans",
@@ -2581,10 +2581,10 @@
     -41.0812,
     174.9361
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "ca0def30ae",
-   "bytes": 998373
+   "rev": "1a1a832f51",
+   "bytes": 999741
   },
   {
    "id": "titahi-bay",
@@ -2598,10 +2598,10 @@
     -41.0986,
     174.849
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "36a6f93d5f",
-   "bytes": 1269188
+   "rev": "595ccc8c1e",
+   "bytes": 1270685
   },
   {
    "id": "trentham-camp",
@@ -2615,10 +2615,10 @@
     -41.1469,
     175.0436
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "7d300bf45d",
-   "bytes": 1660751
+   "rev": "da230d6b97",
+   "bytes": 1666777
   },
   {
    "id": "waikanae",
@@ -2632,10 +2632,10 @@
     -40.8625,
     175.0341
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "3cf767527e",
-   "bytes": 2030691
+   "rev": "ba8e079d3e",
+   "bytes": 2034771
   },
   {
    "id": "wainuiomata",
@@ -2649,10 +2649,10 @@
     -41.3033,
     174.9358
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "979463e780",
-   "bytes": 2686104
+   "rev": "7c0e2b5642",
+   "bytes": 2686864
   },
   {
    "id": "otaki",
@@ -2666,10 +2666,10 @@
     -40.7361,
     175.1406
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "b0f14f6c6e",
-   "bytes": 1574285
+   "rev": "a57475ae9b",
+   "bytes": 1579221
   },
   {
    "id": "awatere",
@@ -2683,10 +2683,10 @@
     -41.663,
     174.0735
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "66103a1440",
-   "bytes": 818337
+   "rev": "5f129cdd93",
+   "bytes": 820697
   },
   {
    "id": "golden-downs",
@@ -2700,10 +2700,10 @@
     -41.4896,
     172.8507
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "31f8c7ed2f",
-   "bytes": 1673820
+   "rev": "95bcc1ca0e",
+   "bytes": 1677024
   },
   {
    "id": "greenacres",
@@ -2717,10 +2717,10 @@
     -41.289,
     173.1494
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "ec2eb2893d",
-   "bytes": 3482444
+   "rev": "e9017a33f6",
+   "bytes": 3488101
   },
   {
    "id": "marlborough",
@@ -2734,10 +2734,10 @@
     -41.5385,
     173.8774
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "510035f1bb",
-   "bytes": 3980786
+   "rev": "4229089996",
+   "bytes": 3983245
   },
   {
    "id": "motueka",
@@ -2751,10 +2751,10 @@
     -41.1125,
     173.0255
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "fce45c6bbc",
-   "bytes": 1380590
+   "rev": "a9f5ace0fb",
+   "bytes": 1383166
   },
   {
    "id": "nelson",
@@ -2768,10 +2768,10 @@
     -41.2898,
     173.2294
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "efa156c897",
-   "bytes": 2215842
+   "rev": "983a3f19a5",
+   "bytes": 2220832
   },
   {
    "id": "nopera",
@@ -2785,10 +2785,10 @@
     -41.1709,
     173.9683
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "b9ee16098f",
-   "bytes": 364188
+   "rev": "31d642a61f",
+   "bytes": 365663
   },
   {
    "id": "tasman",
@@ -2802,10 +2802,10 @@
     -41.1947,
     173.0665
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "44eb386e0f",
-   "bytes": 802171
+   "rev": "ce545141c2",
+   "bytes": 804058
   },
   {
    "id": "waahi-taakaro",
@@ -2819,10 +2819,10 @@
     -41.2804,
     173.3285
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "d1a437bf30",
-   "bytes": 3519514
+   "rev": "0bdcb8dbc3",
+   "bytes": 3524576
   },
   {
    "id": "akaroa",
@@ -2836,10 +2836,10 @@
     -43.7464,
     172.9289
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "33795c10b4",
-   "bytes": 1321961
+   "rev": "f7d5d9c6d0",
+   "bytes": 1325240
   },
   {
    "id": "amberley",
@@ -2853,10 +2853,10 @@
     -43.1594,
     172.7881
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "314875b78e",
-   "bytes": 2486489
+   "rev": "d79939b1c1",
+   "bytes": 2488881
   },
   {
    "id": "ashburton",
@@ -2870,10 +2870,10 @@
     -43.8799,
     171.7715
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "7a2677805a",
-   "bytes": 2425869
+   "rev": "2ec25494d6",
+   "bytes": 2420533
   },
   {
    "id": "avondale",
@@ -2887,10 +2887,10 @@
     -43.507,
     172.6949
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "2c6f295918",
-   "bytes": 1315235
+   "rev": "c43cbb5351",
+   "bytes": 1324307
   },
   {
    "id": "bottle-lake",
@@ -2904,10 +2904,10 @@
     -43.4646,
     172.6738
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "2d3ffb72f1",
-   "bytes": 2951304
+   "rev": "9e9b319cd3",
+   "bytes": 2954260
   },
   {
    "id": "burnham",
@@ -2921,10 +2921,10 @@
     -43.6088,
     172.3184
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "3761d4fb93",
-   "bytes": 1854386
+   "rev": "5363ee12b8",
+   "bytes": 1856711
   },
   {
    "id": "christchurch",
@@ -2938,10 +2938,10 @@
     -43.4975,
     172.6693
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "36742f267f",
-   "bytes": 5028541
+   "rev": "46e7979b94",
+   "bytes": 5027235
   },
   {
    "id": "clearwater",
@@ -2955,10 +2955,10 @@
     -43.447,
     172.5929
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "6057b93a52",
-   "bytes": 6438588
+   "rev": "d5e602ecbb",
+   "bytes": 6438457
   },
   {
    "id": "coringa",
@@ -2972,10 +2972,10 @@
     -43.4612,
     172.4819
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "de4a3eb568",
-   "bytes": 3667241
+   "rev": "61b4706c9b",
+   "bytes": 3652880
   },
   {
    "id": "ellesmere",
@@ -2989,10 +2989,10 @@
     -43.7728,
     172.2487
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "75c98f6bfb",
-   "bytes": 2042920
+   "rev": "9a0fc7f9fb",
+   "bytes": 2044562
   },
   {
    "id": "fairlie",
@@ -3006,10 +3006,10 @@
     -44.1039,
     170.8354
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "0af4bec449",
-   "bytes": 1566408
+   "rev": "c1bd3ef922",
+   "bytes": 1567284
   },
   {
    "id": "ferrymead",
@@ -3023,10 +3023,10 @@
     -43.5642,
     172.7
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "e1f681c293",
-   "bytes": 4808539
+   "rev": "ba46c18e0f",
+   "bytes": 4814514
   },
   {
    "id": "geraldine",
@@ -3040,10 +3040,10 @@
     -44.1087,
     171.2837
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "4fff645bc2",
-   "bytes": 1453288
+   "rev": "93007b8142",
+   "bytes": 1458573
   },
   {
    "id": "greendale",
@@ -3057,10 +3057,10 @@
     -43.6121,
     172.1329
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "dda83b2cb1",
-   "bytes": 1397524
+   "rev": "0cbdc2d167",
+   "bytes": 1399884
   },
   {
    "id": "hanmer-springs",
@@ -3074,10 +3074,10 @@
     -42.5227,
     172.8206
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "f03e2ed576",
-   "bytes": 1548216
+   "rev": "26cf0288a3",
+   "bytes": 1553176
   },
   {
    "id": "harewood",
@@ -3091,10 +3091,10 @@
     -43.4788,
     172.527
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "5fc527b662",
-   "bytes": 2028318
+   "rev": "7d0b1197e4",
+   "bytes": 2029645
   },
   {
    "id": "hororata",
@@ -3108,10 +3108,10 @@
     -43.4835,
     171.9421
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "961cf5f4cf",
-   "bytes": 1576986
+   "rev": "1c9ccadfc1",
+   "bytes": 1582664
   },
   {
    "id": "kaiapoi",
@@ -3142,10 +3142,10 @@
     -42.4122,
     173.6365
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "ddff485dc9",
-   "bytes": 2465256
+   "rev": "a3eebc6c26",
+   "bytes": 2470509
   },
   {
    "id": "koura-bay-golf-resort",
@@ -3159,10 +3159,10 @@
     -42.3354,
     173.6661
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "8c7cafb67b",
-   "bytes": 1028708
+   "rev": "ebb5db2691",
+   "bytes": 1031544
   },
   {
    "id": "lake-hood",
@@ -3176,10 +3176,10 @@
     -43.9726,
     171.7692
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "f48060f0b9",
-   "bytes": 364208
+   "rev": "7d0681ea4a",
+   "bytes": 364917
   },
   {
    "id": "mackenzie",
@@ -3193,10 +3193,10 @@
     -44.0081,
     170.4117
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "9ea9819b3e",
-   "bytes": 1007512
+   "rev": "c47444a2fd",
+   "bytes": 1010069
   },
   {
    "id": "maungati",
@@ -3210,10 +3210,10 @@
     -44.4526,
     170.9848
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "250c060767",
-   "bytes": 1169728
+   "rev": "a9c44ea45c",
+   "bytes": 1175946
   },
   {
    "id": "methven",
@@ -3227,10 +3227,10 @@
     -43.6327,
     171.6252
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "e731ce1506",
-   "bytes": 1801933
+   "rev": "e490c94f29",
+   "bytes": 1801185
   },
   {
    "id": "pegasus-golf-and-sports-club",
@@ -3244,10 +3244,10 @@
     -43.3116,
     172.6818
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "4e634e6d51",
-   "bytes": 4702441
+   "rev": "b1fe1ea3f6",
+   "bytes": 4701530
   },
   {
    "id": "pleasant-point",
@@ -3261,10 +3261,10 @@
     -44.2625,
     171.1524
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "ed9d6386ba",
-   "bytes": 3014390
+   "rev": "619265f65c",
+   "bytes": 3020780
   },
   {
    "id": "rakaia",
@@ -3278,10 +3278,10 @@
     -43.7891,
     172.0718
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "06b6d52561",
-   "bytes": 1013773
+   "rev": "cdea1e55e2",
+   "bytes": 1018350
   },
   {
    "id": "rangiora",
@@ -3295,10 +3295,10 @@
     -43.2924,
     172.6149
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "d994944a85",
-   "bytes": 2405895
+   "rev": "f44b364490",
+   "bytes": 2410192
   },
   {
    "id": "rawhiti",
@@ -3312,10 +3312,10 @@
     -43.4995,
     172.7225
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "4e15bc26fa",
-   "bytes": 1348916
+   "rev": "b8c3009f77",
+   "bytes": 1350617
   },
   {
    "id": "riverlands",
@@ -3329,10 +3329,10 @@
     -43.4033,
     172.658
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "6fca51562d",
-   "bytes": 241001
+   "rev": "aa78775402",
+   "bytes": 241517
   },
   {
    "id": "russley",
@@ -3346,10 +3346,10 @@
     -43.4911,
     172.5553
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "7c8e0074c7",
-   "bytes": 1960578
+   "rev": "3cd5ec3569",
+   "bytes": 1947624
   },
   {
    "id": "templeton",
@@ -3363,10 +3363,10 @@
     -43.5364,
     172.4896
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "fdd3455802",
-   "bytes": 1858330
+   "rev": "6fcce29659",
+   "bytes": 1865058
   },
   {
    "id": "temuka",
@@ -3380,10 +3380,10 @@
     -44.2504,
     171.2924
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "f5d944b96b",
-   "bytes": 2478973
+   "rev": "f460af45af",
+   "bytes": 2485018
   },
   {
    "id": "terrace-downs-golf-resort",
@@ -3397,10 +3397,10 @@
     -43.4988,
     171.6487
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "fbb8fe2f58",
-   "bytes": 3887458
+   "rev": "2f300e9d23",
+   "bytes": 3888420
   },
   {
    "id": "the-cairns",
@@ -3414,10 +3414,10 @@
     -44.0071,
     170.4675
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "3aeab50f2e",
-   "bytes": 1538977
+   "rev": "2a61817d2f",
+   "bytes": 1540184
   },
   {
    "id": "timaru",
@@ -3431,10 +3431,10 @@
     -44.3038,
     171.2379
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "7b7116a605",
-   "bytes": 2006785
+   "rev": "c10868e8bd",
+   "bytes": 2006049
   },
   {
    "id": "tinwald-goft-club",
@@ -3448,10 +3448,10 @@
     -43.9197,
     171.708
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "9f2f11ad37",
-   "bytes": 1468579
+   "rev": "e0a7fe3fe1",
+   "bytes": 1469402
   },
   {
    "id": "waimairi-beach",
@@ -3465,10 +3465,10 @@
     -43.4805,
     172.714
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "59b9e9f78d",
-   "bytes": 2245606
+   "rev": "c1114bcdd5",
+   "bytes": 2243148
   },
   {
    "id": "waimakariri",
@@ -3482,10 +3482,10 @@
     -43.3526,
     172.063
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "1c45d11c37",
-   "bytes": 2696140
+   "rev": "7e07a2149f",
+   "bytes": 2699085
   },
   {
    "id": "waimakariri-gorge",
@@ -3499,10 +3499,10 @@
     -43.3526,
     172.063
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "b9aea94c38",
-   "bytes": 2696146
+   "rev": "47fbc42dda",
+   "bytes": 2699091
   },
   {
    "id": "waimate",
@@ -3516,10 +3516,10 @@
     -44.7189,
     171.0351
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "4d855fb0f8",
-   "bytes": 2178992
+   "rev": "e2ac5226ba",
+   "bytes": 2182091
   },
   {
    "id": "weedons",
@@ -3533,10 +3533,10 @@
     -43.5688,
     172.4089
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "95299985af",
-   "bytes": 1644356
+   "rev": "8f91a9688d",
+   "bytes": 1647420
   },
   {
    "id": "greymouth",
@@ -3550,10 +3550,10 @@
     -42.4544,
     171.255
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "3c8ce76ce8",
-   "bytes": 1979102
+   "rev": "43f856bc92",
+   "bytes": 1984710
   },
   {
    "id": "hokitika",
@@ -3567,10 +3567,10 @@
     -42.7448,
     170.9312
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "eeebb12297",
-   "bytes": 4189956
+   "rev": "859eb55f16",
+   "bytes": 4195513
   },
   {
    "id": "westport",
@@ -3584,10 +3584,10 @@
     -41.7437,
     171.5723
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "d8f33b2993",
-   "bytes": 2582846
+   "rev": "f8186dc81d",
+   "bytes": 2590724
   },
   {
    "id": "whataroa",
@@ -3601,10 +3601,10 @@
     -43.2654,
     170.3649
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "3fe1115dbb",
-   "bytes": 23904816
+   "rev": "83c4c227d5",
+   "bytes": 23906299
   },
   {
    "id": "alexandra",
@@ -3618,10 +3618,10 @@
     -45.2318,
     169.3764
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "b321dcb9c7",
-   "bytes": 2427917
+   "rev": "b9e06e7b10",
+   "bytes": 2435515
   },
   {
    "id": "ardleigh",
@@ -3635,10 +3635,10 @@
     -45.4602,
     170.6836
    ],
-   "updatedAt": "2026-12-19T09:40:34Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "7210802a49",
-   "bytes": 1237110
+   "rev": "2144cadd35",
+   "bytes": 1239209
   },
   {
    "id": "arrowtown",
@@ -3652,10 +3652,10 @@
     -44.9574,
     168.8439
    ],
-   "updatedAt": "2026-12-19T09:40:35Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "1412b16fe6",
-   "bytes": 4945017
+   "rev": "ce29eaf9d2",
+   "bytes": 4936687
   },
   {
    "id": "balclutha",
@@ -3669,10 +3669,10 @@
     -46.2385,
     169.7606
    ],
-   "updatedAt": "2026-12-19T09:40:35Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "3dcd38ab59",
-   "bytes": 1402641
+   "rev": "9977aae1c8",
+   "bytes": 1405141
   },
   {
    "id": "belleknowes",
@@ -3686,10 +3686,10 @@
     -45.8736,
     170.4884
    ],
-   "updatedAt": "2026-12-19T09:40:35Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "a003c10a7e",
-   "bytes": 468301
+   "rev": "4fb3503426",
+   "bytes": 469763
   },
   {
    "id": "bluff",
@@ -3703,10 +3703,10 @@
     -46.544,
     168.2808
    ],
-   "updatedAt": "2026-12-19T09:40:35Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "735283214b",
-   "bytes": 580884
+   "rev": "70390a7a8a",
+   "bytes": 583086
   },
   {
    "id": "dipton",
@@ -3720,10 +3720,10 @@
     -45.9048,
     168.3741
    ],
-   "updatedAt": "2026-12-19T09:40:35Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "8311701983",
-   "bytes": 868129
+   "rev": "ba92857da2",
+   "bytes": 870200
   },
   {
    "id": "drummond",
@@ -3737,10 +3737,10 @@
     -46.1555,
     168.1489
    ],
-   "updatedAt": "2026-12-19T09:40:35Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "4053c7ab69",
-   "bytes": 705533
+   "rev": "8e93d85468",
+   "bytes": 707400
   },
   {
    "id": "dunstan",
@@ -3754,10 +3754,10 @@
     -45.1955,
     169.3249
    ],
-   "updatedAt": "2026-12-19T09:40:35Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "8d1157ff35",
-   "bytes": 1443281
+   "rev": "b39621b90c",
+   "bytes": 1447168
   },
   {
    "id": "frankton-golf-centre",
@@ -3771,10 +3771,10 @@
     -45.018,
     168.7355
    ],
-   "updatedAt": "2026-12-19T09:40:35Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "b7036e4ba6",
-   "bytes": 779690
+   "rev": "2ee49ef4a0",
+   "bytes": 782361
   },
   {
    "id": "gladfield",
@@ -3788,10 +3788,10 @@
     -45.9029,
     170.3102
    ],
-   "updatedAt": "2026-12-19T09:40:35Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "5ef2e19b15",
-   "bytes": 1203588
+   "rev": "afbd5238e4",
+   "bytes": 1204294
   },
   {
    "id": "gore",
@@ -3805,10 +3805,10 @@
     -46.0872,
     168.9149
    ],
-   "updatedAt": "2026-12-19T09:40:35Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "a4ed7465df",
-   "bytes": 1626879
+   "rev": "6b2afadba1",
+   "bytes": 1632979
   },
   {
    "id": "green-acres",
@@ -3822,10 +3822,10 @@
     -46.3601,
     168.3206
    ],
-   "updatedAt": "2026-12-19T09:40:35Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "ae60a3d337",
-   "bytes": 1171229
+   "rev": "aed8f0ced3",
+   "bytes": 1175238
   },
   {
    "id": "invercargill",
@@ -3839,10 +3839,10 @@
     -46.4288,
     168.2848
    ],
-   "updatedAt": "2026-12-19T09:40:35Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "8b86010440",
-   "bytes": 1263711
+   "rev": "2580bacebb",
+   "bytes": 1270454
   },
   {
    "id": "jacks-point",
@@ -3856,10 +3856,10 @@
     -45.0732,
     168.7312
    ],
-   "updatedAt": "2026-12-19T09:40:35Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "2ff93c4b06",
-   "bytes": 5889196
+   "rev": "cd28e56ac7",
+   "bytes": 5895667
   },
   {
    "id": "kaitangata",
@@ -3873,10 +3873,10 @@
     -46.2898,
     169.9225
    ],
-   "updatedAt": "2026-12-19T09:40:35Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "80d37987a2",
-   "bytes": 832758
+   "rev": "3af4e3c10c",
+   "bytes": 834690
   },
   {
    "id": "kingston",
@@ -3890,10 +3890,10 @@
     -45.3352,
     168.7114
    ],
-   "updatedAt": "2026-12-19T09:40:35Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "108f6c0930",
-   "bytes": 977744
+   "rev": "a9f967a20b",
+   "bytes": 980491
   },
   {
    "id": "lower-waitaki",
@@ -3907,10 +3907,10 @@
     -44.9893,
     171.0664
    ],
-   "updatedAt": "2026-12-19T09:40:35Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "7baf0e519c",
-   "bytes": 1616368
+   "rev": "47f946fe27",
+   "bytes": 1617263
   },
   {
    "id": "lumsden",
@@ -3924,10 +3924,10 @@
     -45.7776,
     168.455
    ],
-   "updatedAt": "2026-12-19T09:40:35Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "ced3eebb8e",
-   "bytes": 1244616
+   "rev": "836e411bf8",
+   "bytes": 1245335
   },
   {
    "id": "mataura",
@@ -3941,10 +3941,10 @@
     -46.2135,
     168.8118
    ],
-   "updatedAt": "2026-12-19T09:40:35Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "db79bee9fb",
-   "bytes": 626768
+   "rev": "49725428c0",
+   "bytes": 627988
   },
   {
    "id": "middlemarch",
@@ -3958,10 +3958,10 @@
     -45.5118,
     170.1291
    ],
-   "updatedAt": "2026-12-19T09:40:35Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "f2597782bf",
-   "bytes": 974274
+   "rev": "524aac69ed",
+   "bytes": 975229
   },
   {
    "id": "millbrook-coronet-18-course",
@@ -3992,10 +3992,10 @@
     -45.9792,
     168.0315
    ],
-   "updatedAt": "2026-12-19T09:40:35Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "82a292cb1c",
-   "bytes": 961139
+   "rev": "be842f2f57",
+   "bytes": 964436
   },
   {
    "id": "omakau",
@@ -4009,10 +4009,10 @@
     -45.1007,
     169.5885
    ],
-   "updatedAt": "2026-12-19T09:40:35Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "0c15397291",
-   "bytes": 1185500
+   "rev": "29d6fa86fb",
+   "bytes": 1187088
   },
   {
    "id": "otago",
@@ -4026,10 +4026,10 @@
     -45.8534,
     170.4937
    ],
-   "updatedAt": "2026-12-19T09:40:35Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "7ac2b266e2",
-   "bytes": 2556183
+   "rev": "6b7495d467",
+   "bytes": 2534288
   },
   {
    "id": "otakou",
@@ -4043,10 +4043,10 @@
     -45.8083,
     170.6894
    ],
-   "updatedAt": "2026-12-19T09:40:35Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "0f45b7653f",
-   "bytes": 1606451
+   "rev": "fa39ab236f",
+   "bytes": 1613471
   },
   {
    "id": "otautau",
@@ -4060,10 +4060,10 @@
     -46.1436,
     167.9815
    ],
-   "updatedAt": "2026-12-19T09:40:35Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "13c013abfd",
-   "bytes": 841713
+   "rev": "d7e9f2a8aa",
+   "bytes": 843531
   },
   {
    "id": "port-chalmers",
@@ -4077,10 +4077,10 @@
     -45.81,
     170.601
    ],
-   "updatedAt": "2026-12-19T09:40:35Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "3671751e74",
-   "bytes": 1193388
+   "rev": "96a9e9ac48",
+   "bytes": 1194238
   },
   {
    "id": "queens-park",
@@ -4094,10 +4094,10 @@
     -46.3995,
     168.3559
    ],
-   "updatedAt": "2026-12-19T09:40:35Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "ac4d280250",
-   "bytes": 1487726
+   "rev": "9f8140af71",
+   "bytes": 1490632
   },
   {
    "id": "riversdale",
@@ -4111,10 +4111,10 @@
     -45.9058,
     168.7425
    ],
-   "updatedAt": "2026-12-19T09:40:35Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "9a27820ac6",
-   "bytes": 764676
+   "rev": "885b8b7519",
+   "bytes": 767738
   },
   {
    "id": "riverton",
@@ -4128,10 +4128,10 @@
     -46.3503,
     168.0264
    ],
-   "updatedAt": "2026-12-19T09:40:35Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "d2dc3c2af4",
-   "bytes": 1082702
+   "rev": "2f0b4af44b",
+   "bytes": 1085155
   },
   {
    "id": "roxburgh",
@@ -4145,10 +4145,10 @@
     -45.5512,
     169.3164
    ],
-   "updatedAt": "2026-12-19T09:40:35Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "9fb33c1405",
-   "bytes": 1809806
+   "rev": "636d9ca40e",
+   "bytes": 1812749
   },
   {
    "id": "st-clair",
@@ -4162,10 +4162,10 @@
     -45.9144,
     170.4737
    ],
-   "updatedAt": "2026-12-19T09:40:35Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "89c774a527",
-   "bytes": 1842581
+   "rev": "c0d6e04a9e",
+   "bytes": 1838212
   },
   {
    "id": "taieri-lakes",
@@ -4196,10 +4196,10 @@
     -44.9527,
     168.8286
    ],
-   "updatedAt": "2026-12-19T09:40:35Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "fe5e1ffff6",
-   "bytes": 4934302
+   "rev": "dff7752df2",
+   "bytes": 4917539
   },
   {
    "id": "tokanui",
@@ -4213,10 +4213,10 @@
     -46.5834,
     168.8029
    ],
-   "updatedAt": "2026-12-19T09:40:35Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "0573f85371",
-   "bytes": 990799
+   "rev": "114c690926",
+   "bytes": 992452
   },
   {
    "id": "toko",
@@ -4230,10 +4230,10 @@
     -46.0913,
     170.0223
    ],
-   "updatedAt": "2026-12-19T09:40:35Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "369cc2fbf3",
-   "bytes": 1077291
+   "rev": "38433e07c4",
+   "bytes": 1081341
   },
   {
    "id": "tuatapere",
@@ -4247,10 +4247,10 @@
     -46.0442,
     167.7082
    ],
-   "updatedAt": "2026-12-19T09:40:35Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "35143c5058",
-   "bytes": 1018299
+   "rev": "8712f77635",
+   "bytes": 1020618
   },
   {
    "id": "waikaia",
@@ -4264,10 +4264,10 @@
     -45.7195,
     168.8522
    ],
-   "updatedAt": "2026-12-19T09:40:35Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "4acb388624",
-   "bytes": 808735
+   "rev": "5d15686310",
+   "bytes": 810826
   },
   {
    "id": "waikouaiti",
@@ -4281,10 +4281,10 @@
     -45.608,
     170.6844
    ],
-   "updatedAt": "2026-12-19T09:40:35Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "5e696961ea",
-   "bytes": 3503534
+   "rev": "bc413c8d2b",
+   "bytes": 3508715
   },
   {
    "id": "waitoa-park",
@@ -4298,10 +4298,10 @@
     -45.1082,
     170.9348
    ],
-   "updatedAt": "2026-12-19T09:40:35Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "64b5adaa6b",
-   "bytes": 436968
+   "rev": "81aae630a0",
+   "bytes": 439011
   },
   {
    "id": "wanaka",
@@ -4315,10 +4315,10 @@
     -44.6983,
     169.1442
    ],
-   "updatedAt": "2026-12-19T09:40:35Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "35bfead0ee",
-   "bytes": 4696022
+   "rev": "52c0ec0527",
+   "bytes": 4699388
   },
   {
    "id": "winton",
@@ -4332,10 +4332,10 @@
     -46.1519,
     168.2958
    ],
-   "updatedAt": "2026-12-19T09:40:35Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "ad10d1a3de",
-   "bytes": 1378815
+   "rev": "ce847b80c0",
+   "bytes": 1382700
   },
   {
    "id": "wyndham",
@@ -4349,10 +4349,10 @@
     -46.32,
     168.8497
    ],
-   "updatedAt": "2026-12-19T09:40:35Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "f5581f7bab",
-   "bytes": 1229093
+   "rev": "7dc99b8e0b",
+   "bytes": 1231114
   },
   {
    "id": "owaka",
@@ -4366,10 +4366,10 @@
     -46.4574,
     169.6842
    ],
-   "updatedAt": "2026-12-19T09:40:35Z",
+   "updatedAt": "2026-12-19T14:44:15Z",
    "schemaVersion": 1,
-   "rev": "3d29f04e37",
-   "bytes": 567522
+   "rev": "4de5f6f4ac",
+   "bytes": 569630
   },
   {
    "id": "pebble-beach",
@@ -4688,7 +4688,11 @@
    ],
    "region": "California",
    "country": "United States",
-   "state": "CA"
+   "state": "CA",
+   "updatedAt": "2026-12-19T14:41:06Z",
+   "schemaVersion": 1,
+   "rev": "be23792798",
+   "bytes": 1387898
   },
   {
    "id": "diablo-grande-resort-ca",
@@ -4703,7 +4707,11 @@
    ],
    "region": "California",
    "country": "United States",
-   "state": "CA"
+   "state": "CA",
+   "updatedAt": "2026-12-19T14:41:06Z",
+   "schemaVersion": 1,
+   "rev": "07dec675b8",
+   "bytes": 1387887
   },
   {
    "id": "weston-hills-golf-course-fl",
@@ -4718,7 +4726,11 @@
    ],
    "region": "Florida",
    "country": "United States",
-   "state": "FL"
+   "state": "FL",
+   "updatedAt": "2026-12-19T14:41:06Z",
+   "schemaVersion": 1,
+   "rev": "39711afbe9",
+   "bytes": 6387532
   },
   {
    "id": "long-marsh-fl",
@@ -4733,7 +4745,11 @@
    ],
    "region": "Florida",
    "country": "United States",
-   "state": "FL"
+   "state": "FL",
+   "updatedAt": "2026-12-19T14:41:06Z",
+   "schemaVersion": 1,
+   "rev": "f34cfc9f6d",
+   "bytes": 711628
   },
   {
    "id": "haig-point-sc",
@@ -4748,7 +4764,11 @@
    ],
    "region": "South Carolina",
    "country": "United States",
-   "state": "SC"
+   "state": "SC",
+   "updatedAt": "2026-12-19T14:41:06Z",
+   "schemaVersion": 1,
+   "rev": "b8c3e2c17b",
+   "bytes": 3340800
   },
   {
    "id": "sand-valley-golf-resort-wi-79379",
@@ -4763,7 +4783,11 @@
    ],
    "region": "Wisconsin",
    "country": "United States",
-   "state": "WI"
+   "state": "WI",
+   "updatedAt": "2026-12-19T14:41:06Z",
+   "schemaVersion": 1,
+   "rev": "c7f9e923de",
+   "bytes": 2409916
   },
   {
    "id": "orange-county-national-golf-center-lodge-fl",
@@ -4778,7 +4802,11 @@
    ],
    "region": "Florida",
    "country": "United States",
-   "state": "FL"
+   "state": "FL",
+   "updatedAt": "2026-12-19T14:41:06Z",
+   "schemaVersion": 1,
+   "rev": "404c46f7e6",
+   "bytes": 3245933
   },
   {
    "id": "running-y-ranch-golf-course-or",
@@ -4793,7 +4821,11 @@
    ],
    "region": "Oregon",
    "country": "United States",
-   "state": "OR"
+   "state": "OR",
+   "updatedAt": "2026-12-19T14:41:06Z",
+   "schemaVersion": 1,
+   "rev": "386a07d5d1",
+   "bytes": 3633900
   },
   {
    "id": "tara-golf-club-sc",
@@ -4808,7 +4840,11 @@
    ],
    "region": "South Carolina",
    "country": "United States",
-   "state": "SC"
+   "state": "SC",
+   "updatedAt": "2026-12-19T14:41:06Z",
+   "schemaVersion": 1,
+   "rev": "e135bd31ad",
+   "bytes": 3781569
   },
   {
    "id": "north-ranch-country-club-ca",
@@ -4823,7 +4859,11 @@
    ],
    "region": "California",
    "country": "United States",
-   "state": "CA"
+   "state": "CA",
+   "updatedAt": "2026-12-19T14:41:06Z",
+   "schemaVersion": 1,
+   "rev": "7bbd66e464",
+   "bytes": 3898761
   },
   {
    "id": "grandfather-golf-country-club-nc",
@@ -4838,7 +4878,11 @@
    ],
    "region": "North Carolina",
    "country": "United States",
-   "state": "NC"
+   "state": "NC",
+   "updatedAt": "2026-12-19T14:41:06Z",
+   "schemaVersion": 1,
+   "rev": "c113786414",
+   "bytes": 2565577
   },
   {
    "id": "mount-vintage-golf-course-sc",
@@ -4853,7 +4897,11 @@
    ],
    "region": "South Carolina",
    "country": "United States",
-   "state": "SC"
+   "state": "SC",
+   "updatedAt": "2026-12-19T14:41:06Z",
+   "schemaVersion": 1,
+   "rev": "e716bcdd04",
+   "bytes": 2232570
   },
   {
    "id": "herons-glen-golf-and-country-club-fl",
@@ -4868,7 +4916,11 @@
    ],
    "region": "Florida",
    "country": "United States",
-   "state": "FL"
+   "state": "FL",
+   "updatedAt": "2026-12-19T14:41:06Z",
+   "schemaVersion": 1,
+   "rev": "2850ee1485",
+   "bytes": 1737910
   },
   {
    "id": "great-waters-ga",
@@ -4883,7 +4935,11 @@
    ],
    "region": "Georgia",
    "country": "United States",
-   "state": "GA"
+   "state": "GA",
+   "updatedAt": "2026-12-19T14:41:06Z",
+   "schemaVersion": 1,
+   "rev": "92e0cc2be4",
+   "bytes": 3663197
   },
   {
    "id": "rancho-del-sol-golf-club-ca",
@@ -4898,7 +4954,11 @@
    ],
    "region": "California",
    "country": "United States",
-   "state": "CA"
+   "state": "CA",
+   "updatedAt": "2026-12-19T14:41:06Z",
+   "schemaVersion": 1,
+   "rev": "cb76042572",
+   "bytes": 1619503
   },
   {
    "id": "miromar-lakes-beach-golf-club-fl",
@@ -4913,7 +4973,11 @@
    ],
    "region": "Florida",
    "country": "United States",
-   "state": "FL"
+   "state": "FL",
+   "updatedAt": "2026-12-19T14:41:06Z",
+   "schemaVersion": 1,
+   "rev": "5ddfe623ab",
+   "bytes": 2154468
   },
   {
    "id": "windermere-golf-club-ga",
@@ -4928,7 +4992,11 @@
    ],
    "region": "Georgia",
    "country": "United States",
-   "state": "GA"
+   "state": "GA",
+   "updatedAt": "2026-12-19T14:41:06Z",
+   "schemaVersion": 1,
+   "rev": "ac63d48d33",
+   "bytes": 3064074
   },
   {
    "id": "fiddler-s-creek-fl",
@@ -4943,7 +5011,11 @@
    ],
    "region": "Florida",
    "country": "United States",
-   "state": "FL"
+   "state": "FL",
+   "updatedAt": "2026-12-19T14:41:06Z",
+   "schemaVersion": 1,
+   "rev": "8405367fa1",
+   "bytes": 6017414
   },
   {
    "id": "the-reserve-club-at-st-james-nc",
@@ -4958,7 +5030,11 @@
    ],
    "region": "North Carolina",
    "country": "United States",
-   "state": "NC"
+   "state": "NC",
+   "updatedAt": "2026-12-19T14:41:06Z",
+   "schemaVersion": 1,
+   "rev": "76c92e43b0",
+   "bytes": 2602810
   },
   {
    "id": "southbridge-golf-club-ga",
@@ -4973,7 +5049,11 @@
    ],
    "region": "Georgia",
    "country": "United States",
-   "state": "GA"
+   "state": "GA",
+   "updatedAt": "2026-12-19T14:41:06Z",
+   "schemaVersion": 1,
+   "rev": "a9e4a74435",
+   "bytes": 2483325
   },
   {
    "id": "grand-haven-golf-club-fl",
@@ -4988,7 +5068,11 @@
    ],
    "region": "Florida",
    "country": "United States",
-   "state": "FL"
+   "state": "FL",
+   "updatedAt": "2026-12-19T14:41:06Z",
+   "schemaVersion": 1,
+   "rev": "e347e454e5",
+   "bytes": 2187904
   },
   {
    "id": "bridgemill-athletic-club-ga",
@@ -5003,7 +5087,11 @@
    ],
    "region": "Georgia",
    "country": "United States",
-   "state": "GA"
+   "state": "GA",
+   "updatedAt": "2026-12-19T14:41:06Z",
+   "schemaVersion": 1,
+   "rev": "1da80ad64f",
+   "bytes": 3363440
   },
   {
    "id": "healy-point-country-club-ga",
@@ -5018,7 +5106,30 @@
    ],
    "region": "Georgia",
    "country": "United States",
-   "state": "GA"
+   "state": "GA",
+   "updatedAt": "2026-12-19T14:41:06Z",
+   "schemaVersion": 1,
+   "rev": "b090ca2775",
+   "bytes": 3950221
+  },
+  {
+   "id": "sun-city-hidden-cypress-golf-club-sc",
+   "name": "Sun City - Hidden Cypress Golf Club",
+   "short": "Sun City - Hidden Cypress Golf Club",
+   "holes": 18,
+   "course": "data/us/sun-city-hidden-cypress-golf-club-sc/course.json",
+   "dem": "data/us/sun-city-hidden-cypress-golf-club-sc/dem.bin",
+   "center": [
+    32.2834,
+    -80.9837
+   ],
+   "region": "South Carolina",
+   "country": "United States",
+   "state": "SC",
+   "updatedAt": "2026-12-19T14:41:06Z",
+   "schemaVersion": 1,
+   "rev": "335772e649",
+   "bytes": 2982739
   }
  ]
 }
