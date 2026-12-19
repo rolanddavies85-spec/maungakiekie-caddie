@@ -704,23 +704,34 @@ function corridorMask(bw, bh, RS) { // feathered alpha (1 inside the hole corrid
   g.clearRect(0, 0, mw, mh); g.putImageData(id, 0, 0);
   const out = document.createElement('canvas'); out.width = bw; out.height = bh; const go = out.getContext('2d'); go.imageSmoothingEnabled = true; go.imageSmoothingQuality = 'high'; go.drawImage(m, 0, 0, bw, bh); return out; }
 const CORR = { line: 36, poly: 40, feather: 16, dim: 0.46 };
+function drawTiles(gs, need, z, RS) {
+  const P = ll => { const q = ll2xy(ll[0], ll[1]), s = xy2s(q[0], q[1]); return [s[0] * RS, s[1] * RS]; };
+  const put = (tz, tx, ty, img) => { const a = P(tileLL(tz, tx, ty)), b = P(tileLL(tz, tx + 1, ty)), c = P(tileLL(tz, tx, ty + 1));
+    gs.setTransform((b[0] - a[0]) / 256, (b[1] - a[1]) / 256, (c[0] - a[0]) / 256, (c[1] - a[1]) / 256, a[0], a[1]);
+    gs.drawImage(img, 0, 0, 256, 256, -0.5, -0.5, 257, 257); };
+  const parents = new Set();
+  for (const [x, y, t] of need) { if (t.ok) continue; for (let dz = 1; dz <= 2 && z - dz >= 15; dz++) { const pz = z - dz, px = x >> dz, py = y >> dz, pk = pz + '/' + px + '/' + py, pt = TILES.get(pk);
+    if (pt && pt.ok) { if (!parents.has(pk)) { parents.add(pk); put(pz, px, py, pt.img); } break; } } }
+  for (const [x, y, t] of need) { if (t.ok) put(z, x, y, t.img); }
+  gs.setTransform(1, 0, 0, 1, 0, 0); }
 function renderBg() {
-  const RS = Math.min(DPR, 1.5), bw = Math.round(W * RS), bh = Math.round(H * RS), h = curHole();
-  const vkey = [S.hole, W, H, view.sc.toFixed(2), view.cu.toFixed(0), view.cv.toFixed(0)].join('|');
-  if (vkey !== st.shadeKey || !shade) { renderShade(); st.shadeKey = vkey; st.maskKey = ''; }
-  // needed aerial tiles
+  const RS = Math.min(DPR, 1.5), bw = Math.round(W * RS), bh = Math.round(H * RS), drag = !!st.dragging;
+  const vkey = [S.hole, W, H, view.sc.toFixed(2), view.cu.toFixed(1), view.cv.toFixed(1)].join('|');
+  if (!drag && (vkey !== st.shadeKey || !shade)) { renderShade(); st.shadeKey = vkey; st.maskKey = ''; }
+  // needed aerial tiles + 1-tile preload ring around the viewport so dragging never hits black edges
   const cs = [[0, 0], [W, 0], [0, H], [W, H]].map(([x, y]) => { const [px, py] = s2xy(x, y), [la, lo] = xy2ll(px, py); return mercXY(la, lo); });
   const mpp = 1 / (view.sc * RS), z = Math.max(16, Math.min(19, Math.ceil(Math.log2(156543.03 * Math.cos(LAT0 * Math.PI / 180) / mpp)))), n = Math.pow(2, z);
-  const tx0 = Math.floor(Math.min(...cs.map(c => c[0])) * n), tx1 = Math.floor(Math.max(...cs.map(c => c[0])) * n), ty0 = Math.floor(Math.min(...cs.map(c => c[1])) * n), ty1 = Math.floor(Math.max(...cs.map(c => c[1])) * n);
+  const tx0 = Math.floor(Math.min(...cs.map(c => c[0])) * n) - 1, tx1 = Math.floor(Math.max(...cs.map(c => c[0])) * n) + 1;
+  const ty0 = Math.floor(Math.min(...cs.map(c => c[1])) * n) - 1, ty1 = Math.floor(Math.max(...cs.map(c => c[1])) * n) + 1;
   const need = []; for (let x = tx0; x <= tx1; x++) for (let y = ty0; y <= ty1; y++) need.push([x, y, getTile(z, x, y)]);
-  const nOk = need.filter(t => t[2].ok).length, key = vkey + '|' + z + '|' + nOk; if (key === st.bgKey && bg) return; st.bgKey = key;
-  if (!bg) bg = document.createElement('canvas'); bg.width = bw; bg.height = bh; const g = bg.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(shade, 0, 0);
+  const nOk = need.filter(t => t[2].ok).length, key = vkey + '|' + z + '|' + nOk + (drag ? '|d' : '|s'); if (key === st.bgKey && bg) return; st.bgKey = key;
+  if (!bg) bg = document.createElement('canvas'); if (bg.width !== bw || bg.height !== bh) { bg.width = bw; bg.height = bh; }
+  const g = bg.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0);
+  if (drag) { g.fillStyle = '#18241b'; g.fillRect(0, 0, bw, bh); if (nOk) { st.aerial = true; drawTiles(g, need, z, RS); } else if (shade) g.drawImage(shade, 0, 0); return; }
+  g.drawImage(shade, 0, 0);
   if (!nOk) { st.aerial = false; st.maskCv = null; return; } st.aerial = true;
   const sharp = document.createElement('canvas'); sharp.width = bw; sharp.height = bh; const gs = sharp.getContext('2d'); gs.drawImage(shade, 0, 0);
-  for (const [x, y, t] of need) { if (!t.ok) continue; const nw = tileLL(z, x, y), ne = tileLL(z, x + 1, y), sw = tileLL(z, x, y + 1);
-    const P = ll => { const q = ll2xy(ll[0], ll[1]), s = xy2s(q[0], q[1]); return [s[0] * RS, s[1] * RS]; }, a = P(nw), b = P(ne), c = P(sw);
-    gs.setTransform((b[0] - a[0]) / 256, (b[1] - a[1]) / 256, (c[0] - a[0]) / 256, (c[1] - a[1]) / 256, a[0], a[1]); gs.drawImage(t.img, 0, 0, 256, 256, -0.5, -0.5, 257, 257); }
-  gs.setTransform(1, 0, 0, 1, 0, 0);
+  drawTiles(gs, need, z, RS);
   // blurred + dimmed copy, revealed only outside the feathered hole corridor
   const far = document.createElement('canvas'); far.width = bw; far.height = bh; blurCanvas(sharp, far, 8);
   const gf = far.getContext('2d'); gf.fillStyle = 'rgba(8,12,16,' + CORR.dim + ')'; gf.fillRect(0, 0, bw, bh);
@@ -1253,24 +1264,29 @@ const zLim = () => st.greenView ? [0.6, 4] : [0.8, 7];
 function renderResetBtn() { const b = $('resetview'); if (b) b.hidden = uvIdle() || !!st.pin || !!st.anim; }
 function resetView() { resetUV(); G.k = 1; G.tx = G.ty = 0; cv.style.transform = ''; st.bgKey = ''; renderResetBtn(); update(); }
 const gxSet = () => { cv.style.transformOrigin = '0 0'; cv.style.transform = G.k === 1 && !G.tx && !G.ty ? '' : 'translate3d(' + G.tx.toFixed(1) + 'px,' + G.ty.toFixed(1) + 'px,0) scale(' + G.k.toFixed(4) + ')'; };
-function clampK(k) { if (!view || !view.base) return k; const [lo, hi] = zLim(), z = view.sc * k / view.base.sc; return z < lo ? lo * view.base.sc / view.sc : z > hi ? hi * view.base.sc / view.sc : k; }
-function gxCommit() { if (!view || !view.base) { G.k = 1; G.tx = G.ty = 0; gxSet(); return; } if (Math.abs(G.k - 1) < 1e-3 && Math.abs(G.tx) < 0.5 && Math.abs(G.ty) < 0.5) { G.k = 1; G.tx = G.ty = 0; gxSet(); return; }
-  const k = G.k, sc = view.sc, yc = YC(), b = view.base, cu2 = view.cu - (k * W / 2 + G.tx - W / 2) / (sc * k), cv2 = view.cv + (k * yc + G.ty - yc) / (sc * k);   // screen' = k * screen + t  ->  new view centre / scale
-  const mu = W / b.sc * 0.7, mv = H / b.sc * 0.7;
-  st.uv = { z: sc * k / b.sc, du: Math.max(-mu, Math.min(mu, cu2 - b.cu)), dv: Math.max(-mv, Math.min(mv, cv2 - b.cv)) }; if (uvIdle()) resetUV();
-  G.k = 1; G.tx = G.ty = 0; st.bgKey = ''; draw(); gxSet(); renderResetBtn(); }
+function clampK(k) { const v = G.v0 || view; if (!v || !v.base) return k; const [lo, hi] = zLim(), z = v.sc * k / v.base.sc; return z < lo ? lo * v.base.sc / v.sc : z > hi ? hi * v.base.sc / v.sc : k; }
+let panRaf = 0;
+const schedDraw = () => { if (!panRaf) panRaf = requestAnimationFrame(() => { panRaf = 0; draw(); }); };
+function applyUV(k, tx, ty, baseV) {
+  const sc = baseV.sc, yc = YC(), b = baseV.base, cu2 = baseV.cu - (k * W / 2 + tx - W / 2) / (sc * k), cv2 = baseV.cv + (k * yc + ty - yc) / (sc * k);
+  const mu = W / b.sc * 1.5, mv = H / b.sc * 1.5;
+  st.uv = { z: sc * k / b.sc, du: Math.max(-mu, Math.min(mu, cu2 - b.cu)), dv: Math.max(-mv, Math.min(mv, cv2 - b.cv)) }; if (uvIdle()) resetUV(); }
+function gxCommit() { st.dragging = false; if (view && view.base && (Math.abs(G.k - 1) >= 1e-3 || Math.abs(G.tx) >= 0.5 || Math.abs(G.ty) >= 0.5)) applyUV(G.k, G.tx, G.ty, G.v0 || view);
+  G.k = 1; G.tx = G.ty = 0; G.v0 = null; st.bgKey = ''; draw(); gxSet(); renderResetBtn(); }
 function wireGestures() { const wrap = $('mapwrap'), rel = e => { const r = wrap.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
   const two = () => { const [a, b] = [...G.pts.values()]; return { d: hyp(a[0] - b[0], a[1] - b[1]) || 1, m: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2] }; };
-  const anchor = () => { G.k0 = G.k; G.tx0 = G.tx; G.ty0 = G.ty; if (G.pts.size >= 2) { const q = two(); G.d0 = q.d; G.s0 = [(q.m[0] - G.tx) / G.k, (q.m[1] - G.ty) / G.k]; } else { const p = [...G.pts.values()][0]; G.p0 = p; } };
+  const anchor = () => { G.k = 1; G.tx = 0; G.ty = 0; G.k0 = 1; G.tx0 = 0; G.ty0 = 0; G.v0 = view ? { sc: view.sc, cu: view.cu, cv: view.cv, base: view.base } : null;
+    if (G.pts.size >= 2) { const q = two(); G.d0 = q.d; G.s0 = [q.m[0], q.m[1]]; } else if (G.pts.size === 1) { G.p0 = [...G.pts.values()][0]; } };
   cv.addEventListener('pointerdown', e => { if (st.pin || st.anim || !h_ok()) return; if (e.pointerType === 'mouse' && e.button !== 0) return;
     G.pts.set(e.pointerId, rel(e)); try { cv.setPointerCapture(e.pointerId); } catch (_) {}
-    if (G.pts.size === 1) { G.mode = 'tap'; G.t0 = performance.now(); G.start = rel(e); anchor(); } else if (G.pts.size === 2) { G.mode = 'pinch'; anchor(); }
+    if (G.pts.size === 1) { G.mode = 'tap'; G.t0 = performance.now(); G.start = rel(e); anchor(); } else if (G.pts.size === 2) { G.mode = 'pinch'; st.dragging = true; anchor(); }
     e.preventDefault(); });
   cv.addEventListener('pointermove', e => { if (!G.pts.has(e.pointerId)) return; G.pts.set(e.pointerId, rel(e));
-    if (G.mode === 'pinch' && G.pts.size >= 2) { const q = two(); G.k = clampK(G.k0 * q.d / G.d0); G.tx = q.m[0] - G.k * G.s0[0]; G.ty = q.m[1] - G.k * G.s0[1]; gxSet(); return; }
+    if (G.mode === 'pinch' && G.pts.size >= 2 && G.v0) { const q = two(); const k = clampK(q.d / G.d0), tx = q.m[0] - k * G.s0[0], ty = q.m[1] - k * G.s0[1];
+      st.dragging = true; applyUV(k, tx, ty, G.v0); schedDraw(); return; }
     const p = rel(e), dx = p[0] - G.start[0], dy = p[1] - G.start[1];
-    if (G.mode === 'tap' && hyp(dx, dy) > 9) G.mode = st.greenView && uvIdle() && G.k === 1 && dy < 0 && Math.abs(dy) > Math.abs(dx) * 1.2 ? 'swipe' : 'pan';
-    if (G.mode === 'pan') { G.tx = G.tx0 + p[0] - G.p0[0]; G.ty = G.ty0 + p[1] - G.p0[1]; gxSet(); }
+    if (G.mode === 'tap' && hyp(dx, dy) > 9) { G.mode = st.greenView && uvIdle() && G.k === 1 && dy < 0 && Math.abs(dy) > Math.abs(dx) * 1.2 ? 'swipe' : 'pan'; if (G.mode === 'pan') { st.dragging = true; anchor(); } }
+    if (G.mode === 'pan' && G.v0) { st.dragging = true; applyUV(1, p[0] - G.p0[0], p[1] - G.p0[1], G.v0); schedDraw(); }
     else if (G.mode === 'swipe') { G.ty = Math.min(0, dy) * 0.35; G.tx = 0; gxSet(); $('mapwrap').classList.toggle('gvgo', dy < -60); } });
   const up = e => { if (!G.pts.has(e.pointerId)) return; const p = rel(e); G.pts.delete(e.pointerId);
     if (G.mode === 'pinch') { G.lastTap = performance.now(); if (G.pts.size === 1) { G.mode = 'pan'; anchor(); } else if (!G.pts.size) { G.mode = null; gxCommit(); } return; }
