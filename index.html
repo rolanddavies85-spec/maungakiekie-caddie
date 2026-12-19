@@ -13,13 +13,14 @@
 <meta name="description" content="Kaddify: LiDAR-powered golf caddie for New Zealand courses. Slope, wind, plays-like distance, bunker depth and the best landing zone.">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
-<link rel="stylesheet" href="style.css?v=49">
+<link rel="stylesheet" href="style.css?v=50">
 <script>/* beta gate: hide instantly for returning testers (no flash of the gate) */
 try{if(localStorage.getItem('kaddify_beta_access_v1')==='ok')document.documentElement.classList.add('beta-ok')}catch(e){}
 </script>
 </head>
 <body>
 <div id="betagate" class="betagate" role="dialog" aria-modal="true" aria-labelledby="bg-title" aria-describedby="bg-sub">
+  <div class="betastack">
   <form id="betaform" class="betacard" autocomplete="off" novalidate>
     <img class="betamark" src="icons/icon-192.png" alt="" width="76" height="76">
     <h1 id="bg-title">Kaddify</h1>
@@ -29,6 +30,18 @@ try{if(localStorage.getItem('kaddify_beta_access_v1')==='ok')document.documentEl
     <p id="betaerr" class="betaerr" role="alert" aria-live="polite" hidden>Invalid access code — try again</p>
     <button type="submit" class="betago" id="betago">Enter</button>
   </form>
+  <section class="helps helps-gate" aria-labelledby="helps-gate-h">
+      <p class="helps-kicker">How Kaddify helps</p>
+      <h2 class="helps-title" id="helps-gate-h">Tour-level caddie intelligence. One clean screen.</h2>
+      <p class="helps-intro">Most golf GPS apps only see a flat photo. Kaddify reads the real shape of the course — slopes, greens, trees, and wind — and turns it into one simple decision.</p>
+      <ul class="helps-list">
+        <li><b>True plays-like distance</b> <span>adjusts for real elevation, live wind, and how the course shelters your shot.</span></li>
+        <li><b>Built for your swing</b> <span>matches your club distances and shot shape to call the right club, aim line, and safe miss.</span></li>
+        <li><b>Smarter green reads</b> <span>maps the green's break and highlights the landing zone for an easier uphill putt.</span></li>
+      </ul>
+      <p class="helps-close"><i>Complex course physics underneath. One number, one club, and one target on screen.</i></p>
+  </section>
+  </div>
 </div>
 <header id="top">
   <button class="nav" id="prev" aria-label="Previous hole"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></button>
@@ -80,6 +93,19 @@ try{if(localStorage.getItem('kaddify_beta_access_v1')==='ok')document.documentEl
 <section id="v-setup" class="view">
   <h2 id="acct-h" hidden>Account &amp; sync</h2>
   <div class="card" id="acctcard" hidden></div>
+  <details class="helps helps-home">
+    <summary><span class="helps-sum">How Kaddify helps</span><small>Every shot</small></summary>
+    <div class="helps-body">
+      <p class="helps-title">Tour-level caddie intelligence. One clean screen.</p>
+      <p class="helps-intro">Most golf GPS apps only see a flat photo. Kaddify reads the real shape of the course — slopes, greens, trees, and wind — and turns it into one simple decision.</p>
+      <ul class="helps-list">
+        <li><b>True plays-like distance</b> <span>adjusts for real elevation, live wind, and how the course shelters your shot.</span></li>
+        <li><b>Built for your swing</b> <span>matches your club distances and shot shape to call the right club, aim line, and safe miss.</span></li>
+        <li><b>Smarter green reads</b> <span>maps the green's break and highlights the landing zone for an easier uphill putt.</span></li>
+      </ul>
+      <p class="helps-close"><i>Complex course physics underneath. One number, one club, and one target on screen.</i></p>
+    </div>
+  </details>
   <h2>Course</h2>
   <div class="card" id="coursecard"></div>
   <h2>Club bag</h2>
@@ -93,7 +119,7 @@ try{if(localStorage.getItem('kaddify_beta_access_v1')==='ok')document.documentEl
   <div class="card" id="betacard"><button type="button" id="beta-lock" class="betalock">Lock app / Sign out</button><div class="betalocknote">Locks Kaddify on this device. Your rounds and bag stay saved.</div></div>
 
   <footer class="attr">Aerial imagery &amp; elevation: <a href="https://www.linz.govt.nz/data/linz-data/linz-basemaps/data-attribution" target="_blank" rel="noopener">© LINZ CC BY 4.0</a> (NZ), <a href="https://www.usgs.gov/3d-elevation-program" target="_blank" rel="noopener">USGS NAIP &amp; 3DEP</a> (US, public domain) · Map data: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors, ODbL</a> · Weather: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> · Guidance only</footer>
-  <p class="vtag" id="vtag">Kaddify v49</p>
+  <p class="vtag" id="vtag">Kaddify v50</p>
 </section>
 </main>
 
@@ -107,9 +133,9 @@ try{if(localStorage.getItem('kaddify_beta_access_v1')==='ok')document.documentEl
   <button data-tab="setup"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Settings</span></button>
   <button data-tab="admin" id="tab-admin" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.6-7 9-4-1.4-7-4.5-7-9V6z"/></svg><span>Admin</span></button>
 </nav>
-<script src="view3d.js?v=49"></script>
-<script src="app.js?v=49"></script>
-<script src="auth.js?v=49"></script>
+<script src="view3d.js?v=50"></script>
+<script src="app.js?v=50"></script>
+<script src="auth.js?v=50"></script>
 <script>
 /* Kaddify private beta gate (passcode KADDY26). Self-contained: does not touch app.js / auth.js (auth.js stays ready for Phase 2 accounts). */
 (function () {

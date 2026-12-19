@@ -758,3 +758,47 @@ button.v3pill:active{transform:scale(.95)}
 .v3info span{font-size:11.5px;font-weight:600;color:rgba(226,232,240,.85);overflow:hidden;text-overflow:ellipsis}
 .v3hint{position:absolute;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:2;padding:7px 14px;border-radius:18px;font-size:12.5px;font-weight:600;color:rgba(248,250,252,.92);background:rgba(15,20,27,.62);border:1px solid rgba(255,255,255,.12);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);pointer-events:none;white-space:nowrap;transition:opacity .45s ease}
 .v3hint.fade{opacity:0}
+
+
+/* ---------- v50: "How Kaddify helps" benefit blurb (welcome gate, Settings, course picker) ---------- */
+.betastack{width:100%;max-width:360px;margin:auto;display:flex;flex-direction:column;align-items:stretch}
+.helps{text-align:left;color:var(--fg)}
+.helps-kicker{margin:0 0 6px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--gold)}
+.helps-title{margin:0 0 8px;font-size:19px;font-weight:700;letter-spacing:-.02em;line-height:1.22;color:#f8fafc}
+.helps-intro{margin:0 0 12px;font-size:14.5px;line-height:1.45;color:#c3ccd8}
+.helps-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:9px}
+.helps-list li{position:relative;padding-left:18px;font-size:14px;line-height:1.42;color:#aeb9c7}
+.helps-list li::before{content:"";position:absolute;left:2px;top:.52em;width:7px;height:7px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 3px rgba(212,168,75,.16)}
+.helps-list b{display:inline;font-weight:650;color:#f1f5f9}
+.helps-list b::after{content:" —";color:#7c8797;font-weight:500}
+.helps-close{margin:12px 0 0;padding-top:11px;border-top:1px solid var(--hair);font-size:13.5px;line-height:1.42;color:#d9c38c}
+.helps-close i{font-style:italic}
+/* welcome / login gate */
+.helps-gate{margin-top:26px;padding:18px 18px 16px;border-radius:20px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.10);
+  -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:0 10px 30px rgba(0,0,0,.28),0 1px 0 rgba(255,255,255,.04) inset}
+@media (max-height:760px){.helps-gate{margin-top:20px}.betagate .betamark{width:60px;height:60px;margin-bottom:12px}.betagate .betasub{margin-bottom:18px}}
+/* Settings + course picker: collapsed disclosure row */
+.helps-home,.helps-sheet{background:var(--grp);border:1px solid var(--hair);border-radius:var(--r,18px)}
+.helps-home{margin:18px 14px 0}
+.helps-sheet{flex:none;margin-top:8px;background:rgba(255,255,255,.04)}
+.helps-home>summary,.helps-sheet>summary{list-style:none;display:flex;align-items:center;min-height:50px;padding:0 16px;font-size:16px;font-weight:500;color:var(--lab,#f1f5f9);cursor:pointer;-webkit-user-select:none;user-select:none}
+.helps-sheet>summary{min-height:44px;font-size:15px;color:var(--fgdim,#cbd5e1)}
+.helps-home>summary::-webkit-details-marker,.helps-sheet>summary::-webkit-details-marker{display:none}
+.helps-home>summary::after,.helps-sheet>summary::after{content:"";flex:none;width:8px;height:8px;border-right:1.8px solid var(--slate,#8b95a5);border-bottom:1.8px solid var(--slate,#8b95a5);transform:rotate(-45deg);margin-left:8px;transition:transform .2s}
+.helps-home[open]>summary::after,.helps-sheet[open]>summary::after{transform:rotate(45deg)}
+.helps-home>summary small{font-size:13px;color:var(--slate,#8b95a5);font-weight:500;margin-left:auto;margin-right:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.helps-home>summary::before,.helps-sheet>summary::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--gold);margin-right:10px;box-shadow:0 0 0 3px rgba(212,168,75,.16)}
+.helps-body{padding:2px 16px 16px}
+.helps-sheet .helps-body{max-height:38dvh;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.helps-sheet .helps-title{font-size:17px}
+.helps-sum{white-space:nowrap}
+.helps-home>summary small{margin-left:auto}
+/* welcome gate: keep the whole blurb on one 390x844 iPhone screen */
+.betagate{padding-top:calc(var(--sat) + 16px);padding-bottom:calc(var(--sab) + 16px)}
+.betagate .betamark{width:64px;height:64px;margin-bottom:12px}
+.betagate h1{font-size:32px}
+.betagate .betasub{margin:4px 0 18px}
+.helps-gate{margin-top:18px;padding:16px 16px 14px}
+.helps-gate .helps-intro{margin-bottom:10px}
+.helps-gate .helps-list{gap:7px}
+.helps-gate .helps-close{margin-top:10px;padding-top:9px}
