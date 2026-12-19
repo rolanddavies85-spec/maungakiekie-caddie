@@ -1,0 +1,394 @@
+{
+ "v": 1,
+ "slug": "hororata",
+ "cs": 0.5,
+ "scale": 0.01,
+ "sigma_m": 1.2,
+ "collar_m": 5.0,
+ "frame": "course local ENU metres (origin = course.json meta.origin)",
+ "layout": "row-major, row 0 = south, column 0 = west; z_m = base_m + v*scale; sample (i,j) is at (x0 + i*cs, y0 + j*cs)",
+ "built": "2026-12-19T19:56:34+1300",
+ "greens": [
+  {
+   "i": 0,
+   "holes": [
+    18
+   ],
+   "x0": -217.5,
+   "y0": 130.0,
+   "nx": 59,
+   "ny": 68,
+   "source": "lidar_point_cloud",
+   "dataset": "NZ23_Cant",
+   "npts": 3905,
+   "density": 2.78,
+   "base_m": 246.91,
+   "off": 0,
+   "max_slope_pct": 12.64,
+   "mean_slope_pct": 4.59,
+   "p90_slope_pct": 7.87,
+   "relief_m": 0.7
+  },
+  {
+   "i": 1,
+   "holes": [
+    1
+   ],
+   "x0": 217.5,
+   "y0": 206.0,
+   "nx": 61,
+   "ny": 51,
+   "source": "lidar_point_cloud",
+   "dataset": "NZ23_Cant",
+   "npts": 3868,
+   "density": 3.28,
+   "base_m": 245.67,
+   "off": 4012,
+   "max_slope_pct": 7.24,
+   "mean_slope_pct": 3.55,
+   "p90_slope_pct": 5.62,
+   "relief_m": 0.69
+  },
+  {
+   "i": 2,
+   "holes": [
+    2
+   ],
+   "x0": 282.0,
+   "y0": -40.5,
+   "nx": 55,
+   "ny": 63,
+   "source": "lidar_point_cloud",
+   "dataset": "NZ23_Cant",
+   "npts": 3380,
+   "density": 2.71,
+   "base_m": 242.53,
+   "off": 7123,
+   "max_slope_pct": 9.57,
+   "mean_slope_pct": 3.18,
+   "p90_slope_pct": 5.68,
+   "relief_m": 0.58
+  },
+  {
+   "i": 3,
+   "holes": [
+    3
+   ],
+   "x0": 527.0,
+   "y0": -153.0,
+   "nx": 71,
+   "ny": 68,
+   "source": "lidar_point_cloud",
+   "dataset": "NZ23_Cant",
+   "npts": 4202,
+   "density": 2.59,
+   "base_m": 240.03,
+   "off": 10588,
+   "max_slope_pct": 5.66,
+   "mean_slope_pct": 2.4,
+   "p90_slope_pct": 4.17,
+   "relief_m": 0.64
+  },
+  {
+   "i": 4,
+   "holes": [
+    4
+   ],
+   "x0": 48.0,
+   "y0": -282.0,
+   "nx": 74,
+   "ny": 58,
+   "source": "lidar_point_cloud",
+   "dataset": "NZ23_Cant",
+   "npts": 3918,
+   "density": 2.69,
+   "base_m": 244.15,
+   "off": 15416,
+   "max_slope_pct": 7.24,
+   "mean_slope_pct": 3.45,
+   "p90_slope_pct": 4.63,
+   "relief_m": 0.87
+  },
+  {
+   "i": 5,
+   "holes": [
+    5
+   ],
+   "x0": 432.0,
+   "y0": -158.0,
+   "nx": 66,
+   "ny": 54,
+   "source": "lidar_point_cloud",
+   "dataset": "NZ23_Cant",
+   "npts": 3957,
+   "density": 3.09,
+   "base_m": 240.71,
+   "off": 19708,
+   "max_slope_pct": 14.99,
+   "mean_slope_pct": 3.74,
+   "p90_slope_pct": 7.73,
+   "relief_m": 0.61
+  },
+  {
+   "i": 6,
+   "holes": [
+    6
+   ],
+   "x0": 231.0,
+   "y0": -114.5,
+   "nx": 72,
+   "ny": 56,
+   "source": "lidar_point_cloud",
+   "dataset": "NZ23_Cant",
+   "npts": 4984,
+   "density": 3.46,
+   "base_m": 242.46,
+   "off": 23272,
+   "max_slope_pct": 9.28,
+   "mean_slope_pct": 4.02,
+   "p90_slope_pct": 6.91,
+   "relief_m": 0.95
+  },
+  {
+   "i": 7,
+   "holes": [
+    7
+   ],
+   "x0": -7.5,
+   "y0": 182.5,
+   "nx": 59,
+   "ny": 56,
+   "source": "lidar_point_cloud",
+   "dataset": "NZ23_Cant",
+   "npts": 3024,
+   "density": 2.75,
+   "base_m": 247.2,
+   "off": 27304,
+   "max_slope_pct": 8.43,
+   "mean_slope_pct": 4.68,
+   "p90_slope_pct": 6.75,
+   "relief_m": 0.89
+  },
+  {
+   "i": 8,
+   "holes": [
+    8
+   ],
+   "x0": 179.5,
+   "y0": -139.5,
+   "nx": 51,
+   "ny": 62,
+   "source": "lidar_point_cloud",
+   "dataset": "NZ23_Cant",
+   "npts": 3050,
+   "density": 2.67,
+   "base_m": 243.52,
+   "off": 30608,
+   "max_slope_pct": 7.1,
+   "mean_slope_pct": 4.45,
+   "p90_slope_pct": 6.05,
+   "relief_m": 0.85
+  },
+  {
+   "i": 9,
+   "holes": [
+    9
+   ],
+   "x0": -33.5,
+   "y0": 130.5,
+   "nx": 58,
+   "ny": 61,
+   "source": "lidar_point_cloud",
+   "dataset": "NZ23_Cant",
+   "npts": 4387,
+   "density": 3.56,
+   "base_m": 246.8,
+   "off": 33770,
+   "max_slope_pct": 10.62,
+   "mean_slope_pct": 4.45,
+   "p90_slope_pct": 6.59,
+   "relief_m": 0.86
+  },
+  {
+   "i": 10,
+   "holes": [
+    10
+   ],
+   "x0": 82.5,
+   "y0": -168.0,
+   "nx": 59,
+   "ny": 59,
+   "source": "lidar_point_cloud",
+   "dataset": "NZ23_Cant",
+   "npts": 4426,
+   "density": 3.52,
+   "base_m": 243.73,
+   "off": 37308,
+   "max_slope_pct": 9.08,
+   "mean_slope_pct": 3.14,
+   "p90_slope_pct": 4.43,
+   "relief_m": 0.58
+  },
+  {
+   "i": 11,
+   "holes": [
+    11
+   ],
+   "x0": -100.5,
+   "y0": -108.0,
+   "nx": 68,
+   "ny": 56,
+   "source": "lidar_point_cloud",
+   "dataset": "NZ23_Cant",
+   "npts": 4556,
+   "density": 3.4,
+   "base_m": 245.81,
+   "off": 40789,
+   "max_slope_pct": 9.41,
+   "mean_slope_pct": 4.11,
+   "p90_slope_pct": 5.9,
+   "relief_m": 0.85
+  },
+  {
+   "i": 12,
+   "holes": [
+    12
+   ],
+   "x0": -98.5,
+   "y0": 119.0,
+   "nx": 59,
+   "ny": 80,
+   "source": "lidar_point_cloud",
+   "dataset": "NZ23_Cant",
+   "npts": 5979,
+   "density": 3.79,
+   "base_m": 246.15,
+   "off": 44597,
+   "max_slope_pct": 20.22,
+   "mean_slope_pct": 5.7,
+   "p90_slope_pct": 11.06,
+   "relief_m": 1.1
+  },
+  {
+   "i": 13,
+   "holes": [
+    13
+   ],
+   "x0": -208.0,
+   "y0": -135.5,
+   "nx": 58,
+   "ny": 58,
+   "source": "lidar_point_cloud",
+   "dataset": "NZ23_Cant",
+   "npts": 3163,
+   "density": 2.62,
+   "base_m": 245.7,
+   "off": 49317,
+   "max_slope_pct": 9.84,
+   "mean_slope_pct": 5.14,
+   "p90_slope_pct": 6.33,
+   "relief_m": 1.01
+  },
+  {
+   "i": 14,
+   "holes": [
+    14
+   ],
+   "x0": -370.5,
+   "y0": -171.0,
+   "nx": 61,
+   "ny": 53,
+   "source": "lidar_point_cloud",
+   "dataset": "NZ23_Cant",
+   "npts": 3795,
+   "density": 3.39,
+   "base_m": 247.78,
+   "off": 52681,
+   "max_slope_pct": 8.85,
+   "mean_slope_pct": 4.73,
+   "p90_slope_pct": 7.79,
+   "relief_m": 0.85
+  },
+  {
+   "i": 15,
+   "holes": [
+    15
+   ],
+   "x0": -159.0,
+   "y0": 161.5,
+   "nx": 57,
+   "ny": 49,
+   "source": "lidar_point_cloud",
+   "dataset": "NZ23_Cant",
+   "npts": 3997,
+   "density": 3.86,
+   "base_m": 247.03,
+   "off": 55914,
+   "max_slope_pct": 8.82,
+   "mean_slope_pct": 5.1,
+   "p90_slope_pct": 6.35,
+   "relief_m": 0.68
+  },
+  {
+   "i": 16,
+   "holes": [
+    16
+   ],
+   "x0": -473.0,
+   "y0": 98.0,
+   "nx": 60,
+   "ny": 54,
+   "source": "lidar_point_cloud",
+   "dataset": "NZ23_Cant",
+   "npts": 3199,
+   "density": 2.74,
+   "base_m": 256.49,
+   "off": 58707,
+   "max_slope_pct": 8.54,
+   "mean_slope_pct": 4.47,
+   "p90_slope_pct": 6.23,
+   "relief_m": 0.89
+  },
+  {
+   "i": 17,
+   "holes": [
+    17
+   ],
+   "x0": -484.0,
+   "y0": -91.5,
+   "nx": 56,
+   "ny": 68,
+   "source": "lidar_point_cloud",
+   "dataset": "NZ23_Cant",
+   "npts": 4556,
+   "density": 3.44,
+   "base_m": 248.78,
+   "off": 61947,
+   "max_slope_pct": 8.06,
+   "mean_slope_pct": 1.8,
+   "p90_slope_pct": 2.88,
+   "relief_m": 0.36
+  }
+ ],
+ "encoding": "delta2d",
+ "encoding_note": "stored Int16 r[j,i] = q[j,i] - q[j,i-1] - q[j-1,i] + q[j-1,i-1] (missing neighbours = 0); decode = prefix sum along rows then down columns; a green with enc=raw stores q directly",
+ "summary": {
+  "slug": "hororata",
+  "greens": 18,
+  "point_cloud_greens": 18,
+  "fallback_greens": 0,
+  "datasets": {
+   "NZ23_Cant": 18
+  },
+  "density_pts_m2_median": 3.18,
+  "density_pts_m2_min": 2.59,
+  "plain_bytes": 136459,
+  "gz_bytes": 19097,
+  "dem_bin_bytes": null,
+  "laz_downloaded_mb": 80.9,
+  "secs": 25.6,
+  "mean_slope_pct_hd": 4.04,
+  "max_slope_pct_hd": 20.22
+ },
+ "compare": []
+}
