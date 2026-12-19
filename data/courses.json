@@ -341,6 +341,19 @@
    "bytes": 652365
   },
   {
+   "id": "houhora",
+   "name": "Houhora",
+   "short": "Houhora",
+   "region": "Northland",
+   "holes": 9,
+   "course": "data/houhora/course.json",
+   "dem": "data/houhora/dem.bin",
+   "center": [
+    -34.7742,
+    173.0804
+   ]
+  },
+  {
    "id": "kaikohe",
    "name": "Kaikohe",
    "short": "Kaikohe",
@@ -377,6 +390,19 @@
    "center": [
     -36.0971,
     174.5818
+   ]
+  },
+  {
+   "id": "northern-wairoa",
+   "name": "Northern Wairoa",
+   "short": "Northern Wairoa",
+   "region": "Northland",
+   "holes": 18,
+   "course": "data/northern-wairoa/course.json",
+   "dem": "data/northern-wairoa/dem.bin",
+   "center": [
+    -35.9551,
+    173.7572
    ]
   },
   {
@@ -602,6 +628,19 @@
    "center": [
     -36.917,
     174.9078
+   ]
+  },
+  {
+   "id": "pukekohe",
+   "name": "Pukekohe",
+   "short": "Pukekohe",
+   "region": "Auckland",
+   "holes": 18,
+   "course": "data/pukekohe/course.json",
+   "dem": "data/pukekohe/dem.bin",
+   "center": [
+    -37.133,
+    174.8819
    ]
   },
   {
@@ -886,6 +925,19 @@
    ]
   },
   {
+   "id": "piopio-aria",
+   "name": "Piopio / Aria",
+   "short": "Piopio / Aria",
+   "region": "Waikato",
+   "holes": 18,
+   "course": "data/piopio-aria/course.json",
+   "dem": "data/piopio-aria/dem.bin",
+   "center": [
+    -38.4443,
+    175.0531
+   ]
+  },
+  {
    "id": "pirongia",
    "name": "Pirongia",
    "short": "Pirongia",
@@ -961,6 +1013,19 @@
    "center": [
     -38.0326,
     175.2688
+   ]
+  },
+  {
+   "id": "tahuna",
+   "name": "Tahuna",
+   "short": "Tahuna",
+   "region": "Waikato",
+   "holes": 18,
+   "course": "data/tahuna/course.json",
+   "dem": "data/tahuna/dem.bin",
+   "center": [
+    -37.5058,
+    175.492
    ]
   },
   {
@@ -1249,6 +1314,19 @@
    ]
   },
   {
+   "id": "reporoa",
+   "name": "Reporoa",
+   "short": "Reporoa",
+   "region": "Bay of Plenty",
+   "holes": 18,
+   "course": "data/reporoa/course.json",
+   "dem": "data/reporoa/dem.bin",
+   "center": [
+    -38.5009,
+    176.3624
+   ]
+  },
+  {
    "id": "tauranga",
    "name": "Tauranga",
    "short": "Tauranga",
@@ -1272,6 +1350,19 @@
    "center": [
     -37.8011,
     176.4055
+   ]
+  },
+  {
+   "id": "te-teko",
+   "name": "Te Teko",
+   "short": "Te Teko",
+   "region": "Bay of Plenty",
+   "holes": 18,
+   "course": "data/te-teko/course.json",
+   "dem": "data/te-teko/dem.bin",
+   "center": [
+    -38.056,
+    176.7978
    ]
   },
   {
@@ -1365,6 +1456,32 @@
    "bytes": 380013
   },
   {
+   "id": "hastings",
+   "name": "Hastings",
+   "short": "Hastings",
+   "region": "Gisborne & Hawke's Bay",
+   "holes": 18,
+   "course": "data/hastings/course.json",
+   "dem": "data/hastings/dem.bin",
+   "center": [
+    -39.6443,
+    176.7717
+   ]
+  },
+  {
+   "id": "hawke-s-bay",
+   "name": "Hawke's Bay",
+   "short": "Hawke's Bay",
+   "region": "Gisborne & Hawke's Bay",
+   "holes": 18,
+   "course": "data/hawke-s-bay/course.json",
+   "dem": "data/hawke-s-bay/dem.bin",
+   "center": [
+    -39.6401,
+    176.7708
+   ]
+  },
+  {
    "id": "napier",
    "name": "Napier",
    "short": "Napier",
@@ -1414,6 +1531,19 @@
    "center": [
     -38.6688,
     177.9904
+   ]
+  },
+  {
+   "id": "apiti",
+   "name": "Apiti",
+   "short": "Apiti",
+   "region": "Taranaki & Manawatū",
+   "holes": 9,
+   "course": "data/apiti/course.json",
+   "dem": "data/apiti/dem.bin",
+   "center": [
+    -39.9429,
+    175.9085
    ]
   },
   {
@@ -1793,6 +1923,19 @@
    "bytes": 675390
   },
   {
+   "id": "carterton",
+   "name": "Carterton",
+   "short": "Carterton",
+   "region": "Wellington",
+   "holes": 18,
+   "course": "data/carterton/course.json",
+   "dem": "data/carterton/dem.bin",
+   "center": [
+    -40.9992,
+    175.5407
+   ]
+  },
+  {
    "id": "hutt-park",
    "name": "Hutt Park",
    "short": "Hutt Park",
@@ -1881,6 +2024,19 @@
    "center": [
     -40.8898,
     174.9888
+   ]
+  },
+  {
+   "id": "riversdale-beach",
+   "name": "Riversdale Beach",
+   "short": "Riversdale Beach",
+   "region": "Wellington",
+   "holes": 18,
+   "course": "data/riversdale-beach/course.json",
+   "dem": "data/riversdale-beach/dem.bin",
+   "center": [
+    -41.0946,
+    176.0685
    ]
   },
   {
@@ -2028,6 +2184,19 @@
    "center": [
     -41.289,
     173.1494
+   ]
+  },
+  {
+   "id": "marlborough",
+   "name": "Marlborough",
+   "short": "Marlborough",
+   "region": "Top of South",
+   "holes": 18,
+   "course": "data/marlborough/course.json",
+   "dem": "data/marlborough/dem.bin",
+   "center": [
+    -41.5385,
+    173.8774
    ]
   },
   {
@@ -2361,6 +2530,19 @@
    "center": [
     -42.3354,
     173.6661
+   ]
+  },
+  {
+   "id": "lake-hood",
+   "name": "Lake Hood",
+   "short": "Lake Hood",
+   "region": "Canterbury",
+   "holes": 9,
+   "course": "data/lake-hood/course.json",
+   "dem": "data/lake-hood/dem.bin",
+   "center": [
+    -43.9726,
+    171.7692
    ]
   },
   {
@@ -2698,6 +2880,19 @@
    "center": [
     -45.4602,
     170.6836
+   ]
+  },
+  {
+   "id": "arrowtown",
+   "name": "Arrowtown",
+   "short": "Arrowtown",
+   "region": "Otago & Southland",
+   "holes": 18,
+   "course": "data/arrowtown/course.json",
+   "dem": "data/arrowtown/dem.bin",
+   "center": [
+    -44.9574,
+    168.8439
    ]
   },
   {
