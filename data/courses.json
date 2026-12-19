@@ -1,6 +1,6 @@
 {
  "schemaVersion": 1,
- "updatedAt": "2026-12-19T14:44:15Z",
+ "updatedAt": "2026-12-19T15:06:54Z",
  "courses": [
   {
    "id": "maungakiekie",
@@ -14,10 +14,10 @@
     174.72635
    ],
    "region": "Auckland",
-   "updatedAt": "2026-12-19T14:44:14Z",
+   "updatedAt": "2026-12-19T15:06:53Z",
    "schemaVersion": 1,
-   "rev": "3d24089a58",
-   "bytes": 1914442
+   "rev": "e98c46f388",
+   "bytes": 1919098
   },
   {
    "id": "whangamata-titoki",
@@ -99,10 +99,10 @@
     174.6874
    ],
    "region": "Auckland",
-   "updatedAt": "2026-12-19T14:44:14Z",
+   "updatedAt": "2026-12-19T15:06:53Z",
    "schemaVersion": 1,
-   "rev": "0fef92b4cc",
-   "bytes": 2601776
+   "rev": "d1abce403b",
+   "bytes": 2601318
   },
   {
    "id": "takapuna",
@@ -5130,6 +5130,82 @@
    "schemaVersion": 1,
    "rev": "335772e649",
    "bytes": 2982739
+  },
+  {
+   "id": "isleworth-country-club-fl",
+   "name": "Isleworth Country Club",
+   "short": "Isleworth Country Club",
+   "holes": 18,
+   "course": "data/us/isleworth-country-club-fl/course.json",
+   "dem": "data/us/isleworth-country-club-fl/dem.bin",
+   "center": [
+    28.481,
+    -81.5296
+   ],
+   "region": "Florida",
+   "country": "United States",
+   "state": "FL",
+   "updatedAt": "2026-12-19T15:06:54Z",
+   "schemaVersion": 1,
+   "rev": "855f1cad31",
+   "bytes": 3688542
+  },
+  {
+   "id": "gold-canyon-golf-resort-az",
+   "name": "Gold Canyon Golf Resort",
+   "short": "Gold Canyon Golf Resort",
+   "holes": 18,
+   "course": "data/us/gold-canyon-golf-resort-az/course.json",
+   "dem": "data/us/gold-canyon-golf-resort-az/dem.bin",
+   "center": [
+    33.3707,
+    -111.4463
+   ],
+   "region": "Arizona",
+   "country": "United States",
+   "state": "AZ",
+   "updatedAt": "2026-12-19T15:06:54Z",
+   "schemaVersion": 1,
+   "rev": "1828209073",
+   "bytes": 2093851
+  },
+  {
+   "id": "verrado-golf-club-the-victory-course-az",
+   "name": "Verrado Golf Club- The Victory Course",
+   "short": "Verrado Golf Club- The Victory Course",
+   "holes": 18,
+   "course": "data/us/verrado-golf-club-the-victory-course-az/course.json",
+   "dem": "data/us/verrado-golf-club-the-victory-course-az/dem.bin",
+   "center": [
+    33.5162,
+    -112.5048
+   ],
+   "region": "Arizona",
+   "country": "United States",
+   "state": "AZ",
+   "updatedAt": "2026-12-19T15:06:54Z",
+   "schemaVersion": 1,
+   "rev": "9dee37f51e",
+   "bytes": 2519170
+  },
+  {
+   "id": "aptos-seascape-golf-course-ca",
+   "name": "Aptos Seascape Golf Course",
+   "short": "Aptos Seascape Golf Course",
+   "holes": 18,
+   "course": "data/us/aptos-seascape-golf-course-ca/course.json",
+   "dem": "data/us/aptos-seascape-golf-course-ca/dem.bin",
+   "center": [
+    36.9609,
+    -121.8826
+   ],
+   "region": "California",
+   "country": "United States",
+   "state": "CA",
+   "updatedAt": "2026-12-19T15:06:54Z",
+   "schemaVersion": 1,
+   "rev": "200cc2d160",
+   "bytes": 1714795
   }
  ]
 }
