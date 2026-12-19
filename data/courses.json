@@ -389,6 +389,45 @@
    ]
   },
   {
+   "id": "pines",
+   "name": "Pines",
+   "short": "Pines",
+   "region": "Northland",
+   "holes": 18,
+   "course": "data/pines/course.json",
+   "dem": "data/pines/dem.bin",
+   "center": [
+    -35.7815,
+    174.4276
+   ]
+  },
+  {
+   "id": "rawene",
+   "name": "Rawene",
+   "short": "Rawene",
+   "region": "Northland",
+   "holes": 9,
+   "course": "data/rawene/course.json",
+   "dem": "data/rawene/dem.bin",
+   "center": [
+    -35.4116,
+    173.514
+   ]
+  },
+  {
+   "id": "sherwood-park",
+   "name": "Sherwood Park",
+   "short": "Sherwood Park",
+   "region": "Northland",
+   "holes": 18,
+   "course": "data/sherwood-park/course.json",
+   "dem": "data/sherwood-park/dem.bin",
+   "center": [
+    -35.7376,
+    174.2477
+   ]
+  },
+  {
    "id": "clarks-beach",
    "name": "Clarks Beach",
    "short": "Clarks Beach",
@@ -471,6 +510,45 @@
    ]
   },
   {
+   "id": "pakuranga",
+   "name": "Pakuranga",
+   "short": "Pakuranga",
+   "region": "Auckland",
+   "holes": 18,
+   "course": "data/pakuranga/course.json",
+   "dem": "data/pakuranga/dem.bin",
+   "center": [
+    -36.917,
+    174.9078
+   ]
+  },
+  {
+   "id": "remuera",
+   "name": "Remuera",
+   "short": "Remuera",
+   "region": "Auckland",
+   "holes": 18,
+   "course": "data/remuera/course.json",
+   "dem": "data/remuera/dem.bin",
+   "center": [
+    -36.8822,
+    174.8327
+   ]
+  },
+  {
+   "id": "rnzaf",
+   "name": "RNZAF",
+   "short": "RNZAF",
+   "region": "Auckland",
+   "holes": 18,
+   "course": "data/rnzaf/course.json",
+   "dem": "data/rnzaf/dem.bin",
+   "center": [
+    -36.7916,
+    174.6336
+   ]
+  },
+  {
    "id": "cape-turnagain",
    "name": "Cape Turnagain",
    "short": "Cape Turnagain",
@@ -541,6 +619,32 @@
    "center": [
     -37.0659,
     175.8352
+   ]
+  },
+  {
+   "id": "matamata",
+   "name": "Matamata",
+   "short": "Matamata",
+   "region": "Waikato",
+   "holes": 18,
+   "course": "data/matamata/course.json",
+   "dem": "data/matamata/dem.bin",
+   "center": [
+    -37.7865,
+    175.8349
+   ]
+  },
+  {
+   "id": "morrinsville",
+   "name": "Morrinsville",
+   "short": "Morrinsville",
+   "region": "Waikato",
+   "holes": 18,
+   "course": "data/morrinsville/course.json",
+   "dem": "data/morrinsville/dem.bin",
+   "center": [
+    -37.6389,
+    175.539
    ]
   },
   {
@@ -647,6 +751,32 @@
    ]
   },
   {
+   "id": "tauranga",
+   "name": "Tauranga",
+   "short": "Tauranga",
+   "region": "Bay of Plenty",
+   "holes": 18,
+   "course": "data/tauranga/course.json",
+   "dem": "data/tauranga/dem.bin",
+   "center": [
+    -37.729,
+    176.1223
+   ]
+  },
+  {
+   "id": "te-puke",
+   "name": "Te Puke",
+   "short": "Te Puke",
+   "region": "Bay of Plenty",
+   "holes": 18,
+   "course": "data/te-puke/course.json",
+   "dem": "data/te-puke/dem.bin",
+   "center": [
+    -37.8011,
+    176.4055
+   ]
+  },
+  {
    "id": "awatoto-golf-public-course",
    "name": "Awatoto Golf Public Course",
    "short": "Awatoto Golf Public Course",
@@ -737,6 +867,19 @@
    ]
   },
   {
+   "id": "poverty-bay",
+   "name": "Poverty Bay",
+   "short": "Poverty Bay",
+   "region": "Gisborne & Hawke's Bay",
+   "holes": 18,
+   "course": "data/poverty-bay/course.json",
+   "dem": "data/poverty-bay/dem.bin",
+   "center": [
+    -38.6688,
+    177.9904
+   ]
+  },
+  {
    "id": "castlecliff",
    "name": "Castlecliff",
    "short": "Castlecliff",
@@ -777,6 +920,58 @@
    "center": [
     -40.4519,
     175.2886
+   ]
+  },
+  {
+   "id": "hawkestone",
+   "name": "Hawkestone",
+   "short": "Hawkestone",
+   "region": "Taranaki & Manawatū",
+   "holes": 9,
+   "course": "data/hawkestone/course.json",
+   "dem": "data/hawkestone/dem.bin",
+   "center": [
+    -40.118,
+    175.4361
+   ]
+  },
+  {
+   "id": "inglewood",
+   "name": "Inglewood",
+   "short": "Inglewood",
+   "region": "Taranaki & Manawatū",
+   "holes": 18,
+   "course": "data/inglewood/course.json",
+   "dem": "data/inglewood/dem.bin",
+   "center": [
+    -39.1699,
+    174.1665
+   ]
+  },
+  {
+   "id": "levin",
+   "name": "Levin",
+   "short": "Levin",
+   "region": "Taranaki & Manawatū",
+   "holes": 18,
+   "course": "data/levin/course.json",
+   "dem": "data/levin/dem.bin",
+   "center": [
+    -40.5963,
+    175.2415
+   ]
+  },
+  {
+   "id": "linton",
+   "name": "Linton",
+   "short": "Linton",
+   "region": "Taranaki & Manawatū",
+   "holes": 18,
+   "course": "data/linton/course.json",
+   "dem": "data/linton/dem.bin",
+   "center": [
+    -40.3986,
+    175.5799
    ]
   },
   {
@@ -866,6 +1061,32 @@
    ]
   },
   {
+   "id": "masterton",
+   "name": "Masterton",
+   "short": "Masterton",
+   "region": "Wellington",
+   "holes": 18,
+   "course": "data/masterton/course.json",
+   "dem": "data/masterton/dem.bin",
+   "center": [
+    -40.9322,
+    175.6831
+   ]
+  },
+  {
+   "id": "new-judgeford",
+   "name": "New Judgeford",
+   "short": "New Judgeford",
+   "region": "Wellington",
+   "holes": 18,
+   "course": "data/new-judgeford/course.json",
+   "dem": "data/new-judgeford/dem.bin",
+   "center": [
+    -41.1202,
+    174.9429
+   ]
+  },
+  {
    "id": "awatere",
    "name": "Awatere",
    "short": "Awatere",
@@ -945,6 +1166,19 @@
    "center": [
     -41.1709,
     173.9683
+   ]
+  },
+  {
+   "id": "tasman",
+   "name": "Tasman",
+   "short": "Tasman",
+   "region": "Top of South",
+   "holes": 9,
+   "course": "data/tasman/course.json",
+   "dem": "data/tasman/dem.bin",
+   "center": [
+    -41.1947,
+    173.0665
    ]
   },
   {
@@ -1031,6 +1265,45 @@
    "center": [
     -43.6088,
     172.3184
+   ]
+  },
+  {
+   "id": "christchurch",
+   "name": "Christchurch",
+   "short": "Christchurch",
+   "region": "Canterbury",
+   "holes": 18,
+   "course": "data/christchurch/course.json",
+   "dem": "data/christchurch/dem.bin",
+   "center": [
+    -43.4975,
+    172.6693
+   ]
+  },
+  {
+   "id": "clearwater",
+   "name": "Clearwater",
+   "short": "Clearwater",
+   "region": "Canterbury",
+   "holes": 18,
+   "course": "data/clearwater/course.json",
+   "dem": "data/clearwater/dem.bin",
+   "center": [
+    -43.447,
+    172.5929
+   ]
+  },
+  {
+   "id": "coringa",
+   "name": "Coringa",
+   "short": "Coringa",
+   "region": "Canterbury",
+   "holes": 18,
+   "course": "data/coringa/course.json",
+   "dem": "data/coringa/dem.bin",
+   "center": [
+    -43.4612,
+    172.4819
    ]
   },
   {
@@ -1160,6 +1433,32 @@
    "center": [
     -46.544,
     168.2808
+   ]
+  },
+  {
+   "id": "dipton",
+   "name": "Dipton",
+   "short": "Dipton",
+   "region": "Otago & Southland",
+   "holes": 9,
+   "course": "data/dipton/course.json",
+   "dem": "data/dipton/dem.bin",
+   "center": [
+    -45.9048,
+    168.3741
+   ]
+  },
+  {
+   "id": "drummond",
+   "name": "Drummond",
+   "short": "Drummond",
+   "region": "Otago & Southland",
+   "holes": 9,
+   "course": "data/drummond/course.json",
+   "dem": "data/drummond/dem.bin",
+   "center": [
+    -46.1555,
+    168.1489
    ]
   }
  ]

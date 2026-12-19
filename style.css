@@ -420,3 +420,4 @@ h2,.spanel h2{color:var(--fg);letter-spacing:-.01em}
 
 .lcol .badge{max-width:none;white-space:nowrap}
 .pinbar .tchips{flex-wrap:nowrap;gap:4px;margin:7px 0 0}.pinbar .tc{min-height:40px;padding:0 8px;gap:5px;font-size:12.5px;flex:1 1 auto;justify-content:center}.pinbar .tc i{width:10px;height:10px}
+.notes .tr.bank{color:var(--amber)}.notes .tr.bank::before{background:var(--amber);border-radius:2px;transform:rotate(45deg)}
