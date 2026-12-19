@@ -442,28 +442,6 @@
   {
    "i": 19,
    "holes": [
-    6
-   ],
-   "x0": 456.0,
-   "y0": -35.0,
-   "nx": 28,
-   "ny": 28,
-   "base_m": 25.46,
-   "off": 42759,
-   "source": "lidar_1m_dem",
-   "dataset": "LINZ 1 m DEM auckland/auckland-part-2_2024",
-   "npts": 0,
-   "density": 0.0,
-   "max_slope_pct": 15.04,
-   "mean_slope_pct": 10.98,
-   "p90_slope_pct": 12.97,
-   "relief_m": 0.67,
-   "fallback_reason": "1 m COG DEM only (single-pass build)",
-   "kind": "bunker"
-  },
-  {
-   "i": 20,
-   "holes": [
     6,
     7
    ],
@@ -472,7 +450,7 @@
    "nx": 29,
    "ny": 29,
    "base_m": 25.77,
-   "off": 43543,
+   "off": 42759,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM auckland/auckland-part-2_2024",
    "npts": 0,
@@ -485,7 +463,7 @@
    "kind": "bunker"
   },
   {
-   "i": 21,
+   "i": 20,
    "holes": [
     3,
     6
@@ -495,7 +473,7 @@
    "nx": 32,
    "ny": 28,
    "base_m": 26.69,
-   "off": 44384,
+   "off": 43600,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM auckland/auckland-part-2_2024",
    "npts": 0,
@@ -508,7 +486,7 @@
    "kind": "bunker"
   },
   {
-   "i": 22,
+   "i": 21,
    "holes": [
     3,
     6,
@@ -519,7 +497,7 @@
    "nx": 25,
    "ny": 27,
    "base_m": 27.06,
-   "off": 45280,
+   "off": 44496,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM auckland/auckland-part-2_2024",
    "npts": 0,
@@ -532,7 +510,7 @@
    "kind": "bunker"
   },
   {
-   "i": 23,
+   "i": 22,
    "holes": [
     6,
     7
@@ -542,7 +520,7 @@
    "nx": 28,
    "ny": 30,
    "base_m": 26.01,
-   "off": 45955,
+   "off": 45171,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM auckland/auckland-part-2_2024",
    "npts": 0,
@@ -555,7 +533,7 @@
    "kind": "bunker"
   },
   {
-   "i": 24,
+   "i": 23,
    "holes": [
     12,
     13
@@ -565,7 +543,7 @@
    "nx": 185,
    "ny": 196,
    "base_m": 14.93,
-   "off": 46795,
+   "off": 46011,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM auckland/auckland-part-2_2024",
    "npts": 0,
@@ -578,7 +556,7 @@
    "kind": "bunker"
   },
   {
-   "i": 25,
+   "i": 24,
    "holes": [
     12,
     13
@@ -588,7 +566,7 @@
    "nx": 59,
    "ny": 48,
    "base_m": 22.82,
-   "off": 83055,
+   "off": 82271,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM auckland/auckland-part-2_2024",
    "npts": 0,
@@ -601,7 +579,7 @@
    "kind": "bunker"
   },
   {
-   "i": 26,
+   "i": 25,
    "holes": [
     12,
     13
@@ -611,7 +589,7 @@
    "nx": 64,
    "ny": 52,
    "base_m": 22.96,
-   "off": 85887,
+   "off": 85103,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM auckland/auckland-part-2_2024",
    "npts": 0,
@@ -624,7 +602,7 @@
    "kind": "bunker"
   },
   {
-   "i": 27,
+   "i": 26,
    "holes": [
     12
    ],
@@ -633,7 +611,7 @@
    "nx": 56,
    "ny": 38,
    "base_m": 19.75,
-   "off": 89215,
+   "off": 88431,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM auckland/auckland-part-2_2024",
    "npts": 0,
@@ -646,7 +624,7 @@
    "kind": "bunker"
   },
   {
-   "i": 28,
+   "i": 27,
    "holes": [
     12
    ],
@@ -655,7 +633,7 @@
    "nx": 27,
    "ny": 26,
    "base_m": 20.69,
-   "off": 91343,
+   "off": 90559,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM auckland/auckland-part-2_2024",
    "npts": 0,
@@ -668,7 +646,7 @@
    "kind": "bunker"
   },
   {
-   "i": 29,
+   "i": 28,
    "holes": [
     12
    ],
@@ -677,7 +655,7 @@
    "nx": 27,
    "ny": 28,
    "base_m": 19.73,
-   "off": 92045,
+   "off": 91261,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM auckland/auckland-part-2_2024",
    "npts": 0,
@@ -690,7 +668,7 @@
    "kind": "bunker"
   },
   {
-   "i": 30,
+   "i": 29,
    "holes": [
     12
    ],
@@ -699,7 +677,7 @@
    "nx": 28,
    "ny": 26,
    "base_m": 19.14,
-   "off": 92801,
+   "off": 92017,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM auckland/auckland-part-2_2024",
    "npts": 0,
@@ -712,7 +690,7 @@
    "kind": "bunker"
   },
   {
-   "i": 31,
+   "i": 30,
    "holes": [
     10,
     11,
@@ -723,7 +701,7 @@
    "nx": 28,
    "ny": 33,
    "base_m": 31.66,
-   "off": 93529,
+   "off": 92745,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM auckland/auckland-part-2_2024",
    "npts": 0,
@@ -736,7 +714,7 @@
    "kind": "bunker"
   },
   {
-   "i": 32,
+   "i": 31,
    "holes": [
     9
    ],
@@ -745,7 +723,7 @@
    "nx": 100,
    "ny": 59,
    "base_m": 49.44,
-   "off": 94453,
+   "off": 93669,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM auckland/auckland-part-2_2024",
    "npts": 0,
@@ -758,7 +736,7 @@
    "kind": "bunker"
   },
   {
-   "i": 33,
+   "i": 32,
    "holes": [
     8,
     9
@@ -768,7 +746,7 @@
    "nx": 41,
    "ny": 32,
    "base_m": 48.99,
-   "off": 100353,
+   "off": 99569,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM auckland/auckland-part-2_2024",
    "npts": 0,
@@ -781,7 +759,7 @@
    "kind": "bunker"
   },
   {
-   "i": 34,
+   "i": 33,
    "holes": [
     8
    ],
@@ -790,7 +768,7 @@
    "nx": 38,
    "ny": 28,
    "base_m": 48.65,
-   "off": 101665,
+   "off": 100881,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM auckland/auckland-part-2_2024",
    "npts": 0,
@@ -803,7 +781,7 @@
    "kind": "bunker"
   },
   {
-   "i": 35,
+   "i": 34,
    "holes": [
     8
    ],
@@ -812,7 +790,7 @@
    "nx": 53,
    "ny": 44,
    "base_m": 47.98,
-   "off": 102729,
+   "off": 101945,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM auckland/auckland-part-2_2024",
    "npts": 0,
@@ -825,7 +803,7 @@
    "kind": "bunker"
   },
   {
-   "i": 36,
+   "i": 35,
    "holes": [
     8
    ],
@@ -834,7 +812,7 @@
    "nx": 27,
    "ny": 27,
    "base_m": 51.03,
-   "off": 105061,
+   "off": 104277,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM auckland/auckland-part-2_2024",
    "npts": 0,
@@ -847,7 +825,7 @@
    "kind": "bunker"
   },
   {
-   "i": 37,
+   "i": 36,
    "holes": [
     8,
     9
@@ -857,7 +835,7 @@
    "nx": 34,
    "ny": 28,
    "base_m": 51.54,
-   "off": 105790,
+   "off": 105006,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM auckland/auckland-part-2_2024",
    "npts": 0,
@@ -870,7 +848,7 @@
    "kind": "bunker"
   },
   {
-   "i": 38,
+   "i": 37,
    "holes": [
     8,
     9
@@ -880,7 +858,7 @@
    "nx": 31,
    "ny": 30,
    "base_m": 51.72,
-   "off": 106742,
+   "off": 105958,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM auckland/auckland-part-2_2024",
    "npts": 0,
@@ -893,7 +871,7 @@
    "kind": "bunker"
   },
   {
-   "i": 39,
+   "i": 38,
    "holes": [
     8,
     9
@@ -903,7 +881,7 @@
    "nx": 53,
    "ny": 62,
    "base_m": 48.18,
-   "off": 107672,
+   "off": 106888,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM auckland/auckland-part-2_2024",
    "npts": 0,
@@ -916,7 +894,7 @@
    "kind": "bunker"
   },
   {
-   "i": 40,
+   "i": 39,
    "holes": [
     8,
     9
@@ -926,7 +904,7 @@
    "nx": 41,
    "ny": 51,
    "base_m": 49.9,
-   "off": 110958,
+   "off": 110174,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM auckland/auckland-part-2_2024",
    "npts": 0,
@@ -939,7 +917,7 @@
    "kind": "bunker"
   },
   {
-   "i": 41,
+   "i": 40,
    "holes": [
     9
    ],
@@ -948,7 +926,7 @@
    "nx": 50,
    "ny": 43,
    "base_m": 48.89,
-   "off": 113049,
+   "off": 112265,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM auckland/auckland-part-2_2024",
    "npts": 0,
@@ -961,7 +939,7 @@
    "kind": "bunker"
   },
   {
-   "i": 42,
+   "i": 41,
    "holes": [
     9
    ],
@@ -970,7 +948,7 @@
    "nx": 78,
    "ny": 44,
    "base_m": 41.25,
-   "off": 115199,
+   "off": 114415,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM auckland/auckland-part-2_2024",
    "npts": 0,
@@ -983,7 +961,7 @@
    "kind": "bunker"
   },
   {
-   "i": 43,
+   "i": 42,
    "holes": [
     2
    ],
@@ -992,7 +970,7 @@
    "nx": 47,
    "ny": 33,
    "base_m": 22.98,
-   "off": 118631,
+   "off": 117847,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM auckland/auckland-part-2_2024",
    "npts": 0,
@@ -1005,7 +983,7 @@
    "kind": "bunker"
   },
   {
-   "i": 44,
+   "i": 43,
    "holes": [
     2
    ],
@@ -1014,7 +992,7 @@
    "nx": 56,
    "ny": 34,
    "base_m": 23.44,
-   "off": 120182,
+   "off": 119398,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM auckland/auckland-part-2_2024",
    "npts": 0,
@@ -1027,7 +1005,7 @@
    "kind": "bunker"
   },
   {
-   "i": 45,
+   "i": 44,
    "holes": [
     2,
     7
@@ -1037,7 +1015,7 @@
    "nx": 35,
    "ny": 31,
    "base_m": 21.71,
-   "off": 122086,
+   "off": 121302,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM auckland/auckland-part-2_2024",
    "npts": 0,
@@ -1050,7 +1028,7 @@
    "kind": "bunker"
   },
   {
-   "i": 46,
+   "i": 45,
    "holes": [
     13,
     14
@@ -1060,7 +1038,7 @@
    "nx": 44,
    "ny": 89,
    "base_m": 19.29,
-   "off": 123171,
+   "off": 122387,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM auckland/auckland-part-2_2024",
    "npts": 0,
@@ -1073,7 +1051,7 @@
    "kind": "bunker"
   },
   {
-   "i": 47,
+   "i": 46,
    "holes": [
     13,
     14
@@ -1083,7 +1061,7 @@
    "nx": 30,
    "ny": 35,
    "base_m": 18.26,
-   "off": 127087,
+   "off": 126303,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM auckland/auckland-part-2_2024",
    "npts": 0,
@@ -1096,7 +1074,7 @@
    "kind": "bunker"
   },
   {
-   "i": 48,
+   "i": 47,
    "holes": [
     13
    ],
@@ -1105,7 +1083,7 @@
    "nx": 38,
    "ny": 38,
    "base_m": 20.5,
-   "off": 128137,
+   "off": 127353,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM auckland/auckland-part-2_2024",
    "npts": 0,
@@ -1118,7 +1096,7 @@
    "kind": "bunker"
   },
   {
-   "i": 49,
+   "i": 48,
    "holes": [
     13
    ],
@@ -1127,7 +1105,7 @@
    "nx": 34,
    "ny": 33,
    "base_m": 21.79,
-   "off": 129581,
+   "off": 128797,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM auckland/auckland-part-2_2024",
    "npts": 0,
@@ -1140,7 +1118,7 @@
    "kind": "bunker"
   },
   {
-   "i": 50,
+   "i": 49,
    "holes": [
     13
    ],
@@ -1149,7 +1127,7 @@
    "nx": 59,
    "ny": 53,
    "base_m": 22.34,
-   "off": 130703,
+   "off": 129919,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM auckland/auckland-part-2_2024",
    "npts": 0,
@@ -1162,7 +1140,7 @@
    "kind": "bunker"
   },
   {
-   "i": 51,
+   "i": 50,
    "holes": [
     17
    ],
@@ -1171,7 +1149,7 @@
    "nx": 42,
    "ny": 36,
    "base_m": 26.95,
-   "off": 133830,
+   "off": 133046,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM auckland/auckland-part-2_2024",
    "npts": 0,
@@ -1184,7 +1162,7 @@
    "kind": "bunker"
   },
   {
-   "i": 52,
+   "i": 51,
    "holes": [
     17
    ],
@@ -1193,7 +1171,7 @@
    "nx": 32,
    "ny": 35,
    "base_m": 25.6,
-   "off": 135342,
+   "off": 134558,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM auckland/auckland-part-2_2024",
    "npts": 0,
@@ -1206,7 +1184,7 @@
    "kind": "bunker"
   },
   {
-   "i": 53,
+   "i": 52,
    "holes": [
     17
    ],
@@ -1215,7 +1193,7 @@
    "nx": 50,
    "ny": 31,
    "base_m": 25.8,
-   "off": 136462,
+   "off": 135678,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM auckland/auckland-part-2_2024",
    "npts": 0,
@@ -1228,7 +1206,7 @@
    "kind": "bunker"
   },
   {
-   "i": 54,
+   "i": 53,
    "holes": [
     17
    ],
@@ -1237,7 +1215,7 @@
    "nx": 45,
    "ny": 48,
    "base_m": 24.87,
-   "off": 138012,
+   "off": 137228,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM auckland/auckland-part-2_2024",
    "npts": 0,
@@ -1250,7 +1228,7 @@
    "kind": "bunker"
   },
   {
-   "i": 55,
+   "i": 54,
    "holes": [
     17
    ],
@@ -1259,7 +1237,7 @@
    "nx": 41,
    "ny": 32,
    "base_m": 22.85,
-   "off": 140172,
+   "off": 139388,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM auckland/auckland-part-2_2024",
    "npts": 0,
@@ -1272,7 +1250,7 @@
    "kind": "bunker"
   },
   {
-   "i": 56,
+   "i": 55,
    "holes": [
     16,
     17
@@ -1282,7 +1260,7 @@
    "nx": 40,
    "ny": 38,
    "base_m": 22.27,
-   "off": 141484,
+   "off": 140700,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM auckland/auckland-part-2_2024",
    "npts": 0,
@@ -1295,7 +1273,7 @@
    "kind": "bunker"
   },
   {
-   "i": 57,
+   "i": 56,
    "holes": [
     16,
     17
@@ -1305,7 +1283,7 @@
    "nx": 44,
    "ny": 58,
    "base_m": 22.91,
-   "off": 143004,
+   "off": 142220,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM auckland/auckland-part-2_2024",
    "npts": 0,
@@ -1318,7 +1296,7 @@
    "kind": "bunker"
   },
   {
-   "i": 58,
+   "i": 57,
    "holes": [
     16,
     17
@@ -1328,7 +1306,7 @@
    "nx": 49,
    "ny": 50,
    "base_m": 20.59,
-   "off": 145556,
+   "off": 144772,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM auckland/auckland-part-2_2024",
    "npts": 0,
@@ -1341,7 +1319,7 @@
    "kind": "bunker"
   },
   {
-   "i": 59,
+   "i": 58,
    "holes": [
     16
    ],
@@ -1350,7 +1328,7 @@
    "nx": 33,
    "ny": 33,
    "base_m": 18.24,
-   "off": 148006,
+   "off": 147222,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM auckland/auckland-part-2_2024",
    "npts": 0,
@@ -1363,7 +1341,7 @@
    "kind": "bunker"
   },
   {
-   "i": 60,
+   "i": 59,
    "holes": [
     16
    ],
@@ -1372,7 +1350,7 @@
    "nx": 33,
    "ny": 33,
    "base_m": 19.09,
-   "off": 149095,
+   "off": 148311,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM auckland/auckland-part-2_2024",
    "npts": 0,
@@ -1385,7 +1363,7 @@
    "kind": "bunker"
   },
   {
-   "i": 61,
+   "i": 60,
    "holes": [
     16
    ],
@@ -1394,7 +1372,7 @@
    "nx": 48,
    "ny": 48,
    "base_m": 19.8,
-   "off": 150184,
+   "off": 149400,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM auckland/auckland-part-2_2024",
    "npts": 0,
@@ -1407,7 +1385,7 @@
    "kind": "bunker"
   },
   {
-   "i": 62,
+   "i": 61,
    "holes": [
     16
    ],
@@ -1416,7 +1394,7 @@
    "nx": 41,
    "ny": 46,
    "base_m": 20.16,
-   "off": 152488,
+   "off": 151704,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM auckland/auckland-part-2_2024",
    "npts": 0,
@@ -1429,7 +1407,7 @@
    "kind": "bunker"
   },
   {
-   "i": 63,
+   "i": 62,
    "holes": [
     16
    ],
@@ -1438,7 +1416,7 @@
    "nx": 65,
    "ny": 37,
    "base_m": 21.12,
-   "off": 154374,
+   "off": 153590,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM auckland/auckland-part-2_2024",
    "npts": 0,
@@ -1451,7 +1429,7 @@
    "kind": "bunker"
   },
   {
-   "i": 64,
+   "i": 63,
    "holes": [
     16
    ],
@@ -1460,7 +1438,7 @@
    "nx": 45,
    "ny": 36,
    "base_m": 19.67,
-   "off": 156779,
+   "off": 155995,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM auckland/auckland-part-2_2024",
    "npts": 0,
@@ -1473,7 +1451,7 @@
    "kind": "bunker"
   },
   {
-   "i": 65,
+   "i": 64,
    "holes": [
     14,
     15
@@ -1483,7 +1461,7 @@
    "nx": 42,
    "ny": 60,
    "base_m": 22.82,
-   "off": 158399,
+   "off": 157615,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM auckland/auckland-part-2_2024",
    "npts": 0,
@@ -1496,7 +1474,7 @@
    "kind": "bunker"
   },
   {
-   "i": 66,
+   "i": 65,
    "holes": [
     14,
     15
@@ -1506,7 +1484,7 @@
    "nx": 38,
    "ny": 51,
    "base_m": 20.18,
-   "off": 160919,
+   "off": 160135,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM auckland/auckland-part-2_2024",
    "npts": 0,
@@ -1519,7 +1497,7 @@
    "kind": "bunker"
   },
   {
-   "i": 67,
+   "i": 66,
    "holes": [
     15,
     16
@@ -1529,7 +1507,7 @@
    "nx": 70,
    "ny": 32,
    "base_m": 18.2,
-   "off": 162857,
+   "off": 162073,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM auckland/auckland-part-2_2024",
    "npts": 0,
@@ -1542,7 +1520,7 @@
    "kind": "bunker"
   },
   {
-   "i": 68,
+   "i": 67,
    "holes": [
     15,
     16
@@ -1552,7 +1530,7 @@
    "nx": 52,
    "ny": 33,
    "base_m": 21.68,
-   "off": 165097,
+   "off": 164313,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM auckland/auckland-part-2_2024",
    "npts": 0,
@@ -1565,7 +1543,7 @@
    "kind": "bunker"
   },
   {
-   "i": 69,
+   "i": 68,
    "holes": [
     15,
     16
@@ -1575,7 +1553,7 @@
    "nx": 46,
    "ny": 38,
    "base_m": 17.38,
-   "off": 166813,
+   "off": 166029,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM auckland/auckland-part-2_2024",
    "npts": 0,
@@ -1588,7 +1566,7 @@
    "kind": "bunker"
   },
   {
-   "i": 70,
+   "i": 69,
    "holes": [
     14
    ],
@@ -1597,7 +1575,7 @@
    "nx": 56,
    "ny": 108,
    "base_m": 17.41,
-   "off": 168561,
+   "off": 167777,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM auckland/auckland-part-2_2024",
    "npts": 0,
@@ -1619,7 +1597,7 @@
    "nx": 121,
    "ny": 121,
    "base_m": 15.13,
-   "off": 174609,
+   "off": 173825,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM auckland/auckland-part-2_2024",
    "npts": 0,
@@ -1641,7 +1619,7 @@
    "nx": 121,
    "ny": 121,
    "base_m": 35.79,
-   "off": 189250,
+   "off": 188466,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM auckland/auckland-part-2_2024",
    "npts": 0,
@@ -1663,7 +1641,7 @@
    "nx": 121,
    "ny": 121,
    "base_m": 14.86,
-   "off": 203891,
+   "off": 203107,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM auckland/auckland-part-2_2024",
    "npts": 0,
@@ -1685,7 +1663,7 @@
    "nx": 121,
    "ny": 121,
    "base_m": 8.98,
-   "off": 218532,
+   "off": 217748,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM auckland/auckland-part-2_2024",
    "npts": 0,
@@ -1709,7 +1687,7 @@
    "nx": 121,
    "ny": 121,
    "base_m": 24.05,
-   "off": 233173,
+   "off": 232389,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM auckland/auckland-part-2_2024",
    "npts": 0,
@@ -1731,7 +1709,7 @@
    "nx": 121,
    "ny": 121,
    "base_m": 32.85,
-   "off": 247814,
+   "off": 247030,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM auckland/auckland-part-2_2024",
    "npts": 0,
@@ -1753,7 +1731,7 @@
    "nx": 121,
    "ny": 121,
    "base_m": 39.43,
-   "off": 262455,
+   "off": 261671,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM auckland/auckland-part-2_2024",
    "npts": 0,
@@ -1775,7 +1753,7 @@
    "nx": 121,
    "ny": 121,
    "base_m": 27.79,
-   "off": 277096,
+   "off": 276312,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM auckland/auckland-part-2_2024",
    "npts": 0,
@@ -1797,7 +1775,7 @@
    "nx": 121,
    "ny": 121,
    "base_m": 20.5,
-   "off": 291737,
+   "off": 290953,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM auckland/auckland-part-2_2024",
    "npts": 0,
@@ -1819,7 +1797,7 @@
    "nx": 121,
    "ny": 121,
    "base_m": 34.61,
-   "off": 306378,
+   "off": 305594,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM auckland/auckland-part-2_2024",
    "npts": 0,
@@ -1842,7 +1820,7 @@
    "nx": 121,
    "ny": 121,
    "base_m": 5.73,
-   "off": 321019,
+   "off": 320235,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM auckland/auckland-part-2_2024",
    "npts": 0,
@@ -1864,7 +1842,7 @@
    "nx": 121,
    "ny": 121,
    "base_m": 34.74,
-   "off": 335660,
+   "off": 334876,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM auckland/auckland-part-2_2024",
    "npts": 0,
@@ -1886,7 +1864,7 @@
    "nx": 121,
    "ny": 121,
    "base_m": 19.19,
-   "off": 350301,
+   "off": 349517,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM auckland/auckland-part-2_2024",
    "npts": 0,
@@ -1909,7 +1887,7 @@
    "nx": 121,
    "ny": 121,
    "base_m": 17.75,
-   "off": 364942,
+   "off": 364158,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM auckland/auckland-part-2_2024",
    "npts": 0,
@@ -1931,7 +1909,7 @@
    "nx": 121,
    "ny": 121,
    "base_m": 17.72,
-   "off": 379583,
+   "off": 378799,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM auckland/auckland-part-2_2024",
    "npts": 0,
@@ -1953,7 +1931,7 @@
    "nx": 121,
    "ny": 121,
    "base_m": 26.56,
-   "off": 394224,
+   "off": 393440,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM auckland/auckland-part-2_2024",
    "npts": 0,
@@ -1975,7 +1953,7 @@
    "nx": 121,
    "ny": 121,
    "base_m": 26.01,
-   "off": 408865,
+   "off": 408081,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM auckland/auckland-part-2_2024",
    "npts": 0,
@@ -1997,7 +1975,7 @@
    "nx": 121,
    "ny": 111,
    "base_m": 27.81,
-   "off": 423506,
+   "off": 422722,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM auckland/auckland-part-2_2024",
    "npts": 0,
@@ -2020,7 +1998,7 @@
    "nx": 121,
    "ny": 117,
    "base_m": 26.09,
-   "off": 436937,
+   "off": 436153,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM auckland/auckland-part-2_2024",
    "npts": 0,
@@ -2042,7 +2020,7 @@
    "nx": 121,
    "ny": 121,
    "base_m": 20.96,
-   "off": 451094,
+   "off": 450310,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM auckland/auckland-part-2_2024",
    "npts": 0,
@@ -2065,7 +2043,7 @@
    "nx": 95,
    "ny": 121,
    "base_m": 46.73,
-   "off": 465735,
+   "off": 464951,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM auckland/auckland-part-2_2024",
    "npts": 0,
@@ -2087,7 +2065,7 @@
    "nx": 121,
    "ny": 121,
    "base_m": 31.06,
-   "off": 477230,
+   "off": 476446,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM auckland/auckland-part-2_2024",
    "npts": 0,
@@ -2109,7 +2087,7 @@
    "nx": 121,
    "ny": 121,
    "base_m": 6.27,
-   "off": 491871,
+   "off": 491087,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM auckland/auckland-part-2_2024",
    "npts": 0,
@@ -2132,7 +2110,7 @@
    "nx": 121,
    "ny": 121,
    "base_m": 39.86,
-   "off": 506512,
+   "off": 505728,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM auckland/auckland-part-2_2024",
    "npts": 0,
@@ -2154,7 +2132,7 @@
    "nx": 121,
    "ny": 121,
    "base_m": 23.96,
-   "off": 521153,
+   "off": 520369,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM auckland/auckland-part-2_2024",
    "npts": 0,
@@ -2176,7 +2154,7 @@
    "nx": 99,
    "ny": 121,
    "base_m": 41.17,
-   "off": 535794,
+   "off": 535010,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM auckland/auckland-part-2_2024",
    "npts": 0,
@@ -2198,7 +2176,7 @@
    "nx": 121,
    "ny": 121,
    "base_m": 29.41,
-   "off": 547773,
+   "off": 546989,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM auckland/auckland-part-2_2024",
    "npts": 0,
@@ -2220,7 +2198,7 @@
    "nx": 121,
    "ny": 121,
    "base_m": 28.25,
-   "off": 562414,
+   "off": 561630,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM auckland/auckland-part-2_2024",
    "npts": 0,
@@ -2242,7 +2220,7 @@
    "nx": 115,
    "ny": 121,
    "base_m": 39.27,
-   "off": 577055,
+   "off": 576271,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM auckland/auckland-part-2_2024",
    "npts": 0,
@@ -2265,7 +2243,7 @@
    "nx": 121,
    "ny": 121,
    "base_m": 20.8,
-   "off": 590970,
+   "off": 590186,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM auckland/auckland-part-2_2024",
    "npts": 0,
@@ -2288,7 +2266,7 @@
    "nx": 121,
    "ny": 121,
    "base_m": 27.66,
-   "off": 605611,
+   "off": 604827,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM auckland/auckland-part-2_2024",
    "npts": 0,
@@ -2310,7 +2288,7 @@
    "nx": 121,
    "ny": 89,
    "base_m": 19.77,
-   "off": 620252,
+   "off": 619468,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM auckland/auckland-part-2_2024",
    "npts": 0,
@@ -2332,7 +2310,7 @@
    "nx": 121,
    "ny": 121,
    "base_m": 47.46,
-   "off": 631021,
+   "off": 630237,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM auckland/auckland-part-2_2024",
    "npts": 0,
@@ -2354,7 +2332,7 @@
    "nx": 101,
    "ny": 109,
    "base_m": 47.98,
-   "off": 645662,
+   "off": 644878,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM auckland/auckland-part-2_2024",
    "npts": 0,
@@ -2376,7 +2354,7 @@
    "nx": 119,
    "ny": 99,
    "base_m": 18.29,
-   "off": 656671,
+   "off": 655887,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM auckland/auckland-part-2_2024",
    "npts": 0,
@@ -2398,7 +2376,7 @@
    "nx": 121,
    "ny": 121,
    "base_m": 16.43,
-   "off": 668452,
+   "off": 667668,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM auckland/auckland-part-2_2024",
    "npts": 0,
@@ -2420,7 +2398,7 @@
    "nx": 115,
    "ny": 121,
    "base_m": 16.33,
-   "off": 683093,
+   "off": 682309,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM auckland/auckland-part-2_2024",
    "npts": 0,
@@ -2442,7 +2420,7 @@
    "nx": 121,
    "ny": 121,
    "base_m": 34.43,
-   "off": 697008,
+   "off": 696224,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM auckland/auckland-part-2_2024",
    "npts": 0,
@@ -2464,7 +2442,7 @@
    "nx": 121,
    "ny": 95,
    "base_m": 27.68,
-   "off": 711649,
+   "off": 710865,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM auckland/auckland-part-2_2024",
    "npts": 0,
@@ -2486,7 +2464,7 @@
    "nx": 121,
    "ny": 121,
    "base_m": 28.67,
-   "off": 723144,
+   "off": 722360,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM auckland/auckland-part-2_2024",
    "npts": 0,
@@ -2508,7 +2486,7 @@
    "nx": 49,
    "ny": 41,
    "base_m": 22.15,
-   "off": 737785,
+   "off": 737001,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM auckland/auckland-part-2_2024",
    "npts": 0,
@@ -2530,7 +2508,7 @@
    "nx": 45,
    "ny": 35,
    "base_m": 24.65,
-   "off": 739794,
+   "off": 739010,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM auckland/auckland-part-2_2024",
    "npts": 0,
@@ -2552,7 +2530,7 @@
    "nx": 39,
    "ny": 37,
    "base_m": 23.66,
-   "off": 741369,
+   "off": 740585,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM auckland/auckland-part-2_2024",
    "npts": 0,
@@ -2574,7 +2552,7 @@
    "nx": 41,
    "ny": 33,
    "base_m": 20.63,
-   "off": 742812,
+   "off": 742028,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM auckland/auckland-part-2_2024",
    "npts": 0,
@@ -2596,7 +2574,7 @@
    "nx": 39,
    "ny": 69,
    "base_m": 43.76,
-   "off": 744165,
+   "off": 743381,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM auckland/auckland-part-2_2024",
    "npts": 0,
@@ -2618,7 +2596,7 @@
    "nx": 37,
    "ny": 31,
    "base_m": 26.07,
-   "off": 746856,
+   "off": 746072,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM auckland/auckland-part-2_2024",
    "npts": 0,
@@ -2640,7 +2618,7 @@
    "nx": 43,
    "ny": 41,
    "base_m": 31.76,
-   "off": 748003,
+   "off": 747219,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM auckland/auckland-part-2_2024",
    "npts": 0,
@@ -2662,7 +2640,7 @@
    "nx": 27,
    "ny": 45,
    "base_m": 30.65,
-   "off": 749766,
+   "off": 748982,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM auckland/auckland-part-2_2024",
    "npts": 0,
@@ -2684,7 +2662,7 @@
    "nx": 31,
    "ny": 27,
    "base_m": 36.41,
-   "off": 750981,
+   "off": 750197,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM auckland/auckland-part-2_2024",
    "npts": 0,
@@ -2706,7 +2684,7 @@
    "nx": 33,
    "ny": 25,
    "base_m": 28.29,
-   "off": 751818,
+   "off": 751034,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM auckland/auckland-part-2_2024",
    "npts": 0,
@@ -2728,7 +2706,7 @@
    "nx": 29,
    "ny": 31,
    "base_m": 22.49,
-   "off": 752643,
+   "off": 751859,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM auckland/auckland-part-2_2024",
    "npts": 0,
@@ -2750,7 +2728,7 @@
    "nx": 29,
    "ny": 35,
    "base_m": 18.76,
-   "off": 753542,
+   "off": 752758,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM auckland/auckland-part-2_2024",
    "npts": 0,
@@ -2772,7 +2750,7 @@
    "nx": 35,
    "ny": 25,
    "base_m": 26.02,
-   "off": 754557,
+   "off": 753773,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM auckland/auckland-part-2_2024",
    "npts": 0,
@@ -2794,7 +2772,7 @@
    "nx": 27,
    "ny": 31,
    "base_m": 30.24,
-   "off": 755432,
+   "off": 754648,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM auckland/auckland-part-2_2024",
    "npts": 0,
@@ -2816,7 +2794,7 @@
    "nx": 25,
    "ny": 27,
    "base_m": 37.05,
-   "off": 756269,
+   "off": 755485,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM auckland/auckland-part-2_2024",
    "npts": 0,
@@ -2838,7 +2816,7 @@
    "nx": 35,
    "ny": 37,
    "base_m": 14.3,
-   "off": 756944,
+   "off": 756160,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM auckland/auckland-part-2_2024",
    "npts": 0,
@@ -2860,7 +2838,7 @@
    "nx": 29,
    "ny": 23,
    "base_m": 26.52,
-   "off": 758239,
+   "off": 757455,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM auckland/auckland-part-2_2024",
    "npts": 0,
@@ -2883,7 +2861,7 @@
    "nx": 29,
    "ny": 25,
    "base_m": 31.79,
-   "off": 758906,
+   "off": 758122,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM auckland/auckland-part-2_2024",
    "npts": 0,
@@ -2905,7 +2883,7 @@
    "nx": 29,
    "ny": 21,
    "base_m": 34.85,
-   "off": 759631,
+   "off": 758847,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM auckland/auckland-part-2_2024",
    "npts": 0,
@@ -2928,7 +2906,7 @@
    "nx": 23,
    "ny": 23,
    "base_m": 44.76,
-   "off": 760240,
+   "off": 759456,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM auckland/auckland-part-2_2024",
    "npts": 0,
@@ -2950,7 +2928,7 @@
    "nx": 21,
    "ny": 27,
    "base_m": 33.39,
-   "off": 760769,
+   "off": 759985,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM auckland/auckland-part-2_2024",
    "npts": 0,
@@ -2972,7 +2950,7 @@
    "nx": 27,
    "ny": 27,
    "base_m": 22.37,
-   "off": 761336,
+   "off": 760552,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM auckland/auckland-part-2_2024",
    "npts": 0,
@@ -2994,7 +2972,7 @@
    "nx": 29,
    "ny": 23,
    "base_m": 34.0,
-   "off": 762065,
+   "off": 761281,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM auckland/auckland-part-2_2024",
    "npts": 0,
@@ -3016,7 +2994,7 @@
    "nx": 23,
    "ny": 23,
    "base_m": 33.14,
-   "off": 762732,
+   "off": 761948,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM auckland/auckland-part-2_2024",
    "npts": 0,
@@ -3038,7 +3016,7 @@
    "nx": 23,
    "ny": 25,
    "base_m": 22.67,
-   "off": 763261,
+   "off": 762477,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM auckland/auckland-part-2_2024",
    "npts": 0,
@@ -3060,7 +3038,7 @@
    "nx": 25,
    "ny": 21,
    "base_m": 28.07,
-   "off": 763836,
+   "off": 763052,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM auckland/auckland-part-2_2024",
    "npts": 0,
@@ -3082,7 +3060,7 @@
    "nx": 21,
    "ny": 21,
    "base_m": 47.59,
-   "off": 764361,
+   "off": 763577,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM auckland/auckland-part-2_2024",
    "npts": 0,
@@ -3104,7 +3082,7 @@
    "nx": 23,
    "ny": 19,
    "base_m": 48.79,
-   "off": 764802,
+   "off": 764018,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM auckland/auckland-part-2_2024",
    "npts": 0,
@@ -3126,7 +3104,7 @@
    "nx": 17,
    "ny": 25,
    "base_m": 30.69,
-   "off": 765239,
+   "off": 764455,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM auckland/auckland-part-2_2024",
    "npts": 0,
@@ -3143,8 +3121,8 @@
  "encoding_note": "stored Int16 r[j,i] = q[j,i] - q[j,i-1] - q[j-1,i] + q[j-1,i-1] (missing neighbours = 0); decode = prefix sum along rows then down columns; a green with enc=raw stores q directly",
  "kinds": "each entry's 'kind' = green|bunker|slope|mound; 'i' = index into features.<kind> (bunker/green) or a running index",
  "summary": {
-  "patches": 140,
-  "plain_bytes": 1580422,
-  "gz_bytes": 229276
+  "patches": 139,
+  "plain_bytes": 1578509,
+  "gz_bytes": 228985
  }
 }

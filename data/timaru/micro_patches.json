@@ -39,29 +39,6 @@
    "i": 1,
    "holes": [
     2,
-    5
-   ],
-   "x0": -72.0,
-   "y0": -341.0,
-   "nx": 38,
-   "ny": 38,
-   "base_m": 20.24,
-   "off": 1856,
-   "source": "lidar_1m_dem",
-   "dataset": "LINZ 1 m DEM canterbury/canterbury_2010",
-   "npts": 0,
-   "density": 0.0,
-   "max_slope_pct": 18.74,
-   "mean_slope_pct": 8.73,
-   "p90_slope_pct": 14.76,
-   "relief_m": 0.89,
-   "fallback_reason": "1 m COG DEM only (single-pass build)",
-   "kind": "bunker"
-  },
-  {
-   "i": 2,
-   "holes": [
-    2,
     3,
     5
    ],
@@ -70,7 +47,7 @@
    "nx": 43,
    "ny": 44,
    "base_m": 20.1,
-   "off": 3300,
+   "off": 1856,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM canterbury/canterbury_2010",
    "npts": 0,
@@ -83,7 +60,7 @@
    "kind": "bunker"
   },
   {
-   "i": 3,
+   "i": 2,
    "holes": [
     2,
     3,
@@ -94,7 +71,7 @@
    "nx": 40,
    "ny": 52,
    "base_m": 19.58,
-   "off": 5192,
+   "off": 3748,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM canterbury/canterbury_2010",
    "npts": 0,
@@ -107,7 +84,7 @@
    "kind": "bunker"
   },
   {
-   "i": 4,
+   "i": 3,
    "holes": [
     3,
     4
@@ -117,7 +94,7 @@
    "nx": 45,
    "ny": 46,
    "base_m": 18.41,
-   "off": 7272,
+   "off": 5828,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM canterbury/canterbury_2010",
    "npts": 0,
@@ -130,7 +107,7 @@
    "kind": "bunker"
   },
   {
-   "i": 5,
+   "i": 4,
    "holes": [
     4,
     5,
@@ -142,7 +119,7 @@
    "nx": 34,
    "ny": 49,
    "base_m": 18.72,
-   "off": 9342,
+   "off": 7898,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM canterbury/canterbury_2010",
    "npts": 0,
@@ -155,53 +132,7 @@
    "kind": "bunker"
   },
   {
-   "i": 6,
-   "holes": [
-    5,
-    7
-   ],
-   "x0": 41.0,
-   "y0": -403.5,
-   "nx": 30,
-   "ny": 36,
-   "base_m": 19.56,
-   "off": 11008,
-   "source": "lidar_1m_dem",
-   "dataset": "LINZ 1 m DEM canterbury/canterbury_2010",
-   "npts": 0,
-   "density": 0.0,
-   "max_slope_pct": 18.91,
-   "mean_slope_pct": 9.72,
-   "p90_slope_pct": 17.12,
-   "relief_m": 0.84,
-   "fallback_reason": "1 m COG DEM only (single-pass build)",
-   "kind": "bunker"
-  },
-  {
-   "i": 7,
-   "holes": [
-    7,
-    8
-   ],
-   "x0": 98.0,
-   "y0": -407.0,
-   "nx": 33,
-   "ny": 28,
-   "base_m": 19.46,
-   "off": 12088,
-   "source": "lidar_1m_dem",
-   "dataset": "LINZ 1 m DEM canterbury/canterbury_2010",
-   "npts": 0,
-   "density": 0.0,
-   "max_slope_pct": 25.32,
-   "mean_slope_pct": 10.65,
-   "p90_slope_pct": 20.6,
-   "relief_m": 0.5,
-   "fallback_reason": "1 m COG DEM only (single-pass build)",
-   "kind": "bunker"
-  },
-  {
-   "i": 8,
+   "i": 5,
    "holes": [
     7,
     8,
@@ -212,7 +143,7 @@
    "nx": 31,
    "ny": 37,
    "base_m": 19.41,
-   "off": 13012,
+   "off": 9564,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM canterbury/canterbury_2010",
    "npts": 0,
@@ -225,7 +156,7 @@
    "kind": "bunker"
   },
   {
-   "i": 9,
+   "i": 6,
    "holes": [
     7,
     8,
@@ -236,7 +167,7 @@
    "nx": 29,
    "ny": 47,
    "base_m": 19.54,
-   "off": 14159,
+   "off": 10711,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM canterbury/canterbury_2010",
    "npts": 0,
@@ -249,7 +180,7 @@
    "kind": "bunker"
   },
   {
-   "i": 10,
+   "i": 7,
    "holes": [
     2,
     5,
@@ -260,7 +191,7 @@
    "nx": 36,
    "ny": 51,
    "base_m": 20.6,
-   "off": 15522,
+   "off": 12074,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM canterbury/canterbury_2010",
    "npts": 0,
@@ -273,7 +204,7 @@
    "kind": "bunker"
   },
   {
-   "i": 11,
+   "i": 8,
    "holes": [
     5,
     6
@@ -283,7 +214,7 @@
    "nx": 34,
    "ny": 32,
    "base_m": 20.66,
-   "off": 17358,
+   "off": 13910,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM canterbury/canterbury_2010",
    "npts": 0,
@@ -296,7 +227,7 @@
    "kind": "bunker"
   },
   {
-   "i": 12,
+   "i": 9,
    "holes": [
     6,
     7
@@ -306,7 +237,7 @@
    "nx": 42,
    "ny": 41,
    "base_m": 20.03,
-   "off": 18446,
+   "off": 14998,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM canterbury/canterbury_2010",
    "npts": 0,
@@ -319,7 +250,7 @@
    "kind": "bunker"
   },
   {
-   "i": 13,
+   "i": 10,
    "holes": [
     7,
     9
@@ -329,7 +260,7 @@
    "nx": 36,
    "ny": 38,
    "base_m": 19.73,
-   "off": 20168,
+   "off": 16720,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM canterbury/canterbury_2010",
    "npts": 0,
@@ -342,7 +273,7 @@
    "kind": "bunker"
   },
   {
-   "i": 14,
+   "i": 11,
    "holes": [
     1,
     9
@@ -352,7 +283,7 @@
    "nx": 33,
    "ny": 51,
    "base_m": 19.93,
-   "off": 21536,
+   "off": 18088,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM canterbury/canterbury_2010",
    "npts": 0,
@@ -365,7 +296,7 @@
    "kind": "bunker"
   },
   {
-   "i": 15,
+   "i": 12,
    "holes": [
     1,
     9
@@ -375,7 +306,7 @@
    "nx": 28,
    "ny": 25,
    "base_m": 20.14,
-   "off": 23219,
+   "off": 19771,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM canterbury/canterbury_2010",
    "npts": 0,
@@ -388,7 +319,7 @@
    "kind": "bunker"
   },
   {
-   "i": 16,
+   "i": 13,
    "holes": [
     3,
     4,
@@ -399,7 +330,7 @@
    "nx": 38,
    "ny": 37,
    "base_m": 18.93,
-   "off": 23919,
+   "off": 20471,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM canterbury/canterbury_2010",
    "npts": 0,
@@ -412,7 +343,7 @@
    "kind": "bunker"
   },
   {
-   "i": 17,
+   "i": 14,
    "holes": [
     3,
     4,
@@ -423,7 +354,7 @@
    "nx": 38,
    "ny": 30,
    "base_m": 18.95,
-   "off": 25325,
+   "off": 21877,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM canterbury/canterbury_2010",
    "npts": 0,
@@ -436,7 +367,7 @@
    "kind": "bunker"
   },
   {
-   "i": 18,
+   "i": 15,
    "holes": [
     1,
     2,
@@ -448,7 +379,7 @@
    "nx": 40,
    "ny": 41,
    "base_m": 21.07,
-   "off": 26465,
+   "off": 23017,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM canterbury/canterbury_2010",
    "npts": 0,
@@ -461,7 +392,7 @@
    "kind": "bunker"
   },
   {
-   "i": 19,
+   "i": 16,
    "holes": [
     11,
     12,
@@ -472,7 +403,7 @@
    "nx": 26,
    "ny": 30,
    "base_m": 22.39,
-   "off": 28105,
+   "off": 24657,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM canterbury/canterbury_2010",
    "npts": 0,
@@ -485,7 +416,7 @@
    "kind": "bunker"
   },
   {
-   "i": 20,
+   "i": 17,
    "holes": [
     11,
     12
@@ -495,7 +426,7 @@
    "nx": 34,
    "ny": 33,
    "base_m": 22.54,
-   "off": 28885,
+   "off": 25437,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM canterbury/canterbury_2010",
    "npts": 0,
@@ -508,7 +439,7 @@
    "kind": "bunker"
   },
   {
-   "i": 21,
+   "i": 18,
    "holes": [
     11,
     13
@@ -518,7 +449,7 @@
    "nx": 32,
    "ny": 30,
    "base_m": 22.06,
-   "off": 30007,
+   "off": 26559,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM canterbury/canterbury_2010",
    "npts": 0,
@@ -531,7 +462,7 @@
    "kind": "bunker"
   },
   {
-   "i": 22,
+   "i": 19,
    "holes": [
     11,
     13
@@ -541,7 +472,7 @@
    "nx": 35,
    "ny": 37,
    "base_m": 22.15,
-   "off": 30967,
+   "off": 27519,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM canterbury/canterbury_2010",
    "npts": 0,
@@ -554,7 +485,7 @@
    "kind": "bunker"
   },
   {
-   "i": 23,
+   "i": 20,
    "holes": [
     11,
     13
@@ -564,7 +495,7 @@
    "nx": 31,
    "ny": 36,
    "base_m": 21.88,
-   "off": 32262,
+   "off": 28814,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM canterbury/canterbury_2010",
    "npts": 0,
@@ -577,7 +508,7 @@
    "kind": "bunker"
   },
   {
-   "i": 24,
+   "i": 21,
    "holes": [
     12,
     13
@@ -587,7 +518,7 @@
    "nx": 31,
    "ny": 38,
    "base_m": 22.72,
-   "off": 33378,
+   "off": 29930,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM canterbury/canterbury_2010",
    "npts": 0,
@@ -600,31 +531,7 @@
    "kind": "bunker"
   },
   {
-   "i": 25,
-   "holes": [
-    11,
-    13,
-    14
-   ],
-   "x0": -163.5,
-   "y0": 171.0,
-   "nx": 36,
-   "ny": 37,
-   "base_m": 21.78,
-   "off": 34556,
-   "source": "lidar_1m_dem",
-   "dataset": "LINZ 1 m DEM canterbury/canterbury_2010",
-   "npts": 0,
-   "density": 0.0,
-   "max_slope_pct": 24.39,
-   "mean_slope_pct": 6.44,
-   "p90_slope_pct": 11.7,
-   "relief_m": 0.47,
-   "fallback_reason": "1 m COG DEM only (single-pass build)",
-   "kind": "bunker"
-  },
-  {
-   "i": 26,
+   "i": 22,
    "holes": [
     11,
     13,
@@ -635,7 +542,7 @@
    "nx": 34,
    "ny": 53,
    "base_m": 21.28,
-   "off": 35888,
+   "off": 31108,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM canterbury/canterbury_2010",
    "npts": 0,
@@ -648,7 +555,7 @@
    "kind": "bunker"
   },
   {
-   "i": 27,
+   "i": 23,
    "holes": [
     15,
     16,
@@ -660,7 +567,7 @@
    "nx": 43,
    "ny": 34,
    "base_m": 21.41,
-   "off": 37690,
+   "off": 32910,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM canterbury/canterbury_2010",
    "npts": 0,
@@ -673,7 +580,7 @@
    "kind": "bunker"
   },
   {
-   "i": 28,
+   "i": 24,
    "holes": [
     15,
     16,
@@ -685,7 +592,7 @@
    "nx": 37,
    "ny": 39,
    "base_m": 21.35,
-   "off": 39152,
+   "off": 34372,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM canterbury/canterbury_2010",
    "npts": 0,
@@ -698,7 +605,7 @@
    "kind": "bunker"
   },
   {
-   "i": 29,
+   "i": 25,
    "holes": [
     16,
     17
@@ -708,7 +615,7 @@
    "nx": 36,
    "ny": 37,
    "base_m": 21.16,
-   "off": 40595,
+   "off": 35815,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM canterbury/canterbury_2010",
    "npts": 0,
@@ -721,7 +628,7 @@
    "kind": "bunker"
   },
   {
-   "i": 30,
+   "i": 26,
    "holes": [
     16,
     17
@@ -731,7 +638,7 @@
    "nx": 34,
    "ny": 44,
    "base_m": 20.79,
-   "off": 41927,
+   "off": 37147,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM canterbury/canterbury_2010",
    "npts": 0,
@@ -744,7 +651,7 @@
    "kind": "bunker"
   },
   {
-   "i": 31,
+   "i": 27,
    "holes": [
     16,
     17,
@@ -755,7 +662,7 @@
    "nx": 34,
    "ny": 42,
    "base_m": 20.23,
-   "off": 43423,
+   "off": 38643,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM canterbury/canterbury_2010",
    "npts": 0,
@@ -768,7 +675,7 @@
    "kind": "bunker"
   },
   {
-   "i": 32,
+   "i": 28,
    "holes": [
     10,
     16,
@@ -780,7 +687,7 @@
    "nx": 43,
    "ny": 39,
    "base_m": 20.59,
-   "off": 44851,
+   "off": 40071,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM canterbury/canterbury_2010",
    "npts": 0,
@@ -793,7 +700,7 @@
    "kind": "bunker"
   },
   {
-   "i": 33,
+   "i": 29,
    "holes": [
     1,
     10,
@@ -805,7 +712,7 @@
    "nx": 29,
    "ny": 25,
    "base_m": 20.69,
-   "off": 46528,
+   "off": 41748,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM canterbury/canterbury_2010",
    "npts": 0,
@@ -830,7 +737,7 @@
    "nx": 85,
    "ny": 121,
    "base_m": 17.0,
-   "off": 47253,
+   "off": 42473,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM canterbury/canterbury_2010",
    "npts": 0,
@@ -855,7 +762,7 @@
    "nx": 51,
    "ny": 89,
    "base_m": 20.07,
-   "off": 57538,
+   "off": 52758,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM canterbury/canterbury_2010",
    "npts": 0,
@@ -879,7 +786,7 @@
    "nx": 47,
    "ny": 83,
    "base_m": 22.45,
-   "off": 62077,
+   "off": 57297,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM canterbury/canterbury_2010",
    "npts": 0,
@@ -902,7 +809,7 @@
    "nx": 85,
    "ny": 41,
    "base_m": 23.06,
-   "off": 65978,
+   "off": 61198,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM canterbury/canterbury_2010",
    "npts": 0,
@@ -926,7 +833,7 @@
    "nx": 63,
    "ny": 63,
    "base_m": 19.7,
-   "off": 69463,
+   "off": 64683,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM canterbury/canterbury_2010",
    "npts": 0,
@@ -948,7 +855,7 @@
    "nx": 43,
    "ny": 43,
    "base_m": 20.58,
-   "off": 73432,
+   "off": 68652,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM canterbury/canterbury_2010",
    "npts": 0,
@@ -971,7 +878,7 @@
    "nx": 43,
    "ny": 45,
    "base_m": 19.94,
-   "off": 75281,
+   "off": 70501,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM canterbury/canterbury_2010",
    "npts": 0,
@@ -995,7 +902,7 @@
    "nx": 67,
    "ny": 75,
    "base_m": 22.39,
-   "off": 77216,
+   "off": 72436,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM canterbury/canterbury_2010",
    "npts": 0,
@@ -1018,7 +925,7 @@
    "nx": 47,
    "ny": 43,
    "base_m": 20.53,
-   "off": 82241,
+   "off": 77461,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM canterbury/canterbury_2010",
    "npts": 0,
@@ -1042,7 +949,7 @@
    "nx": 51,
    "ny": 43,
    "base_m": 21.51,
-   "off": 84262,
+   "off": 79482,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM canterbury/canterbury_2010",
    "npts": 0,
@@ -1067,7 +974,7 @@
    "nx": 63,
    "ny": 33,
    "base_m": 21.2,
-   "off": 86455,
+   "off": 81675,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM canterbury/canterbury_2010",
    "npts": 0,
@@ -1090,7 +997,7 @@
    "nx": 43,
    "ny": 51,
    "base_m": 20.86,
-   "off": 88534,
+   "off": 83754,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM canterbury/canterbury_2010",
    "npts": 0,
@@ -1114,7 +1021,7 @@
    "nx": 43,
    "ny": 61,
    "base_m": 19.83,
-   "off": 90727,
+   "off": 85947,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM canterbury/canterbury_2010",
    "npts": 0,
@@ -1137,7 +1044,7 @@
    "nx": 51,
    "ny": 45,
    "base_m": 20.63,
-   "off": 93350,
+   "off": 88570,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM canterbury/canterbury_2010",
    "npts": 0,
@@ -1160,7 +1067,7 @@
    "nx": 49,
    "ny": 39,
    "base_m": 22.05,
-   "off": 95645,
+   "off": 90865,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM canterbury/canterbury_2010",
    "npts": 0,
@@ -1182,7 +1089,7 @@
    "nx": 43,
    "ny": 43,
    "base_m": 19.97,
-   "off": 97556,
+   "off": 92776,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM canterbury/canterbury_2010",
    "npts": 0,
@@ -1205,7 +1112,7 @@
    "nx": 47,
    "ny": 39,
    "base_m": 19.49,
-   "off": 99405,
+   "off": 94625,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM canterbury/canterbury_2010",
    "npts": 0,
@@ -1230,7 +1137,7 @@
    "nx": 71,
    "ny": 43,
    "base_m": 19.13,
-   "off": 101238,
+   "off": 96458,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM canterbury/canterbury_2010",
    "npts": 0,
@@ -1253,7 +1160,7 @@
    "nx": 37,
    "ny": 73,
    "base_m": 18.75,
-   "off": 104291,
+   "off": 99511,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM canterbury/canterbury_2010",
    "npts": 0,
@@ -1275,7 +1182,7 @@
    "nx": 47,
    "ny": 45,
    "base_m": 19.63,
-   "off": 106992,
+   "off": 102212,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM canterbury/canterbury_2010",
    "npts": 0,
@@ -1300,7 +1207,7 @@
    "nx": 35,
    "ny": 57,
    "base_m": 21.62,
-   "off": 109107,
+   "off": 104327,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM canterbury/canterbury_2010",
    "npts": 0,
@@ -1323,7 +1230,7 @@
    "nx": 45,
    "ny": 51,
    "base_m": 21.81,
-   "off": 111102,
+   "off": 106322,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM canterbury/canterbury_2010",
    "npts": 0,
@@ -1348,7 +1255,7 @@
    "nx": 61,
    "ny": 49,
    "base_m": 21.73,
-   "off": 113397,
+   "off": 108617,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM canterbury/canterbury_2010",
    "npts": 0,
@@ -1372,7 +1279,7 @@
    "nx": 43,
    "ny": 45,
    "base_m": 20.11,
-   "off": 116386,
+   "off": 111606,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM canterbury/canterbury_2010",
    "npts": 0,
@@ -1396,7 +1303,7 @@
    "nx": 45,
    "ny": 43,
    "base_m": 20.78,
-   "off": 118321,
+   "off": 113541,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM canterbury/canterbury_2010",
    "npts": 0,
@@ -1421,7 +1328,7 @@
    "nx": 63,
    "ny": 35,
    "base_m": 21.84,
-   "off": 120256,
+   "off": 115476,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM canterbury/canterbury_2010",
    "npts": 0,
@@ -1446,7 +1353,7 @@
    "nx": 41,
    "ny": 41,
    "base_m": 21.47,
-   "off": 122461,
+   "off": 117681,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM canterbury/canterbury_2010",
    "npts": 0,
@@ -1471,7 +1378,7 @@
    "nx": 85,
    "ny": 25,
    "base_m": 21.26,
-   "off": 124142,
+   "off": 119362,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM canterbury/canterbury_2010",
    "npts": 0,
@@ -1495,7 +1402,7 @@
    "nx": 41,
    "ny": 41,
    "base_m": 19.49,
-   "off": 126267,
+   "off": 121487,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM canterbury/canterbury_2010",
    "npts": 0,
@@ -1520,7 +1427,7 @@
    "nx": 47,
    "ny": 41,
    "base_m": 21.22,
-   "off": 127948,
+   "off": 123168,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM canterbury/canterbury_2010",
    "npts": 0,
@@ -1544,7 +1451,7 @@
    "nx": 43,
    "ny": 39,
    "base_m": 19.31,
-   "off": 129875,
+   "off": 125095,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM canterbury/canterbury_2010",
    "npts": 0,
@@ -1569,7 +1476,7 @@
    "nx": 39,
    "ny": 39,
    "base_m": 19.14,
-   "off": 131552,
+   "off": 126772,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM canterbury/canterbury_2010",
    "npts": 0,
@@ -1592,7 +1499,7 @@
    "nx": 35,
    "ny": 37,
    "base_m": 19.55,
-   "off": 133073,
+   "off": 128293,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM canterbury/canterbury_2010",
    "npts": 0,
@@ -1615,7 +1522,7 @@
    "nx": 39,
    "ny": 41,
    "base_m": 20.04,
-   "off": 134368,
+   "off": 129588,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM canterbury/canterbury_2010",
    "npts": 0,
@@ -1638,7 +1545,7 @@
    "nx": 41,
    "ny": 39,
    "base_m": 20.36,
-   "off": 135967,
+   "off": 131187,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM canterbury/canterbury_2010",
    "npts": 0,
@@ -1661,7 +1568,7 @@
    "nx": 41,
    "ny": 35,
    "base_m": 19.52,
-   "off": 137566,
+   "off": 132786,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM canterbury/canterbury_2010",
    "npts": 0,
@@ -1686,7 +1593,7 @@
    "nx": 29,
    "ny": 41,
    "base_m": 21.58,
-   "off": 139001,
+   "off": 134221,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM canterbury/canterbury_2010",
    "npts": 0,
@@ -1711,7 +1618,7 @@
    "nx": 39,
    "ny": 29,
    "base_m": 21.42,
-   "off": 140190,
+   "off": 135410,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM canterbury/canterbury_2010",
    "npts": 0,
@@ -1734,7 +1641,7 @@
    "nx": 31,
    "ny": 37,
    "base_m": 20.01,
-   "off": 141321,
+   "off": 136541,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM canterbury/canterbury_2010",
    "npts": 0,
@@ -1757,7 +1664,7 @@
    "nx": 27,
    "ny": 39,
    "base_m": 20.03,
-   "off": 142468,
+   "off": 137688,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM canterbury/canterbury_2010",
    "npts": 0,
@@ -1774,8 +1681,8 @@
  "encoding_note": "stored Int16 r[j,i] = q[j,i] - q[j,i-1] - q[j-1,i] + q[j-1,i-1] (missing neighbours = 0); decode = prefix sum along rows then down columns; a green with enc=raw stores q directly",
  "kinds": "each entry's 'kind' = green|bunker|slope|mound; 'i' = index into features.<kind> (bunker/green) or a running index",
  "summary": {
-  "patches": 74,
-  "plain_bytes": 313199,
-  "gz_bytes": 47598
+  "patches": 70,
+  "plain_bytes": 302264,
+  "gz_bytes": 45941
  }
 }

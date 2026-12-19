@@ -57,28 +57,6 @@
    "kind": "bunker"
   },
   {
-   "i": 2,
-   "holes": [
-    7
-   ],
-   "x0": 276.5,
-   "y0": 11.0,
-   "nx": 29,
-   "ny": 31,
-   "base_m": 7.57,
-   "off": 1446,
-   "source": "lidar_1m_dem",
-   "dataset": "LINZ 1 m DEM gisborne/gisborne_2023",
-   "npts": 0,
-   "density": 0.0,
-   "max_slope_pct": 14.78,
-   "mean_slope_pct": 5.41,
-   "p90_slope_pct": 11.71,
-   "relief_m": 0.17,
-   "fallback_reason": "1 m COG DEM only (single-pass build)",
-   "kind": "bunker"
-  },
-  {
    "i": 0,
    "holes": [
     4,
@@ -89,7 +67,7 @@
    "nx": 121,
    "ny": 121,
    "base_m": 6.6,
-   "off": 2345,
+   "off": 1446,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM gisborne/gisborne_2023",
    "npts": 0,
@@ -112,7 +90,7 @@
    "nx": 119,
    "ny": 121,
    "base_m": 7.21,
-   "off": 16986,
+   "off": 16087,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM gisborne/gisborne_2023",
    "npts": 0,
@@ -135,7 +113,7 @@
    "nx": 121,
    "ny": 121,
    "base_m": 5.77,
-   "off": 31385,
+   "off": 30486,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM gisborne/gisborne_2023",
    "npts": 0,
@@ -157,7 +135,7 @@
    "nx": 121,
    "ny": 119,
    "base_m": 6.99,
-   "off": 46026,
+   "off": 45127,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM gisborne/gisborne_2023",
    "npts": 0,
@@ -180,7 +158,7 @@
    "nx": 121,
    "ny": 121,
    "base_m": 7.59,
-   "off": 60425,
+   "off": 59526,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM gisborne/gisborne_2023",
    "npts": 0,
@@ -202,7 +180,7 @@
    "nx": 87,
    "ny": 87,
    "base_m": 6.77,
-   "off": 75066,
+   "off": 74167,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM gisborne/gisborne_2023",
    "npts": 0,
@@ -219,8 +197,8 @@
  "encoding_note": "stored Int16 r[j,i] = q[j,i] - q[j,i-1] - q[j-1,i] + q[j-1,i-1] (missing neighbours = 0); decode = prefix sum along rows then down columns; a green with enc=raw stores q directly",
  "kinds": "each entry's 'kind' = green|bunker|slope|mound; 'i' = index into features.<kind> (bunker/green) or a running index",
  "summary": {
-  "patches": 9,
-  "plain_bytes": 168951,
-  "gz_bytes": 24648
+  "patches": 8,
+  "plain_bytes": 166821,
+  "gz_bytes": 24320
  }
 }

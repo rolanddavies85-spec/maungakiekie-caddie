@@ -233,32 +233,6 @@
   {
    "i": 9,
    "holes": [
-    2,
-    3,
-    4,
-    16,
-    17
-   ],
-   "x0": -163.5,
-   "y0": -264.0,
-   "nx": 26,
-   "ny": 29,
-   "base_m": 30.18,
-   "off": 8951,
-   "source": "lidar_1m_dem",
-   "dataset": "LINZ 1 m DEM manawatu-whanganui/manawatu-whanganui_2022-2023",
-   "npts": 0,
-   "density": 0.0,
-   "max_slope_pct": 38.12,
-   "mean_slope_pct": 6.72,
-   "p90_slope_pct": 19.37,
-   "relief_m": 0.29,
-   "fallback_reason": "1 m COG DEM only (single-pass build)",
-   "kind": "bunker"
-  },
-  {
-   "i": 10,
-   "holes": [
     4,
     5,
     17
@@ -268,7 +242,7 @@
    "nx": 35,
    "ny": 35,
    "base_m": 29.26,
-   "off": 9705,
+   "off": 8951,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM manawatu-whanganui/manawatu-whanganui_2022-2023",
    "npts": 0,
@@ -281,7 +255,7 @@
    "kind": "bunker"
   },
   {
-   "i": 11,
+   "i": 10,
    "holes": [
     4,
     5,
@@ -292,7 +266,7 @@
    "nx": 50,
    "ny": 39,
    "base_m": 29.1,
-   "off": 10930,
+   "off": 10176,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM manawatu-whanganui/manawatu-whanganui_2022-2023",
    "npts": 0,
@@ -305,7 +279,7 @@
    "kind": "bunker"
   },
   {
-   "i": 12,
+   "i": 11,
    "holes": [
     4,
     5,
@@ -316,7 +290,7 @@
    "nx": 37,
    "ny": 29,
    "base_m": 29.97,
-   "off": 12880,
+   "off": 12126,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM manawatu-whanganui/manawatu-whanganui_2022-2023",
    "npts": 0,
@@ -329,7 +303,7 @@
    "kind": "bunker"
   },
   {
-   "i": 13,
+   "i": 12,
    "holes": [
     4,
     5,
@@ -342,7 +316,7 @@
    "nx": 28,
    "ny": 31,
    "base_m": 29.37,
-   "off": 13953,
+   "off": 13199,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM manawatu-whanganui/manawatu-whanganui_2022-2023",
    "npts": 0,
@@ -355,7 +329,7 @@
    "kind": "bunker"
   },
   {
-   "i": 14,
+   "i": 13,
    "holes": [
     4,
     5,
@@ -367,7 +341,7 @@
    "nx": 25,
    "ny": 27,
    "base_m": 29.1,
-   "off": 14821,
+   "off": 14067,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM manawatu-whanganui/manawatu-whanganui_2022-2023",
    "npts": 0,
@@ -380,7 +354,7 @@
    "kind": "bunker"
   },
   {
-   "i": 15,
+   "i": 14,
    "holes": [
     5,
     6,
@@ -391,7 +365,7 @@
    "nx": 42,
    "ny": 34,
    "base_m": 30.02,
-   "off": 15496,
+   "off": 14742,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM manawatu-whanganui/manawatu-whanganui_2022-2023",
    "npts": 0,
@@ -404,7 +378,7 @@
    "kind": "bunker"
   },
   {
-   "i": 16,
+   "i": 15,
    "holes": [
     5,
     6,
@@ -415,7 +389,7 @@
    "nx": 40,
    "ny": 33,
    "base_m": 30.61,
-   "off": 16924,
+   "off": 16170,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM manawatu-whanganui/manawatu-whanganui_2022-2023",
    "npts": 0,
@@ -428,7 +402,7 @@
    "kind": "bunker"
   },
   {
-   "i": 17,
+   "i": 16,
    "holes": [
     5,
     6,
@@ -439,7 +413,7 @@
    "nx": 40,
    "ny": 35,
    "base_m": 30.43,
-   "off": 18244,
+   "off": 17490,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM manawatu-whanganui/manawatu-whanganui_2022-2023",
    "npts": 0,
@@ -452,7 +426,7 @@
    "kind": "bunker"
   },
   {
-   "i": 18,
+   "i": 17,
    "holes": [
     5,
     6,
@@ -464,7 +438,7 @@
    "nx": 48,
    "ny": 34,
    "base_m": 31.15,
-   "off": 19644,
+   "off": 18890,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM manawatu-whanganui/manawatu-whanganui_2022-2023",
    "npts": 0,
@@ -477,7 +451,7 @@
    "kind": "bunker"
   },
   {
-   "i": 19,
+   "i": 18,
    "holes": [
     5,
     6,
@@ -488,7 +462,7 @@
    "nx": 38,
    "ny": 43,
    "base_m": 31.02,
-   "off": 21276,
+   "off": 20522,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM manawatu-whanganui/manawatu-whanganui_2022-2023",
    "npts": 0,
@@ -501,7 +475,7 @@
    "kind": "bunker"
   },
   {
-   "i": 20,
+   "i": 19,
    "holes": [
     5,
     6,
@@ -512,7 +486,7 @@
    "nx": 38,
    "ny": 45,
    "base_m": 29.27,
-   "off": 22910,
+   "off": 22156,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM manawatu-whanganui/manawatu-whanganui_2022-2023",
    "npts": 0,
@@ -525,7 +499,7 @@
    "kind": "bunker"
   },
   {
-   "i": 21,
+   "i": 20,
    "holes": [
     5,
     6,
@@ -536,7 +510,7 @@
    "nx": 39,
    "ny": 30,
    "base_m": 29.49,
-   "off": 24620,
+   "off": 23866,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM manawatu-whanganui/manawatu-whanganui_2022-2023",
    "npts": 0,
@@ -549,7 +523,7 @@
    "kind": "bunker"
   },
   {
-   "i": 22,
+   "i": 21,
    "holes": [
     6,
     7
@@ -559,7 +533,7 @@
    "nx": 34,
    "ny": 28,
    "base_m": 29.83,
-   "off": 25790,
+   "off": 25036,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM manawatu-whanganui/manawatu-whanganui_2022-2023",
    "npts": 0,
@@ -572,7 +546,7 @@
    "kind": "bunker"
   },
   {
-   "i": 23,
+   "i": 22,
    "holes": [
     6,
     7
@@ -582,7 +556,7 @@
    "nx": 32,
    "ny": 31,
    "base_m": 29.71,
-   "off": 26742,
+   "off": 25988,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM manawatu-whanganui/manawatu-whanganui_2022-2023",
    "npts": 0,
@@ -595,7 +569,7 @@
    "kind": "bunker"
   },
   {
-   "i": 24,
+   "i": 23,
    "holes": [
     6,
     7
@@ -605,7 +579,7 @@
    "nx": 34,
    "ny": 31,
    "base_m": 30.77,
-   "off": 27734,
+   "off": 26980,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM manawatu-whanganui/manawatu-whanganui_2022-2023",
    "npts": 0,
@@ -618,7 +592,7 @@
    "kind": "bunker"
   },
   {
-   "i": 25,
+   "i": 24,
    "holes": [
     5,
     8,
@@ -629,7 +603,7 @@
    "nx": 42,
    "ny": 32,
    "base_m": 30.66,
-   "off": 28788,
+   "off": 28034,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM manawatu-whanganui/manawatu-whanganui_2022-2023",
    "npts": 0,
@@ -642,7 +616,7 @@
    "kind": "bunker"
   },
   {
-   "i": 26,
+   "i": 25,
    "holes": [
     5,
     8,
@@ -653,7 +627,7 @@
    "nx": 43,
    "ny": 29,
    "base_m": 30.78,
-   "off": 30132,
+   "off": 29378,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM manawatu-whanganui/manawatu-whanganui_2022-2023",
    "npts": 0,
@@ -666,7 +640,7 @@
    "kind": "bunker"
   },
   {
-   "i": 27,
+   "i": 26,
    "holes": [
     8,
     18
@@ -676,7 +650,7 @@
    "nx": 29,
    "ny": 26,
    "base_m": 30.53,
-   "off": 31379,
+   "off": 30625,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM manawatu-whanganui/manawatu-whanganui_2022-2023",
    "npts": 0,
@@ -689,7 +663,7 @@
    "kind": "bunker"
   },
   {
-   "i": 28,
+   "i": 27,
    "holes": [
     8,
     18
@@ -699,7 +673,7 @@
    "nx": 42,
    "ny": 32,
    "base_m": 30.36,
-   "off": 32133,
+   "off": 31379,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM manawatu-whanganui/manawatu-whanganui_2022-2023",
    "npts": 0,
@@ -712,7 +686,7 @@
    "kind": "bunker"
   },
   {
-   "i": 29,
+   "i": 28,
    "holes": [
     9,
     10
@@ -722,7 +696,7 @@
    "nx": 38,
    "ny": 38,
    "base_m": 27.92,
-   "off": 33477,
+   "off": 32723,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM manawatu-whanganui/manawatu-whanganui_2022-2023",
    "npts": 0,
@@ -735,7 +709,7 @@
    "kind": "bunker"
   },
   {
-   "i": 30,
+   "i": 29,
    "holes": [
     11,
     12
@@ -745,7 +719,7 @@
    "nx": 38,
    "ny": 34,
    "base_m": 29.15,
-   "off": 34921,
+   "off": 34167,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM manawatu-whanganui/manawatu-whanganui_2022-2023",
    "npts": 0,
@@ -758,7 +732,7 @@
    "kind": "bunker"
   },
   {
-   "i": 31,
+   "i": 30,
    "holes": [
     11,
     12
@@ -768,7 +742,7 @@
    "nx": 35,
    "ny": 37,
    "base_m": 28.73,
-   "off": 36213,
+   "off": 35459,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM manawatu-whanganui/manawatu-whanganui_2022-2023",
    "npts": 0,
@@ -781,7 +755,7 @@
    "kind": "bunker"
   },
   {
-   "i": 32,
+   "i": 31,
    "holes": [
     10,
     12,
@@ -792,7 +766,7 @@
    "nx": 50,
    "ny": 45,
    "base_m": 27.42,
-   "off": 37508,
+   "off": 36754,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM manawatu-whanganui/manawatu-whanganui_2022-2023",
    "npts": 0,
@@ -805,7 +779,7 @@
    "kind": "bunker"
   },
   {
-   "i": 33,
+   "i": 32,
    "holes": [
     10,
     12,
@@ -816,7 +790,7 @@
    "nx": 36,
    "ny": 30,
    "base_m": 27.32,
-   "off": 39758,
+   "off": 39004,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM manawatu-whanganui/manawatu-whanganui_2022-2023",
    "npts": 0,
@@ -829,7 +803,7 @@
    "kind": "bunker"
   },
   {
-   "i": 34,
+   "i": 33,
    "holes": [
     1,
     2,
@@ -841,7 +815,7 @@
    "nx": 51,
    "ny": 56,
    "base_m": 28.47,
-   "off": 40838,
+   "off": 40084,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM manawatu-whanganui/manawatu-whanganui_2022-2023",
    "npts": 0,
@@ -854,7 +828,7 @@
    "kind": "bunker"
   },
   {
-   "i": 35,
+   "i": 34,
    "holes": [
     14,
     15
@@ -864,7 +838,7 @@
    "nx": 37,
    "ny": 54,
    "base_m": 26.93,
-   "off": 43694,
+   "off": 42940,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM manawatu-whanganui/manawatu-whanganui_2022-2023",
    "npts": 0,
@@ -877,7 +851,7 @@
    "kind": "bunker"
   },
   {
-   "i": 36,
+   "i": 35,
    "holes": [
     12,
     14,
@@ -888,7 +862,7 @@
    "nx": 39,
    "ny": 40,
    "base_m": 26.92,
-   "off": 45692,
+   "off": 44938,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM manawatu-whanganui/manawatu-whanganui_2022-2023",
    "npts": 0,
@@ -901,7 +875,7 @@
    "kind": "bunker"
   },
   {
-   "i": 37,
+   "i": 36,
    "holes": [
     13,
     14,
@@ -912,7 +886,7 @@
    "nx": 29,
    "ny": 33,
    "base_m": 27.73,
-   "off": 47252,
+   "off": 46498,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM manawatu-whanganui/manawatu-whanganui_2022-2023",
    "npts": 0,
@@ -925,7 +899,7 @@
    "kind": "bunker"
   },
   {
-   "i": 38,
+   "i": 37,
    "holes": [
     14,
     15
@@ -935,7 +909,7 @@
    "nx": 47,
    "ny": 35,
    "base_m": 28.84,
-   "off": 48209,
+   "off": 47455,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM manawatu-whanganui/manawatu-whanganui_2022-2023",
    "npts": 0,
@@ -948,7 +922,7 @@
    "kind": "bunker"
   },
   {
-   "i": 39,
+   "i": 38,
    "holes": [
     1,
     14,
@@ -960,7 +934,7 @@
    "nx": 43,
    "ny": 35,
    "base_m": 28.55,
-   "off": 49854,
+   "off": 49100,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM manawatu-whanganui/manawatu-whanganui_2022-2023",
    "npts": 0,
@@ -973,7 +947,7 @@
    "kind": "bunker"
   },
   {
-   "i": 40,
+   "i": 39,
    "holes": [
     2,
     4,
@@ -985,7 +959,7 @@
    "nx": 40,
    "ny": 38,
    "base_m": 29.34,
-   "off": 51359,
+   "off": 50605,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM manawatu-whanganui/manawatu-whanganui_2022-2023",
    "npts": 0,
@@ -998,7 +972,7 @@
    "kind": "bunker"
   },
   {
-   "i": 41,
+   "i": 40,
    "holes": [
     5,
     17
@@ -1008,7 +982,7 @@
    "nx": 47,
    "ny": 31,
    "base_m": 29.47,
-   "off": 52879,
+   "off": 52125,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM manawatu-whanganui/manawatu-whanganui_2022-2023",
    "npts": 0,
@@ -1021,7 +995,7 @@
    "kind": "bunker"
   },
   {
-   "i": 42,
+   "i": 41,
    "holes": [
     5,
     17,
@@ -1032,7 +1006,7 @@
    "nx": 70,
    "ny": 37,
    "base_m": 30.21,
-   "off": 54336,
+   "off": 53582,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM manawatu-whanganui/manawatu-whanganui_2022-2023",
    "npts": 0,
@@ -1045,7 +1019,7 @@
    "kind": "bunker"
   },
   {
-   "i": 43,
+   "i": 42,
    "holes": [
     17,
     18
@@ -1055,7 +1029,7 @@
    "nx": 42,
    "ny": 32,
    "base_m": 29.98,
-   "off": 56926,
+   "off": 56172,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM manawatu-whanganui/manawatu-whanganui_2022-2023",
    "npts": 0,
@@ -1068,7 +1042,7 @@
    "kind": "bunker"
   },
   {
-   "i": 44,
+   "i": 43,
    "holes": [
     3,
     18
@@ -1078,7 +1052,7 @@
    "nx": 34,
    "ny": 36,
    "base_m": 29.55,
-   "off": 58270,
+   "off": 57516,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM manawatu-whanganui/manawatu-whanganui_2022-2023",
    "npts": 0,
@@ -1091,7 +1065,7 @@
    "kind": "bunker"
   },
   {
-   "i": 45,
+   "i": 44,
    "holes": [
     2,
     3,
@@ -1102,7 +1076,7 @@
    "nx": 29,
    "ny": 34,
    "base_m": 30.28,
-   "off": 59494,
+   "off": 58740,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM manawatu-whanganui/manawatu-whanganui_2022-2023",
    "npts": 0,
@@ -1115,7 +1089,7 @@
    "kind": "bunker"
   },
   {
-   "i": 46,
+   "i": 45,
    "holes": [
     1,
     2,
@@ -1127,7 +1101,7 @@
    "nx": 39,
    "ny": 37,
    "base_m": 30.05,
-   "off": 60480,
+   "off": 59726,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM manawatu-whanganui/manawatu-whanganui_2022-2023",
    "npts": 0,
@@ -1140,7 +1114,7 @@
    "kind": "bunker"
   },
   {
-   "i": 47,
+   "i": 46,
    "holes": [
     1,
     2,
@@ -1151,7 +1125,7 @@
    "nx": 43,
    "ny": 34,
    "base_m": 29.99,
-   "off": 61923,
+   "off": 61169,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM manawatu-whanganui/manawatu-whanganui_2022-2023",
    "npts": 0,
@@ -1164,7 +1138,7 @@
    "kind": "bunker"
   },
   {
-   "i": 48,
+   "i": 47,
    "holes": [
     1,
     2,
@@ -1175,7 +1149,7 @@
    "nx": 46,
    "ny": 42,
    "base_m": 29.7,
-   "off": 63385,
+   "off": 62631,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM manawatu-whanganui/manawatu-whanganui_2022-2023",
    "npts": 0,
@@ -1188,7 +1162,7 @@
    "kind": "bunker"
   },
   {
-   "i": 49,
+   "i": 48,
    "holes": [
     1,
     18
@@ -1198,7 +1172,7 @@
    "nx": 26,
    "ny": 25,
    "base_m": 30.43,
-   "off": 65317,
+   "off": 64563,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM manawatu-whanganui/manawatu-whanganui_2022-2023",
    "npts": 0,
@@ -1211,7 +1185,7 @@
    "kind": "bunker"
   },
   {
-   "i": 50,
+   "i": 49,
    "holes": [
     1,
     18
@@ -1221,7 +1195,7 @@
    "nx": 24,
    "ny": 27,
    "base_m": 30.42,
-   "off": 65967,
+   "off": 65213,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM manawatu-whanganui/manawatu-whanganui_2022-2023",
    "npts": 0,
@@ -1245,7 +1219,7 @@
    "nx": 121,
    "ny": 121,
    "base_m": 29.93,
-   "off": 66615,
+   "off": 65861,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM manawatu-whanganui/manawatu-whanganui_2022-2023",
    "npts": 0,
@@ -1268,7 +1242,7 @@
    "nx": 121,
    "ny": 121,
    "base_m": 29.85,
-   "off": 81256,
+   "off": 80502,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM manawatu-whanganui/manawatu-whanganui_2022-2023",
    "npts": 0,
@@ -1293,7 +1267,7 @@
    "nx": 121,
    "ny": 121,
    "base_m": 29.06,
-   "off": 95897,
+   "off": 95143,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM manawatu-whanganui/manawatu-whanganui_2022-2023",
    "npts": 0,
@@ -1316,7 +1290,7 @@
    "nx": 121,
    "ny": 121,
    "base_m": 28.12,
-   "off": 110538,
+   "off": 109784,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM manawatu-whanganui/manawatu-whanganui_2022-2023",
    "npts": 0,
@@ -1338,7 +1312,7 @@
    "nx": 85,
    "ny": 121,
    "base_m": 26.71,
-   "off": 125179,
+   "off": 124425,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM manawatu-whanganui/manawatu-whanganui_2022-2023",
    "npts": 0,
@@ -1362,7 +1336,7 @@
    "nx": 121,
    "ny": 103,
    "base_m": 28.42,
-   "off": 135464,
+   "off": 134710,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM manawatu-whanganui/manawatu-whanganui_2022-2023",
    "npts": 0,
@@ -1385,7 +1359,7 @@
    "nx": 111,
    "ny": 121,
    "base_m": 27.21,
-   "off": 147927,
+   "off": 147173,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM manawatu-whanganui/manawatu-whanganui_2022-2023",
    "npts": 0,
@@ -1408,7 +1382,7 @@
    "nx": 93,
    "ny": 121,
    "base_m": 26.85,
-   "off": 161358,
+   "off": 160604,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM manawatu-whanganui/manawatu-whanganui_2022-2023",
    "npts": 0,
@@ -1430,7 +1404,7 @@
    "nx": 45,
    "ny": 121,
    "base_m": 27.42,
-   "off": 172611,
+   "off": 171857,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM manawatu-whanganui/manawatu-whanganui_2022-2023",
    "npts": 0,
@@ -1454,7 +1428,7 @@
    "nx": 121,
    "ny": 75,
    "base_m": 29.46,
-   "off": 178056,
+   "off": 177302,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM manawatu-whanganui/manawatu-whanganui_2022-2023",
    "npts": 0,
@@ -1477,7 +1451,7 @@
    "nx": 97,
    "ny": 91,
    "base_m": 28.19,
-   "off": 187131,
+   "off": 186377,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM manawatu-whanganui/manawatu-whanganui_2022-2023",
    "npts": 0,
@@ -1500,7 +1474,7 @@
    "nx": 121,
    "ny": 101,
    "base_m": 28.71,
-   "off": 195958,
+   "off": 195204,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM manawatu-whanganui/manawatu-whanganui_2022-2023",
    "npts": 0,
@@ -1524,7 +1498,7 @@
    "nx": 77,
    "ny": 61,
    "base_m": 30.35,
-   "off": 208179,
+   "off": 207425,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM manawatu-whanganui/manawatu-whanganui_2022-2023",
    "npts": 0,
@@ -1546,7 +1520,7 @@
    "nx": 61,
    "ny": 85,
    "base_m": 26.99,
-   "off": 212876,
+   "off": 212122,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM manawatu-whanganui/manawatu-whanganui_2022-2023",
    "npts": 0,
@@ -1569,7 +1543,7 @@
    "nx": 55,
    "ny": 73,
    "base_m": 26.83,
-   "off": 218061,
+   "off": 217307,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM manawatu-whanganui/manawatu-whanganui_2022-2023",
    "npts": 0,
@@ -1592,7 +1566,7 @@
    "nx": 67,
    "ny": 117,
    "base_m": 29.69,
-   "off": 222076,
+   "off": 221322,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM manawatu-whanganui/manawatu-whanganui_2022-2023",
    "npts": 0,
@@ -1614,7 +1588,7 @@
    "nx": 121,
    "ny": 89,
    "base_m": 27.34,
-   "off": 229915,
+   "off": 229161,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM manawatu-whanganui/manawatu-whanganui_2022-2023",
    "npts": 0,
@@ -1638,7 +1612,7 @@
    "nx": 61,
    "ny": 45,
    "base_m": 27.31,
-   "off": 240684,
+   "off": 239930,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM manawatu-whanganui/manawatu-whanganui_2022-2023",
    "npts": 0,
@@ -1662,7 +1636,7 @@
    "nx": 59,
    "ny": 65,
    "base_m": 26.6,
-   "off": 243429,
+   "off": 242675,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM manawatu-whanganui/manawatu-whanganui_2022-2023",
    "npts": 0,
@@ -1684,7 +1658,7 @@
    "nx": 55,
    "ny": 71,
    "base_m": 31.12,
-   "off": 247264,
+   "off": 246510,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM manawatu-whanganui/manawatu-whanganui_2022-2023",
    "npts": 0,
@@ -1709,7 +1683,7 @@
    "nx": 71,
    "ny": 93,
    "base_m": 28.7,
-   "off": 251169,
+   "off": 250415,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM manawatu-whanganui/manawatu-whanganui_2022-2023",
    "npts": 0,
@@ -1731,7 +1705,7 @@
    "nx": 61,
    "ny": 55,
    "base_m": 29.12,
-   "off": 257772,
+   "off": 257018,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM manawatu-whanganui/manawatu-whanganui_2022-2023",
    "npts": 0,
@@ -1754,7 +1728,7 @@
    "nx": 51,
    "ny": 45,
    "base_m": 28.53,
-   "off": 261127,
+   "off": 260373,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM manawatu-whanganui/manawatu-whanganui_2022-2023",
    "npts": 0,
@@ -1776,7 +1750,7 @@
    "nx": 83,
    "ny": 39,
    "base_m": 31.23,
-   "off": 263422,
+   "off": 262668,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM manawatu-whanganui/manawatu-whanganui_2022-2023",
    "npts": 0,
@@ -1798,7 +1772,7 @@
    "nx": 23,
    "ny": 89,
    "base_m": 27.44,
-   "off": 266659,
+   "off": 265905,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM manawatu-whanganui/manawatu-whanganui_2022-2023",
    "npts": 0,
@@ -1820,7 +1794,7 @@
    "nx": 41,
    "ny": 57,
    "base_m": 27.82,
-   "off": 268706,
+   "off": 267952,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM manawatu-whanganui/manawatu-whanganui_2022-2023",
    "npts": 0,
@@ -1845,7 +1819,7 @@
    "nx": 43,
    "ny": 39,
    "base_m": 31.08,
-   "off": 271043,
+   "off": 270289,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM manawatu-whanganui/manawatu-whanganui_2022-2023",
    "npts": 0,
@@ -1870,7 +1844,7 @@
    "nx": 57,
    "ny": 33,
    "base_m": 28.94,
-   "off": 272720,
+   "off": 271966,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM manawatu-whanganui/manawatu-whanganui_2022-2023",
    "npts": 0,
@@ -1893,7 +1867,7 @@
    "nx": 45,
    "ny": 47,
    "base_m": 27.74,
-   "off": 274601,
+   "off": 273847,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM manawatu-whanganui/manawatu-whanganui_2022-2023",
    "npts": 0,
@@ -1920,7 +1894,7 @@
    "nx": 33,
    "ny": 47,
    "base_m": 28.8,
-   "off": 276716,
+   "off": 275962,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM manawatu-whanganui/manawatu-whanganui_2022-2023",
    "npts": 0,
@@ -1943,7 +1917,7 @@
    "nx": 45,
    "ny": 73,
    "base_m": 29.81,
-   "off": 278267,
+   "off": 277513,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM manawatu-whanganui/manawatu-whanganui_2022-2023",
    "npts": 0,
@@ -1965,7 +1939,7 @@
    "nx": 39,
    "ny": 39,
    "base_m": 27.27,
-   "off": 281552,
+   "off": 280798,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM manawatu-whanganui/manawatu-whanganui_2022-2023",
    "npts": 0,
@@ -1989,7 +1963,7 @@
    "nx": 65,
    "ny": 51,
    "base_m": 30.84,
-   "off": 283073,
+   "off": 282319,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM manawatu-whanganui/manawatu-whanganui_2022-2023",
    "npts": 0,
@@ -2012,7 +1986,7 @@
    "nx": 53,
    "ny": 51,
    "base_m": 29.23,
-   "off": 286388,
+   "off": 285634,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM manawatu-whanganui/manawatu-whanganui_2022-2023",
    "npts": 0,
@@ -2038,7 +2012,7 @@
    "nx": 39,
    "ny": 45,
    "base_m": 28.09,
-   "off": 289091,
+   "off": 288337,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM manawatu-whanganui/manawatu-whanganui_2022-2023",
    "npts": 0,
@@ -2061,7 +2035,7 @@
    "nx": 99,
    "ny": 59,
    "base_m": 27.8,
-   "off": 290846,
+   "off": 290092,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM manawatu-whanganui/manawatu-whanganui_2022-2023",
    "npts": 0,
@@ -2084,7 +2058,7 @@
    "nx": 47,
    "ny": 73,
    "base_m": 29.08,
-   "off": 296687,
+   "off": 295933,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM manawatu-whanganui/manawatu-whanganui_2022-2023",
    "npts": 0,
@@ -2109,7 +2083,7 @@
    "nx": 77,
    "ny": 47,
    "base_m": 29.09,
-   "off": 300118,
+   "off": 299364,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM manawatu-whanganui/manawatu-whanganui_2022-2023",
    "npts": 0,
@@ -2134,7 +2108,7 @@
    "nx": 49,
    "ny": 35,
    "base_m": 31.31,
-   "off": 303737,
+   "off": 302983,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM manawatu-whanganui/manawatu-whanganui_2022-2023",
    "npts": 0,
@@ -2158,7 +2132,7 @@
    "nx": 59,
    "ny": 41,
    "base_m": 26.79,
-   "off": 305452,
+   "off": 304698,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM manawatu-whanganui/manawatu-whanganui_2022-2023",
    "npts": 0,
@@ -2182,7 +2156,7 @@
    "nx": 39,
    "ny": 33,
    "base_m": 27.65,
-   "off": 307871,
+   "off": 307117,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM manawatu-whanganui/manawatu-whanganui_2022-2023",
    "npts": 0,
@@ -2205,7 +2179,7 @@
    "nx": 31,
    "ny": 29,
    "base_m": 29.63,
-   "off": 309158,
+   "off": 308404,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM manawatu-whanganui/manawatu-whanganui_2022-2023",
    "npts": 0,
@@ -2228,7 +2202,7 @@
    "nx": 31,
    "ny": 25,
    "base_m": 27.98,
-   "off": 310057,
+   "off": 309303,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM manawatu-whanganui/manawatu-whanganui_2022-2023",
    "npts": 0,
@@ -2251,7 +2225,7 @@
    "nx": 25,
    "ny": 39,
    "base_m": 27.16,
-   "off": 310832,
+   "off": 310078,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM manawatu-whanganui/manawatu-whanganui_2022-2023",
    "npts": 0,
@@ -2275,7 +2249,7 @@
    "nx": 37,
    "ny": 31,
    "base_m": 30.02,
-   "off": 311807,
+   "off": 311053,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM manawatu-whanganui/manawatu-whanganui_2022-2023",
    "npts": 0,
@@ -2297,7 +2271,7 @@
    "nx": 23,
    "ny": 27,
    "base_m": 30.79,
-   "off": 312954,
+   "off": 312200,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM manawatu-whanganui/manawatu-whanganui_2022-2023",
    "npts": 0,
@@ -2321,7 +2295,7 @@
    "nx": 27,
    "ny": 25,
    "base_m": 28.58,
-   "off": 313575,
+   "off": 312821,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM manawatu-whanganui/manawatu-whanganui_2022-2023",
    "npts": 0,
@@ -2344,7 +2318,7 @@
    "nx": 21,
    "ny": 27,
    "base_m": 29.1,
-   "off": 314250,
+   "off": 313496,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM manawatu-whanganui/manawatu-whanganui_2022-2023",
    "npts": 0,
@@ -2368,7 +2342,7 @@
    "nx": 27,
    "ny": 27,
    "base_m": 30.93,
-   "off": 314817,
+   "off": 314063,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM manawatu-whanganui/manawatu-whanganui_2022-2023",
    "npts": 0,
@@ -2392,7 +2366,7 @@
    "nx": 23,
    "ny": 23,
    "base_m": 29.51,
-   "off": 315546,
+   "off": 314792,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM manawatu-whanganui/manawatu-whanganui_2022-2023",
    "npts": 0,
@@ -2417,7 +2391,7 @@
    "nx": 21,
    "ny": 23,
    "base_m": 29.37,
-   "off": 316075,
+   "off": 315321,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM manawatu-whanganui/manawatu-whanganui_2022-2023",
    "npts": 0,
@@ -2440,7 +2414,7 @@
    "nx": 21,
    "ny": 25,
    "base_m": 29.58,
-   "off": 316558,
+   "off": 315804,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM manawatu-whanganui/manawatu-whanganui_2022-2023",
    "npts": 0,
@@ -2466,7 +2440,7 @@
    "nx": 23,
    "ny": 25,
    "base_m": 28.46,
-   "off": 317083,
+   "off": 316329,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM manawatu-whanganui/manawatu-whanganui_2022-2023",
    "npts": 0,
@@ -2491,7 +2465,7 @@
    "nx": 19,
    "ny": 25,
    "base_m": 30.43,
-   "off": 317658,
+   "off": 316904,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM manawatu-whanganui/manawatu-whanganui_2022-2023",
    "npts": 0,
@@ -2515,7 +2489,7 @@
    "nx": 21,
    "ny": 23,
    "base_m": 30.55,
-   "off": 318133,
+   "off": 317379,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM manawatu-whanganui/manawatu-whanganui_2022-2023",
    "npts": 0,
@@ -2539,7 +2513,7 @@
    "nx": 23,
    "ny": 25,
    "base_m": 26.7,
-   "off": 318616,
+   "off": 317862,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM manawatu-whanganui/manawatu-whanganui_2022-2023",
    "npts": 0,
@@ -2564,7 +2538,7 @@
    "nx": 23,
    "ny": 19,
    "base_m": 29.44,
-   "off": 319191,
+   "off": 318437,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM manawatu-whanganui/manawatu-whanganui_2022-2023",
    "npts": 0,
@@ -2587,7 +2561,7 @@
    "nx": 23,
    "ny": 19,
    "base_m": 27.71,
-   "off": 319628,
+   "off": 318874,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM manawatu-whanganui/manawatu-whanganui_2022-2023",
    "npts": 0,
@@ -2611,7 +2585,7 @@
    "nx": 21,
    "ny": 23,
    "base_m": 30.12,
-   "off": 320065,
+   "off": 319311,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM manawatu-whanganui/manawatu-whanganui_2022-2023",
    "npts": 0,
@@ -2628,8 +2602,8 @@
  "encoding_note": "stored Int16 r[j,i] = q[j,i] - q[j,i-1] - q[j-1,i] + q[j-1,i-1] (missing neighbours = 0); decode = prefix sum along rows then down columns; a green with enc=raw stores q directly",
  "kinds": "each entry's 'kind' = green|bunker|slope|mound; 'i' = index into features.<kind> (bunker/green) or a running index",
  "summary": {
-  "patches": 110,
-  "plain_bytes": 682031,
-  "gz_bytes": 104129
+  "patches": 109,
+  "plain_bytes": 680151,
+  "gz_bytes": 103782
  }
 }

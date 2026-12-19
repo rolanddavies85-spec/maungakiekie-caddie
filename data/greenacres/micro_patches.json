@@ -87,35 +87,12 @@
     11,
     12
    ],
-   "x0": 573.5,
-   "y0": -65.0,
-   "nx": 23,
-   "ny": 25,
-   "base_m": 2.0,
-   "off": 2150,
-   "source": "lidar_1m_dem",
-   "dataset": "LINZ 1 m DEM tasman/tasman-bay_2022",
-   "npts": 0,
-   "density": 0.0,
-   "max_slope_pct": 17.44,
-   "mean_slope_pct": 14.59,
-   "p90_slope_pct": 16.79,
-   "relief_m": 0.6,
-   "fallback_reason": "1 m COG DEM only (single-pass build)",
-   "kind": "bunker"
-  },
-  {
-   "i": 4,
-   "holes": [
-    11,
-    12
-   ],
    "x0": 575.5,
    "y0": -85.0,
    "nx": 22,
    "ny": 23,
    "base_m": 3.1,
-   "off": 2725,
+   "off": 2150,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM tasman/tasman-bay_2022",
    "npts": 0,
@@ -128,7 +105,7 @@
    "kind": "bunker"
   },
   {
-   "i": 5,
+   "i": 4,
    "holes": [
     11,
     12,
@@ -139,7 +116,7 @@
    "nx": 30,
    "ny": 31,
    "base_m": 2.6,
-   "off": 3231,
+   "off": 2656,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM tasman/tasman-bay_2022",
    "npts": 0,
@@ -152,7 +129,7 @@
    "kind": "bunker"
   },
   {
-   "i": 6,
+   "i": 5,
    "holes": [
     16,
     17
@@ -162,7 +139,7 @@
    "nx": 24,
    "ny": 18,
    "base_m": 3.08,
-   "off": 4161,
+   "off": 3586,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM tasman/tasman-bay_2022",
    "npts": 0,
@@ -175,7 +152,7 @@
    "kind": "bunker"
   },
   {
-   "i": 7,
+   "i": 6,
    "holes": [
     14,
     15,
@@ -187,7 +164,7 @@
    "nx": 28,
    "ny": 31,
    "base_m": 2.82,
-   "off": 4593,
+   "off": 4018,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM tasman/tasman-bay_2022",
    "npts": 0,
@@ -200,7 +177,7 @@
    "kind": "bunker"
   },
   {
-   "i": 8,
+   "i": 7,
    "holes": [
     14,
     15,
@@ -211,7 +188,7 @@
    "nx": 29,
    "ny": 31,
    "base_m": 2.62,
-   "off": 5461,
+   "off": 4886,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM tasman/tasman-bay_2022",
    "npts": 0,
@@ -224,7 +201,7 @@
    "kind": "bunker"
   },
   {
-   "i": 9,
+   "i": 8,
    "holes": [
     14,
     17
@@ -234,7 +211,7 @@
    "nx": 25,
    "ny": 28,
    "base_m": 2.79,
-   "off": 6360,
+   "off": 5785,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM tasman/tasman-bay_2022",
    "npts": 0,
@@ -247,7 +224,7 @@
    "kind": "bunker"
   },
   {
-   "i": 10,
+   "i": 9,
    "holes": [
     14,
     17,
@@ -258,7 +235,7 @@
    "nx": 22,
    "ny": 26,
    "base_m": 2.75,
-   "off": 7060,
+   "off": 6485,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM tasman/tasman-bay_2022",
    "npts": 0,
@@ -271,7 +248,7 @@
    "kind": "bunker"
   },
   {
-   "i": 11,
+   "i": 10,
    "holes": [
     12,
     13,
@@ -282,7 +259,7 @@
    "nx": 28,
    "ny": 24,
    "base_m": 3.11,
-   "off": 7632,
+   "off": 7057,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM tasman/tasman-bay_2022",
    "npts": 0,
@@ -295,7 +272,7 @@
    "kind": "bunker"
   },
   {
-   "i": 12,
+   "i": 11,
    "holes": [
     8,
     11,
@@ -306,7 +283,7 @@
    "nx": 31,
    "ny": 27,
    "base_m": 2.99,
-   "off": 8304,
+   "off": 7729,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM tasman/tasman-bay_2022",
    "npts": 0,
@@ -319,7 +296,7 @@
    "kind": "bunker"
   },
   {
-   "i": 13,
+   "i": 12,
    "holes": [
     8,
     9,
@@ -330,7 +307,7 @@
    "nx": 30,
    "ny": 28,
    "base_m": 3.23,
-   "off": 9141,
+   "off": 8566,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM tasman/tasman-bay_2022",
    "npts": 0,
@@ -343,7 +320,7 @@
    "kind": "bunker"
   },
   {
-   "i": 14,
+   "i": 13,
    "holes": [
     9,
     12,
@@ -354,7 +331,7 @@
    "nx": 30,
    "ny": 32,
    "base_m": 3.38,
-   "off": 9981,
+   "off": 9406,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM tasman/tasman-bay_2022",
    "npts": 0,
@@ -367,7 +344,7 @@
    "kind": "bunker"
   },
   {
-   "i": 15,
+   "i": 14,
    "holes": [
     9,
     12,
@@ -378,7 +355,7 @@
    "nx": 25,
    "ny": 27,
    "base_m": 3.7,
-   "off": 10941,
+   "off": 10366,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM tasman/tasman-bay_2022",
    "npts": 0,
@@ -391,7 +368,7 @@
    "kind": "bunker"
   },
   {
-   "i": 16,
+   "i": 15,
    "holes": [
     7,
     10
@@ -401,7 +378,7 @@
    "nx": 30,
    "ny": 30,
    "base_m": 2.61,
-   "off": 11616,
+   "off": 11041,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM tasman/tasman-bay_2022",
    "npts": 0,
@@ -414,7 +391,7 @@
    "kind": "bunker"
   },
   {
-   "i": 17,
+   "i": 16,
    "holes": [
     9,
     10,
@@ -425,7 +402,7 @@
    "nx": 39,
    "ny": 27,
    "base_m": 3.4,
-   "off": 12516,
+   "off": 11941,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM tasman/tasman-bay_2022",
    "npts": 0,
@@ -438,7 +415,7 @@
    "kind": "bunker"
   },
   {
-   "i": 18,
+   "i": 17,
    "holes": [
     9,
     10,
@@ -449,7 +426,7 @@
    "nx": 32,
    "ny": 30,
    "base_m": 3.91,
-   "off": 13569,
+   "off": 12994,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM tasman/tasman-bay_2022",
    "npts": 0,
@@ -462,7 +439,7 @@
    "kind": "bunker"
   },
   {
-   "i": 19,
+   "i": 18,
    "holes": [
     9,
     10,
@@ -473,7 +450,7 @@
    "nx": 28,
    "ny": 44,
    "base_m": 4.32,
-   "off": 14529,
+   "off": 13954,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM tasman/tasman-bay_2022",
    "npts": 0,
@@ -486,7 +463,7 @@
    "kind": "bunker"
   },
   {
-   "i": 20,
+   "i": 19,
    "holes": [
     9,
     10,
@@ -497,7 +474,7 @@
    "nx": 20,
    "ny": 27,
    "base_m": 4.41,
-   "off": 15761,
+   "off": 15186,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM tasman/tasman-bay_2022",
    "npts": 0,
@@ -510,7 +487,7 @@
    "kind": "bunker"
   },
   {
-   "i": 21,
+   "i": 20,
    "holes": [
     4,
     5
@@ -520,7 +497,7 @@
    "nx": 28,
    "ny": 26,
    "base_m": 1.96,
-   "off": 16301,
+   "off": 15726,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM tasman/tasman-bay_2022",
    "npts": 0,
@@ -533,7 +510,7 @@
    "kind": "bunker"
   },
   {
-   "i": 22,
+   "i": 21,
    "holes": [
     2,
     3,
@@ -544,7 +521,7 @@
    "nx": 34,
    "ny": 28,
    "base_m": 2.62,
-   "off": 17029,
+   "off": 16454,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM tasman/tasman-bay_2022",
    "npts": 0,
@@ -557,7 +534,7 @@
    "kind": "bunker"
   },
   {
-   "i": 23,
+   "i": 22,
    "holes": [
     2,
     3,
@@ -568,7 +545,7 @@
    "nx": 27,
    "ny": 32,
    "base_m": 2.65,
-   "off": 17981,
+   "off": 17406,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM tasman/tasman-bay_2022",
    "npts": 0,
@@ -581,7 +558,7 @@
    "kind": "bunker"
   },
   {
-   "i": 24,
+   "i": 23,
    "holes": [
     1,
     2,
@@ -593,7 +570,7 @@
    "nx": 27,
    "ny": 25,
    "base_m": 3.34,
-   "off": 18845,
+   "off": 18270,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM tasman/tasman-bay_2022",
    "npts": 0,
@@ -606,7 +583,7 @@
    "kind": "bunker"
   },
   {
-   "i": 25,
+   "i": 24,
    "holes": [
     1,
     2,
@@ -618,7 +595,7 @@
    "nx": 37,
    "ny": 30,
    "base_m": 2.43,
-   "off": 19520,
+   "off": 18945,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM tasman/tasman-bay_2022",
    "npts": 0,
@@ -631,14 +608,14 @@
    "kind": "bunker"
   },
   {
-   "i": 26,
+   "i": 25,
    "holes": [],
    "x0": -130.5,
    "y0": -56.5,
    "nx": 33,
    "ny": 37,
    "base_m": 2.95,
-   "off": 20630,
+   "off": 20055,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM tasman/tasman-bay_2022",
    "npts": 0,
@@ -663,7 +640,7 @@
    "nx": 121,
    "ny": 121,
    "base_m": 1.65,
-   "off": 21851,
+   "off": 21276,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM tasman/tasman-bay_2022",
    "npts": 0,
@@ -686,7 +663,7 @@
    "nx": 121,
    "ny": 121,
    "base_m": 1.12,
-   "off": 36492,
+   "off": 35917,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM tasman/tasman-bay_2022",
    "npts": 0,
@@ -709,7 +686,7 @@
    "nx": 121,
    "ny": 121,
    "base_m": 0.54,
-   "off": 51133,
+   "off": 50558,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM tasman/tasman-bay_2022",
    "npts": 0,
@@ -731,7 +708,7 @@
    "nx": 121,
    "ny": 121,
    "base_m": 0.42,
-   "off": 65774,
+   "off": 65199,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM tasman/tasman-bay_2022",
    "npts": 0,
@@ -754,7 +731,7 @@
    "nx": 121,
    "ny": 121,
    "base_m": -0.22,
-   "off": 80415,
+   "off": 79840,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM tasman/tasman-bay_2022",
    "npts": 0,
@@ -776,7 +753,7 @@
    "nx": 121,
    "ny": 121,
    "base_m": 2.43,
-   "off": 95056,
+   "off": 94481,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM tasman/tasman-bay_2022",
    "npts": 0,
@@ -798,7 +775,7 @@
    "nx": 121,
    "ny": 121,
    "base_m": 1.26,
-   "off": 109697,
+   "off": 109122,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM tasman/tasman-bay_2022",
    "npts": 0,
@@ -822,7 +799,7 @@
    "nx": 121,
    "ny": 121,
    "base_m": 1.31,
-   "off": 124338,
+   "off": 123763,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM tasman/tasman-bay_2022",
    "npts": 0,
@@ -846,7 +823,7 @@
    "nx": 121,
    "ny": 117,
    "base_m": 2.75,
-   "off": 138979,
+   "off": 138404,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM tasman/tasman-bay_2022",
    "npts": 0,
@@ -868,7 +845,7 @@
    "nx": 121,
    "ny": 121,
    "base_m": 2.34,
-   "off": 153136,
+   "off": 152561,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM tasman/tasman-bay_2022",
    "npts": 0,
@@ -892,7 +869,7 @@
    "nx": 121,
    "ny": 121,
    "base_m": 2.5,
-   "off": 167777,
+   "off": 167202,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM tasman/tasman-bay_2022",
    "npts": 0,
@@ -917,7 +894,7 @@
    "nx": 121,
    "ny": 89,
    "base_m": 1.64,
-   "off": 182418,
+   "off": 181843,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM tasman/tasman-bay_2022",
    "npts": 0,
@@ -940,7 +917,7 @@
    "nx": 121,
    "ny": 121,
    "base_m": 2.26,
-   "off": 193187,
+   "off": 192612,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM tasman/tasman-bay_2022",
    "npts": 0,
@@ -964,7 +941,7 @@
    "nx": 121,
    "ny": 95,
    "base_m": 2.78,
-   "off": 207828,
+   "off": 207253,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM tasman/tasman-bay_2022",
    "npts": 0,
@@ -988,7 +965,7 @@
    "nx": 121,
    "ny": 109,
    "base_m": 2.36,
-   "off": 219323,
+   "off": 218748,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM tasman/tasman-bay_2022",
    "npts": 0,
@@ -1011,7 +988,7 @@
    "nx": 121,
    "ny": 79,
    "base_m": 2.51,
-   "off": 232512,
+   "off": 231937,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM tasman/tasman-bay_2022",
    "npts": 0,
@@ -1033,7 +1010,7 @@
    "nx": 121,
    "ny": 49,
    "base_m": 2.78,
-   "off": 242071,
+   "off": 241496,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM tasman/tasman-bay_2022",
    "npts": 0,
@@ -1057,7 +1034,7 @@
    "nx": 121,
    "ny": 77,
    "base_m": 2.7,
-   "off": 248000,
+   "off": 247425,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM tasman/tasman-bay_2022",
    "npts": 0,
@@ -1081,7 +1058,7 @@
    "nx": 103,
    "ny": 87,
    "base_m": 2.84,
-   "off": 257317,
+   "off": 256742,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM tasman/tasman-bay_2022",
    "npts": 0,
@@ -1105,7 +1082,7 @@
    "nx": 121,
    "ny": 55,
    "base_m": 2.84,
-   "off": 266278,
+   "off": 265703,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM tasman/tasman-bay_2022",
    "npts": 0,
@@ -1129,7 +1106,7 @@
    "nx": 121,
    "ny": 87,
    "base_m": 2.56,
-   "off": 272933,
+   "off": 272358,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM tasman/tasman-bay_2022",
    "npts": 0,
@@ -1152,7 +1129,7 @@
    "nx": 121,
    "ny": 33,
    "base_m": 3.1,
-   "off": 283460,
+   "off": 282885,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM tasman/tasman-bay_2022",
    "npts": 0,
@@ -1175,7 +1152,7 @@
    "nx": 109,
    "ny": 73,
    "base_m": 2.28,
-   "off": 287453,
+   "off": 286878,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM tasman/tasman-bay_2022",
    "npts": 0,
@@ -1198,7 +1175,7 @@
    "nx": 121,
    "ny": 87,
    "base_m": 3.09,
-   "off": 295410,
+   "off": 294835,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM tasman/tasman-bay_2022",
    "npts": 0,
@@ -1222,7 +1199,7 @@
    "nx": 121,
    "ny": 65,
    "base_m": 2.45,
-   "off": 305937,
+   "off": 305362,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM tasman/tasman-bay_2022",
    "npts": 0,
@@ -1245,7 +1222,7 @@
    "nx": 121,
    "ny": 65,
    "base_m": 1.06,
-   "off": 313802,
+   "off": 313227,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM tasman/tasman-bay_2022",
    "npts": 0,
@@ -1268,7 +1245,7 @@
    "nx": 105,
    "ny": 55,
    "base_m": 1.97,
-   "off": 321667,
+   "off": 321092,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM tasman/tasman-bay_2022",
    "npts": 0,
@@ -1291,7 +1268,7 @@
    "nx": 121,
    "ny": 51,
    "base_m": 3.02,
-   "off": 327442,
+   "off": 326867,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM tasman/tasman-bay_2022",
    "npts": 0,
@@ -1313,7 +1290,7 @@
    "nx": 105,
    "ny": 121,
    "base_m": 2.55,
-   "off": 333613,
+   "off": 333038,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM tasman/tasman-bay_2022",
    "npts": 0,
@@ -1335,7 +1312,7 @@
    "nx": 101,
    "ny": 57,
    "base_m": 2.54,
-   "off": 346318,
+   "off": 345743,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM tasman/tasman-bay_2022",
    "npts": 0,
@@ -1358,7 +1335,7 @@
    "nx": 77,
    "ny": 47,
    "base_m": 3.6,
-   "off": 352075,
+   "off": 351500,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM tasman/tasman-bay_2022",
    "npts": 0,
@@ -1381,7 +1358,7 @@
    "nx": 119,
    "ny": 49,
    "base_m": 4.03,
-   "off": 355694,
+   "off": 355119,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM tasman/tasman-bay_2022",
    "npts": 0,
@@ -1404,7 +1381,7 @@
    "nx": 93,
    "ny": 67,
    "base_m": 3.91,
-   "off": 361525,
+   "off": 360950,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM tasman/tasman-bay_2022",
    "npts": 0,
@@ -1428,7 +1405,7 @@
    "nx": 99,
    "ny": 49,
    "base_m": 2.66,
-   "off": 367756,
+   "off": 367181,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM tasman/tasman-bay_2022",
    "npts": 0,
@@ -1452,7 +1429,7 @@
    "nx": 111,
    "ny": 55,
    "base_m": 2.91,
-   "off": 372607,
+   "off": 372032,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM tasman/tasman-bay_2022",
    "npts": 0,
@@ -1476,7 +1453,7 @@
    "nx": 67,
    "ny": 97,
    "base_m": 3.75,
-   "off": 378712,
+   "off": 378137,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM tasman/tasman-bay_2022",
    "npts": 0,
@@ -1500,7 +1477,7 @@
    "nx": 83,
    "ny": 45,
    "base_m": 2.88,
-   "off": 385211,
+   "off": 384636,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM tasman/tasman-bay_2022",
    "npts": 0,
@@ -1522,7 +1499,7 @@
    "nx": 75,
    "ny": 69,
    "base_m": 0.39,
-   "off": 388946,
+   "off": 388371,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM tasman/tasman-bay_2022",
    "npts": 0,
@@ -1545,7 +1522,7 @@
    "nx": 83,
    "ny": 57,
    "base_m": 3.74,
-   "off": 394121,
+   "off": 393546,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM tasman/tasman-bay_2022",
    "npts": 0,
@@ -1568,7 +1545,7 @@
    "nx": 51,
    "ny": 45,
    "base_m": 1.87,
-   "off": 398852,
+   "off": 398277,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM tasman/tasman-bay_2022",
    "npts": 0,
@@ -1585,8 +1562,8 @@
  "encoding_note": "stored Int16 r[j,i] = q[j,i] - q[j,i-1] - q[j-1,i] + q[j-1,i-1] (missing neighbours = 0); decode = prefix sum along rows then down columns; a green with enc=raw stores q directly",
  "kinds": "each entry's 'kind' = green|bunker|slope|mound; 'i' = index into features.<kind> (bunker/green) or a running index",
  "summary": {
-  "patches": 67,
-  "plain_bytes": 825721,
-  "gz_bytes": 121729
+  "patches": 66,
+  "plain_bytes": 824234,
+  "gz_bytes": 121463
  }
 }

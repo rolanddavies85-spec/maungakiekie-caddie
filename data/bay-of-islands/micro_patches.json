@@ -61,35 +61,12 @@
     5,
     6
    ],
-   "x0": -156.5,
-   "y0": -295.5,
-   "nx": 26,
-   "ny": 27,
-   "base_m": 68.07,
-   "off": 2912,
-   "source": "lidar_1m_dem",
-   "dataset": "LINZ 1 m DEM northland/northland_2018-2020",
-   "npts": 0,
-   "density": 0.0,
-   "max_slope_pct": 18.21,
-   "mean_slope_pct": 7.14,
-   "p90_slope_pct": 12.67,
-   "relief_m": 0.42,
-   "fallback_reason": "1 m COG DEM only (single-pass build)",
-   "kind": "bunker"
-  },
-  {
-   "i": 3,
-   "holes": [
-    5,
-    6
-   ],
    "x0": -183.5,
    "y0": -300.0,
    "nx": 28,
    "ny": 29,
    "base_m": 67.13,
-   "off": 3614,
+   "off": 2912,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM northland/northland_2018-2020",
    "npts": 0,
@@ -102,7 +79,7 @@
    "kind": "bunker"
   },
   {
-   "i": 4,
+   "i": 3,
    "holes": [
     6,
     7
@@ -112,7 +89,7 @@
    "nx": 34,
    "ny": 48,
    "base_m": 68.16,
-   "off": 4426,
+   "off": 3724,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM northland/northland_2018-2020",
    "npts": 0,
@@ -125,7 +102,7 @@
    "kind": "bunker"
   },
   {
-   "i": 5,
+   "i": 4,
    "holes": [
     6,
     7
@@ -135,7 +112,7 @@
    "nx": 41,
    "ny": 44,
    "base_m": 69.21,
-   "off": 6058,
+   "off": 5356,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM northland/northland_2018-2020",
    "npts": 0,
@@ -148,7 +125,7 @@
    "kind": "bunker"
   },
   {
-   "i": 6,
+   "i": 5,
    "holes": [
     6,
     7
@@ -158,7 +135,7 @@
    "nx": 29,
    "ny": 52,
    "base_m": 69.69,
-   "off": 7862,
+   "off": 7160,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM northland/northland_2018-2020",
    "npts": 0,
@@ -171,7 +148,7 @@
    "kind": "bunker"
   },
   {
-   "i": 7,
+   "i": 6,
    "holes": [
     6,
     7
@@ -181,7 +158,7 @@
    "nx": 43,
    "ny": 47,
    "base_m": 70.07,
-   "off": 9370,
+   "off": 8668,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM northland/northland_2018-2020",
    "npts": 0,
@@ -194,7 +171,7 @@
    "kind": "bunker"
   },
   {
-   "i": 8,
+   "i": 7,
    "holes": [
     6,
     7,
@@ -205,7 +182,7 @@
    "nx": 60,
    "ny": 29,
    "base_m": 68.74,
-   "off": 11391,
+   "off": 10689,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM northland/northland_2018-2020",
    "npts": 0,
@@ -218,7 +195,7 @@
    "kind": "bunker"
   },
   {
-   "i": 9,
+   "i": 8,
    "holes": [
     7,
     8
@@ -228,7 +205,7 @@
    "nx": 43,
    "ny": 45,
    "base_m": 71.36,
-   "off": 13131,
+   "off": 12429,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM northland/northland_2018-2020",
    "npts": 0,
@@ -241,7 +218,7 @@
    "kind": "bunker"
   },
   {
-   "i": 10,
+   "i": 9,
    "holes": [
     7,
     8
@@ -251,7 +228,7 @@
    "nx": 44,
    "ny": 49,
    "base_m": 70.86,
-   "off": 15066,
+   "off": 14364,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM northland/northland_2018-2020",
    "npts": 0,
@@ -264,7 +241,7 @@
    "kind": "bunker"
   },
   {
-   "i": 11,
+   "i": 10,
    "holes": [
     8,
     11,
@@ -275,7 +252,7 @@
    "nx": 38,
    "ny": 68,
    "base_m": 69.71,
-   "off": 17222,
+   "off": 16520,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM northland/northland_2018-2020",
    "npts": 0,
@@ -288,7 +265,7 @@
    "kind": "bunker"
   },
   {
-   "i": 12,
+   "i": 11,
    "holes": [
     6,
     7,
@@ -300,7 +277,7 @@
    "nx": 53,
    "ny": 49,
    "base_m": 69.33,
-   "off": 19806,
+   "off": 19104,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM northland/northland_2018-2020",
    "npts": 0,
@@ -313,7 +290,7 @@
    "kind": "bunker"
   },
   {
-   "i": 13,
+   "i": 12,
    "holes": [
     1,
     8,
@@ -326,7 +303,7 @@
    "nx": 42,
    "ny": 36,
    "base_m": 69.36,
-   "off": 22403,
+   "off": 21701,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM northland/northland_2018-2020",
    "npts": 0,
@@ -339,7 +316,7 @@
    "kind": "bunker"
   },
   {
-   "i": 14,
+   "i": 13,
    "holes": [
     1,
     6,
@@ -352,7 +329,7 @@
    "nx": 31,
    "ny": 38,
    "base_m": 68.8,
-   "off": 23915,
+   "off": 23213,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM northland/northland_2018-2020",
    "npts": 0,
@@ -365,7 +342,7 @@
    "kind": "bunker"
   },
   {
-   "i": 15,
+   "i": 14,
    "holes": [
     2,
     6
@@ -375,7 +352,7 @@
    "nx": 32,
    "ny": 25,
    "base_m": 68.3,
-   "off": 25093,
+   "off": 24391,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM northland/northland_2018-2020",
    "npts": 0,
@@ -388,30 +365,7 @@
    "kind": "bunker"
   },
   {
-   "i": 16,
-   "holes": [
-    9,
-    10
-   ],
-   "x0": 0.5,
-   "y0": -4.5,
-   "nx": 55,
-   "ny": 37,
-   "base_m": 67.29,
-   "off": 25893,
-   "source": "lidar_1m_dem",
-   "dataset": "LINZ 1 m DEM northland/northland_2018-2020",
-   "npts": 0,
-   "density": 0.0,
-   "max_slope_pct": 22.35,
-   "mean_slope_pct": 4.65,
-   "p90_slope_pct": 10.13,
-   "relief_m": 0.77,
-   "fallback_reason": "1 m COG DEM only (single-pass build)",
-   "kind": "bunker"
-  },
-  {
-   "i": 17,
+   "i": 15,
    "holes": [
     9,
     10,
@@ -422,7 +376,7 @@
    "nx": 31,
    "ny": 31,
    "base_m": 69.93,
-   "off": 27928,
+   "off": 25191,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM northland/northland_2018-2020",
    "npts": 0,
@@ -435,7 +389,7 @@
    "kind": "bunker"
   },
   {
-   "i": 18,
+   "i": 16,
    "holes": [
     9,
     10,
@@ -446,7 +400,7 @@
    "nx": 38,
    "ny": 39,
    "base_m": 69.61,
-   "off": 28889,
+   "off": 26152,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM northland/northland_2018-2020",
    "npts": 0,
@@ -459,7 +413,7 @@
    "kind": "bunker"
   },
   {
-   "i": 19,
+   "i": 17,
    "holes": [
     9,
     10,
@@ -471,7 +425,7 @@
    "nx": 51,
    "ny": 39,
    "base_m": 69.81,
-   "off": 30371,
+   "off": 27634,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM northland/northland_2018-2020",
    "npts": 0,
@@ -484,7 +438,7 @@
    "kind": "bunker"
   },
   {
-   "i": 20,
+   "i": 18,
    "holes": [
     8,
     11,
@@ -497,7 +451,7 @@
    "nx": 53,
    "ny": 40,
    "base_m": 70.09,
-   "off": 32360,
+   "off": 29623,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM northland/northland_2018-2020",
    "npts": 0,
@@ -510,7 +464,7 @@
    "kind": "bunker"
   },
   {
-   "i": 21,
+   "i": 19,
    "holes": [
     9,
     10,
@@ -522,7 +476,7 @@
    "nx": 29,
    "ny": 28,
    "base_m": 64.2,
-   "off": 34480,
+   "off": 31743,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM northland/northland_2018-2020",
    "npts": 0,
@@ -535,7 +489,7 @@
    "kind": "bunker"
   },
   {
-   "i": 22,
+   "i": 20,
    "holes": [
     9,
     10,
@@ -547,7 +501,7 @@
    "nx": 25,
    "ny": 24,
    "base_m": 64.64,
-   "off": 35292,
+   "off": 32555,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM northland/northland_2018-2020",
    "npts": 0,
@@ -560,7 +514,7 @@
    "kind": "bunker"
   },
   {
-   "i": 23,
+   "i": 21,
    "holes": [
     9,
     10,
@@ -572,7 +526,7 @@
    "nx": 31,
    "ny": 26,
    "base_m": 64.63,
-   "off": 35892,
+   "off": 33155,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM northland/northland_2018-2020",
    "npts": 0,
@@ -585,7 +539,7 @@
    "kind": "bunker"
   },
   {
-   "i": 24,
+   "i": 22,
    "holes": [
     11,
     12,
@@ -597,7 +551,7 @@
    "nx": 46,
    "ny": 39,
    "base_m": 70.06,
-   "off": 36698,
+   "off": 33961,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM northland/northland_2018-2020",
    "npts": 0,
@@ -610,7 +564,7 @@
    "kind": "bunker"
   },
   {
-   "i": 25,
+   "i": 23,
    "holes": [
     12,
     17,
@@ -621,7 +575,7 @@
    "nx": 86,
    "ny": 51,
    "base_m": 69.65,
-   "off": 38492,
+   "off": 35755,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM northland/northland_2018-2020",
    "npts": 0,
@@ -634,7 +588,7 @@
    "kind": "bunker"
   },
   {
-   "i": 26,
+   "i": 24,
    "holes": [
     17,
     18
@@ -644,7 +598,7 @@
    "nx": 57,
    "ny": 47,
    "base_m": 68.45,
-   "off": 42878,
+   "off": 40141,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM northland/northland_2018-2020",
    "npts": 0,
@@ -657,7 +611,7 @@
    "kind": "bunker"
   },
   {
-   "i": 27,
+   "i": 25,
    "holes": [
     17,
     18
@@ -667,7 +621,7 @@
    "nx": 44,
    "ny": 55,
    "base_m": 67.8,
-   "off": 45557,
+   "off": 42820,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM northland/northland_2018-2020",
    "npts": 0,
@@ -680,29 +634,7 @@
    "kind": "bunker"
   },
   {
-   "i": 28,
-   "holes": [
-    12
-   ],
-   "x0": 88.5,
-   "y0": 243.5,
-   "nx": 55,
-   "ny": 33,
-   "base_m": 69.21,
-   "off": 47977,
-   "source": "lidar_1m_dem",
-   "dataset": "LINZ 1 m DEM northland/northland_2018-2020",
-   "npts": 0,
-   "density": 0.0,
-   "max_slope_pct": 35.54,
-   "mean_slope_pct": 8.4,
-   "p90_slope_pct": 22.02,
-   "relief_m": 0.63,
-   "fallback_reason": "1 m COG DEM only (single-pass build)",
-   "kind": "bunker"
-  },
-  {
-   "i": 29,
+   "i": 26,
    "holes": [
     12,
     16
@@ -712,7 +644,7 @@
    "nx": 27,
    "ny": 27,
    "base_m": 67.68,
-   "off": 49792,
+   "off": 45240,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM northland/northland_2018-2020",
    "npts": 0,
@@ -725,7 +657,7 @@
    "kind": "bunker"
   },
   {
-   "i": 30,
+   "i": 27,
    "holes": [
     12,
     16
@@ -735,7 +667,7 @@
    "nx": 24,
    "ny": 23,
    "base_m": 66.63,
-   "off": 50521,
+   "off": 45969,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM northland/northland_2018-2020",
    "npts": 0,
@@ -748,7 +680,7 @@
    "kind": "bunker"
   },
   {
-   "i": 31,
+   "i": 28,
    "holes": [
     12,
     16
@@ -758,7 +690,7 @@
    "nx": 26,
    "ny": 27,
    "base_m": 66.51,
-   "off": 51073,
+   "off": 46521,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM northland/northland_2018-2020",
    "npts": 0,
@@ -771,7 +703,7 @@
    "kind": "bunker"
   },
   {
-   "i": 32,
+   "i": 29,
    "holes": [
     13,
     15,
@@ -782,7 +714,7 @@
    "nx": 44,
    "ny": 50,
    "base_m": 47.82,
-   "off": 51775,
+   "off": 47223,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM northland/northland_2018-2020",
    "npts": 0,
@@ -795,7 +727,7 @@
    "kind": "bunker"
   },
   {
-   "i": 33,
+   "i": 30,
    "holes": [
     13,
     14
@@ -805,7 +737,7 @@
    "nx": 46,
    "ny": 43,
    "base_m": 32.73,
-   "off": 53975,
+   "off": 49423,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM northland/northland_2018-2020",
    "npts": 0,
@@ -818,7 +750,7 @@
    "kind": "bunker"
   },
   {
-   "i": 34,
+   "i": 31,
    "holes": [
     13,
     14
@@ -828,7 +760,7 @@
    "nx": 45,
    "ny": 47,
    "base_m": 34.34,
-   "off": 55953,
+   "off": 51401,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM northland/northland_2018-2020",
    "npts": 0,
@@ -841,7 +773,7 @@
    "kind": "bunker"
   },
   {
-   "i": 35,
+   "i": 32,
    "holes": [
     13,
     14
@@ -851,7 +783,7 @@
    "nx": 50,
    "ny": 56,
    "base_m": 35.13,
-   "off": 58068,
+   "off": 53516,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM northland/northland_2018-2020",
    "npts": 0,
@@ -874,7 +806,7 @@
    "nx": 121,
    "ny": 121,
    "base_m": 54.52,
-   "off": 60868,
+   "off": 56316,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM northland/northland_2018-2020",
    "npts": 0,
@@ -896,7 +828,7 @@
    "nx": 121,
    "ny": 121,
    "base_m": 52.2,
-   "off": 75509,
+   "off": 70957,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM northland/northland_2018-2020",
    "npts": 0,
@@ -919,7 +851,7 @@
    "nx": 121,
    "ny": 121,
    "base_m": 46.96,
-   "off": 90150,
+   "off": 85598,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM northland/northland_2018-2020",
    "npts": 0,
@@ -941,7 +873,7 @@
    "nx": 121,
    "ny": 121,
    "base_m": 30.76,
-   "off": 104791,
+   "off": 100239,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM northland/northland_2018-2020",
    "npts": 0,
@@ -964,7 +896,7 @@
    "nx": 121,
    "ny": 121,
    "base_m": 67.19,
-   "off": 119432,
+   "off": 114880,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM northland/northland_2018-2020",
    "npts": 0,
@@ -986,7 +918,7 @@
    "nx": 59,
    "ny": 121,
    "base_m": 34.94,
-   "off": 134073,
+   "off": 129521,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM northland/northland_2018-2020",
    "npts": 0,
@@ -1008,7 +940,7 @@
    "nx": 121,
    "ny": 59,
    "base_m": 61.86,
-   "off": 141212,
+   "off": 136660,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM northland/northland_2018-2020",
    "npts": 0,
@@ -1032,7 +964,7 @@
    "nx": 77,
    "ny": 111,
    "base_m": 62.66,
-   "off": 148351,
+   "off": 143799,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM northland/northland_2018-2020",
    "npts": 0,
@@ -1054,7 +986,7 @@
    "nx": 121,
    "ny": 65,
    "base_m": 62.76,
-   "off": 156898,
+   "off": 152346,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM northland/northland_2018-2020",
    "npts": 0,
@@ -1077,7 +1009,7 @@
    "nx": 67,
    "ny": 77,
    "base_m": 55.65,
-   "off": 164763,
+   "off": 160211,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM northland/northland_2018-2020",
    "npts": 0,
@@ -1099,7 +1031,7 @@
    "nx": 99,
    "ny": 65,
    "base_m": 67.95,
-   "off": 169922,
+   "off": 165370,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM northland/northland_2018-2020",
    "npts": 0,
@@ -1122,7 +1054,7 @@
    "nx": 121,
    "ny": 47,
    "base_m": 67.29,
-   "off": 176357,
+   "off": 171805,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM northland/northland_2018-2020",
    "npts": 0,
@@ -1144,7 +1076,7 @@
    "nx": 49,
    "ny": 87,
    "base_m": 32.99,
-   "off": 182044,
+   "off": 177492,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM northland/northland_2018-2020",
    "npts": 0,
@@ -1169,7 +1101,7 @@
    "nx": 49,
    "ny": 67,
    "base_m": 70.27,
-   "off": 186307,
+   "off": 181755,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM northland/northland_2018-2020",
    "npts": 0,
@@ -1194,7 +1126,7 @@
    "nx": 53,
    "ny": 101,
    "base_m": 70.52,
-   "off": 189590,
+   "off": 185038,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM northland/northland_2018-2020",
    "npts": 0,
@@ -1216,7 +1148,7 @@
    "nx": 117,
    "ny": 51,
    "base_m": 65.99,
-   "off": 194943,
+   "off": 190391,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM northland/northland_2018-2020",
    "npts": 0,
@@ -1238,7 +1170,7 @@
    "nx": 81,
    "ny": 85,
    "base_m": 66.35,
-   "off": 200910,
+   "off": 196358,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM northland/northland_2018-2020",
    "npts": 0,
@@ -1262,7 +1194,7 @@
    "nx": 73,
    "ny": 59,
    "base_m": 63.1,
-   "off": 207795,
+   "off": 203243,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM northland/northland_2018-2020",
    "npts": 0,
@@ -1288,7 +1220,7 @@
    "nx": 57,
    "ny": 75,
    "base_m": 68.66,
-   "off": 212102,
+   "off": 207550,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM northland/northland_2018-2020",
    "npts": 0,
@@ -1311,7 +1243,7 @@
    "nx": 71,
    "ny": 59,
    "base_m": 66.49,
-   "off": 216377,
+   "off": 211825,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM northland/northland_2018-2020",
    "npts": 0,
@@ -1334,7 +1266,7 @@
    "nx": 115,
    "ny": 89,
    "base_m": 36.0,
-   "off": 220566,
+   "off": 216014,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM northland/northland_2018-2020",
    "npts": 0,
@@ -1357,7 +1289,7 @@
    "nx": 87,
    "ny": 57,
    "base_m": 71.33,
-   "off": 230801,
+   "off": 226249,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM northland/northland_2018-2020",
    "npts": 0,
@@ -1381,7 +1313,7 @@
    "nx": 47,
    "ny": 83,
    "base_m": 70.12,
-   "off": 235760,
+   "off": 231208,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM northland/northland_2018-2020",
    "npts": 0,
@@ -1406,7 +1338,7 @@
    "nx": 59,
    "ny": 65,
    "base_m": 63.02,
-   "off": 239661,
+   "off": 235109,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM northland/northland_2018-2020",
    "npts": 0,
@@ -1429,7 +1361,7 @@
    "nx": 61,
    "ny": 57,
    "base_m": 36.16,
-   "off": 243496,
+   "off": 238944,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM northland/northland_2018-2020",
    "npts": 0,
@@ -1452,7 +1384,7 @@
    "nx": 65,
    "ny": 61,
    "base_m": 34.26,
-   "off": 246973,
+   "off": 242421,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM northland/northland_2018-2020",
    "npts": 0,
@@ -1476,7 +1408,7 @@
    "nx": 63,
    "ny": 35,
    "base_m": 70.66,
-   "off": 250938,
+   "off": 246386,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM northland/northland_2018-2020",
    "npts": 0,
@@ -1498,7 +1430,7 @@
    "nx": 47,
    "ny": 65,
    "base_m": 35.48,
-   "off": 253143,
+   "off": 248591,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM northland/northland_2018-2020",
    "npts": 0,
@@ -1521,7 +1453,7 @@
    "nx": 49,
    "ny": 55,
    "base_m": 69.22,
-   "off": 256198,
+   "off": 251646,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM northland/northland_2018-2020",
    "npts": 0,
@@ -1543,7 +1475,7 @@
    "nx": 51,
    "ny": 33,
    "base_m": 63.91,
-   "off": 258893,
+   "off": 254341,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM northland/northland_2018-2020",
    "npts": 0,
@@ -1567,7 +1499,7 @@
    "nx": 51,
    "ny": 33,
    "base_m": 67.32,
-   "off": 260576,
+   "off": 256024,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM northland/northland_2018-2020",
    "npts": 0,
@@ -1590,7 +1522,7 @@
    "nx": 61,
    "ny": 35,
    "base_m": 70.21,
-   "off": 262259,
+   "off": 257707,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM northland/northland_2018-2020",
    "npts": 0,
@@ -1612,7 +1544,7 @@
    "nx": 41,
    "ny": 37,
    "base_m": 32.31,
-   "off": 264394,
+   "off": 259842,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM northland/northland_2018-2020",
    "npts": 0,
@@ -1635,7 +1567,7 @@
    "nx": 87,
    "ny": 27,
    "base_m": 67.33,
-   "off": 265911,
+   "off": 261359,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM northland/northland_2018-2020",
    "npts": 0,
@@ -1657,7 +1589,7 @@
    "nx": 37,
    "ny": 51,
    "base_m": 41.14,
-   "off": 268260,
+   "off": 263708,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM northland/northland_2018-2020",
    "npts": 0,
@@ -1682,7 +1614,7 @@
    "nx": 77,
    "ny": 21,
    "base_m": 64.8,
-   "off": 270147,
+   "off": 265595,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM northland/northland_2018-2020",
    "npts": 0,
@@ -1704,7 +1636,7 @@
    "nx": 47,
    "ny": 51,
    "base_m": 67.02,
-   "off": 271764,
+   "off": 267212,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM northland/northland_2018-2020",
    "npts": 0,
@@ -1727,7 +1659,7 @@
    "nx": 47,
    "ny": 31,
    "base_m": 63.45,
-   "off": 274161,
+   "off": 269609,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM northland/northland_2018-2020",
    "npts": 0,
@@ -1750,7 +1682,7 @@
    "nx": 51,
    "ny": 27,
    "base_m": 36.32,
-   "off": 275618,
+   "off": 271066,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM northland/northland_2018-2020",
    "npts": 0,
@@ -1772,7 +1704,7 @@
    "nx": 35,
    "ny": 73,
    "base_m": 70.27,
-   "off": 276995,
+   "off": 272443,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM northland/northland_2018-2020",
    "npts": 0,
@@ -1794,7 +1726,7 @@
    "nx": 89,
    "ny": 121,
    "base_m": 34.39,
-   "off": 279550,
+   "off": 274998,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM northland/northland_2018-2020",
    "npts": 0,
@@ -1817,7 +1749,7 @@
    "nx": 41,
    "ny": 121,
    "base_m": 45.52,
-   "off": 290319,
+   "off": 285767,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM northland/northland_2018-2020",
    "npts": 0,
@@ -1839,7 +1771,7 @@
    "nx": 67,
    "ny": 49,
    "base_m": 32.35,
-   "off": 295280,
+   "off": 290728,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM northland/northland_2018-2020",
    "npts": 0,
@@ -1862,7 +1794,7 @@
    "nx": 25,
    "ny": 51,
    "base_m": 43.59,
-   "off": 298563,
+   "off": 294011,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM northland/northland_2018-2020",
    "npts": 0,
@@ -1886,7 +1818,7 @@
    "nx": 35,
    "ny": 45,
    "base_m": 63.66,
-   "off": 299838,
+   "off": 295286,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM northland/northland_2018-2020",
    "npts": 0,
@@ -1909,7 +1841,7 @@
    "nx": 25,
    "ny": 31,
    "base_m": 63.11,
-   "off": 301413,
+   "off": 296861,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM northland/northland_2018-2020",
    "npts": 0,
@@ -1932,7 +1864,7 @@
    "nx": 43,
    "ny": 21,
    "base_m": 63.91,
-   "off": 302188,
+   "off": 297636,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM northland/northland_2018-2020",
    "npts": 0,
@@ -1955,7 +1887,7 @@
    "nx": 37,
    "ny": 29,
    "base_m": 67.06,
-   "off": 303091,
+   "off": 298539,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM northland/northland_2018-2020",
    "npts": 0,
@@ -1978,7 +1910,7 @@
    "nx": 21,
    "ny": 43,
    "base_m": 66.6,
-   "off": 304164,
+   "off": 299612,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM northland/northland_2018-2020",
    "npts": 0,
@@ -2002,7 +1934,7 @@
    "nx": 21,
    "ny": 37,
    "base_m": 70.6,
-   "off": 305067,
+   "off": 300515,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM northland/northland_2018-2020",
    "npts": 0,
@@ -2026,7 +1958,7 @@
    "nx": 35,
    "ny": 21,
    "base_m": 64.36,
-   "off": 305844,
+   "off": 301292,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM northland/northland_2018-2020",
    "npts": 0,
@@ -2049,7 +1981,7 @@
    "nx": 21,
    "ny": 31,
    "base_m": 37.08,
-   "off": 306579,
+   "off": 302027,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM northland/northland_2018-2020",
    "npts": 0,
@@ -2073,7 +2005,7 @@
    "nx": 21,
    "ny": 29,
    "base_m": 54.19,
-   "off": 307230,
+   "off": 302678,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM northland/northland_2018-2020",
    "npts": 0,
@@ -2095,7 +2027,7 @@
    "nx": 29,
    "ny": 23,
    "base_m": 51.02,
-   "off": 307839,
+   "off": 303287,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM northland/northland_2018-2020",
    "npts": 0,
@@ -2118,7 +2050,7 @@
    "nx": 21,
    "ny": 21,
    "base_m": 35.57,
-   "off": 308506,
+   "off": 303954,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM northland/northland_2018-2020",
    "npts": 0,
@@ -2135,8 +2067,8 @@
  "encoding_note": "stored Int16 r[j,i] = q[j,i] - q[j,i-1] - q[j-1,i] + q[j-1,i-1] (missing neighbours = 0); decode = prefix sum along rows then down columns; a green with enc=raw stores q directly",
  "kinds": "each entry's 'kind' = green|bunker|slope|mound; 'i' = index into features.<kind> (bunker/green) or a running index",
  "summary": {
-  "patches": 91,
-  "plain_bytes": 650153,
-  "gz_bytes": 101491
+  "patches": 88,
+  "plain_bytes": 640018,
+  "gz_bytes": 100040
  }
 }

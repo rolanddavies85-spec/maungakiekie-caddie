@@ -1020,28 +1020,6 @@
   {
    "i": 44,
    "holes": [
-    5
-   ],
-   "x0": -424.0,
-   "y0": 84.0,
-   "nx": 32,
-   "ny": 31,
-   "base_m": 404.16,
-   "off": 54537,
-   "source": "lidar_1m_dem",
-   "dataset": "LINZ 1 m DEM otago/queenstown_2021",
-   "npts": 0,
-   "density": 0.0,
-   "max_slope_pct": 11.24,
-   "mean_slope_pct": 7.97,
-   "p90_slope_pct": 9.69,
-   "relief_m": 0.41,
-   "fallback_reason": "1 m COG DEM only (single-pass build)",
-   "kind": "bunker"
-  },
-  {
-   "i": 45,
-   "holes": [
     5,
     6
    ],
@@ -1050,7 +1028,7 @@
    "nx": 44,
    "ny": 33,
    "base_m": 404.82,
-   "off": 55529,
+   "off": 54537,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -1063,7 +1041,7 @@
    "kind": "bunker"
   },
   {
-   "i": 46,
+   "i": 45,
    "holes": [
     4,
     10,
@@ -1074,7 +1052,7 @@
    "nx": 51,
    "ny": 44,
    "base_m": 400.82,
-   "off": 56981,
+   "off": 55989,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -1087,7 +1065,7 @@
    "kind": "bunker"
   },
   {
-   "i": 47,
+   "i": 46,
    "holes": [
     5,
     6
@@ -1097,7 +1075,7 @@
    "nx": 64,
    "ny": 43,
    "base_m": 404.62,
-   "off": 59225,
+   "off": 58233,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -1110,7 +1088,7 @@
    "kind": "bunker"
   },
   {
-   "i": 48,
+   "i": 47,
    "holes": [
     5
    ],
@@ -1119,7 +1097,7 @@
    "nx": 50,
    "ny": 61,
    "base_m": 403.71,
-   "off": 61977,
+   "off": 60985,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -1132,7 +1110,7 @@
    "kind": "bunker"
   },
   {
-   "i": 49,
+   "i": 48,
    "holes": [
     2
    ],
@@ -1141,7 +1119,7 @@
    "nx": 25,
    "ny": 24,
    "base_m": 405.77,
-   "off": 65027,
+   "off": 64035,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -1154,14 +1132,14 @@
    "kind": "bunker"
   },
   {
-   "i": 50,
+   "i": 49,
    "holes": [],
    "x0": 42.5,
    "y0": -222.0,
    "nx": 30,
    "ny": 30,
    "base_m": 401.9,
-   "off": 65627,
+   "off": 64635,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -1174,7 +1152,7 @@
    "kind": "bunker"
   },
   {
-   "i": 51,
+   "i": 50,
    "holes": [
     2,
     3
@@ -1184,7 +1162,7 @@
    "nx": 31,
    "ny": 29,
    "base_m": 404.03,
-   "off": 66527,
+   "off": 65535,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -1197,7 +1175,7 @@
    "kind": "bunker"
   },
   {
-   "i": 52,
+   "i": 51,
    "holes": [
     2,
     3
@@ -1207,7 +1185,7 @@
    "nx": 30,
    "ny": 28,
    "base_m": 404.48,
-   "off": 67426,
+   "off": 66434,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -1220,7 +1198,7 @@
    "kind": "bunker"
   },
   {
-   "i": 53,
+   "i": 52,
    "holes": [
     1
    ],
@@ -1229,7 +1207,7 @@
    "nx": 31,
    "ny": 26,
    "base_m": 407.13,
-   "off": 68266,
+   "off": 67274,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -1242,7 +1220,7 @@
    "kind": "bunker"
   },
   {
-   "i": 54,
+   "i": 53,
    "holes": [
     13
    ],
@@ -1251,7 +1229,7 @@
    "nx": 37,
    "ny": 39,
    "base_m": 401.9,
-   "off": 69072,
+   "off": 68080,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -1264,14 +1242,14 @@
    "kind": "bunker"
   },
   {
-   "i": 55,
+   "i": 54,
    "holes": [],
    "x0": 160.5,
    "y0": -312.0,
    "nx": 31,
    "ny": 25,
    "base_m": 405.81,
-   "off": 70515,
+   "off": 69523,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -1284,7 +1262,7 @@
    "kind": "bunker"
   },
   {
-   "i": 56,
+   "i": 55,
    "holes": [
     2
    ],
@@ -1293,7 +1271,7 @@
    "nx": 36,
    "ny": 35,
    "base_m": 404.35,
-   "off": 71290,
+   "off": 70298,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -1306,7 +1284,7 @@
    "kind": "bunker"
   },
   {
-   "i": 57,
+   "i": 56,
    "holes": [
     2
    ],
@@ -1315,7 +1293,7 @@
    "nx": 35,
    "ny": 32,
    "base_m": 405.48,
-   "off": 72550,
+   "off": 71558,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -1328,14 +1306,14 @@
    "kind": "bunker"
   },
   {
-   "i": 58,
+   "i": 57,
    "holes": [],
    "x0": 35.0,
    "y0": -196.5,
    "nx": 35,
    "ny": 40,
    "base_m": 400.98,
-   "off": 73670,
+   "off": 72678,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -1348,7 +1326,7 @@
    "kind": "bunker"
   },
   {
-   "i": 59,
+   "i": 58,
    "holes": [
     1,
     2
@@ -1358,7 +1336,7 @@
    "nx": 35,
    "ny": 32,
    "base_m": 409.28,
-   "off": 75070,
+   "off": 74078,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -1371,7 +1349,7 @@
    "kind": "bunker"
   },
   {
-   "i": 60,
+   "i": 59,
    "holes": [
     1
    ],
@@ -1380,7 +1358,7 @@
    "nx": 27,
    "ny": 40,
    "base_m": 406.25,
-   "off": 76190,
+   "off": 75198,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -1393,7 +1371,7 @@
    "kind": "bunker"
   },
   {
-   "i": 61,
+   "i": 60,
    "holes": [
     13
    ],
@@ -1402,7 +1380,7 @@
    "nx": 43,
    "ny": 36,
    "base_m": 404.49,
-   "off": 77270,
+   "off": 76278,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -1415,7 +1393,7 @@
    "kind": "bunker"
   },
   {
-   "i": 62,
+   "i": 61,
    "holes": [
     1,
     13
@@ -1425,7 +1403,7 @@
    "nx": 26,
    "ny": 40,
    "base_m": 406.27,
-   "off": 78818,
+   "off": 77826,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -1438,7 +1416,7 @@
    "kind": "bunker"
   },
   {
-   "i": 63,
+   "i": 62,
    "holes": [
     1
    ],
@@ -1447,7 +1425,7 @@
    "nx": 37,
    "ny": 38,
    "base_m": 406.35,
-   "off": 79858,
+   "off": 78866,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -1460,14 +1438,14 @@
    "kind": "bunker"
   },
   {
-   "i": 64,
+   "i": 63,
    "holes": [],
    "x0": 148.5,
    "y0": -269.0,
    "nx": 58,
    "ny": 47,
    "base_m": 403.79,
-   "off": 81264,
+   "off": 80272,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -1480,14 +1458,14 @@
    "kind": "bunker"
   },
   {
-   "i": 65,
+   "i": 64,
    "holes": [],
    "x0": 60.5,
    "y0": -230.5,
    "nx": 49,
    "ny": 42,
    "base_m": 401.94,
-   "off": 83990,
+   "off": 82998,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -1500,7 +1478,7 @@
    "kind": "bunker"
   },
   {
-   "i": 66,
+   "i": 65,
    "holes": [
     1
    ],
@@ -1509,7 +1487,7 @@
    "nx": 34,
    "ny": 53,
    "base_m": 401.24,
-   "off": 86048,
+   "off": 85056,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -1522,7 +1500,7 @@
    "kind": "bunker"
   },
   {
-   "i": 67,
+   "i": 66,
    "holes": [
     14
    ],
@@ -1531,7 +1509,7 @@
    "nx": 28,
    "ny": 34,
    "base_m": 411.97,
-   "off": 87850,
+   "off": 86858,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -1544,7 +1522,7 @@
    "kind": "bunker"
   },
   {
-   "i": 68,
+   "i": 67,
    "holes": [
     1,
     18
@@ -1554,7 +1532,7 @@
    "nx": 30,
    "ny": 30,
    "base_m": 417.2,
-   "off": 88802,
+   "off": 87810,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -1567,7 +1545,7 @@
    "kind": "bunker"
   },
   {
-   "i": 69,
+   "i": 68,
    "holes": [
     14
    ],
@@ -1576,7 +1554,7 @@
    "nx": 31,
    "ny": 30,
    "base_m": 410.63,
-   "off": 89702,
+   "off": 88710,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -1589,7 +1567,7 @@
    "kind": "bunker"
   },
   {
-   "i": 70,
+   "i": 69,
    "holes": [
     14
    ],
@@ -1598,7 +1576,7 @@
    "nx": 31,
    "ny": 34,
    "base_m": 412.1,
-   "off": 90632,
+   "off": 89640,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -1611,7 +1589,7 @@
    "kind": "bunker"
   },
   {
-   "i": 71,
+   "i": 70,
    "holes": [
     1,
     18
@@ -1621,7 +1599,7 @@
    "nx": 28,
    "ny": 31,
    "base_m": 417.39,
-   "off": 91686,
+   "off": 90694,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -1634,7 +1612,7 @@
    "kind": "bunker"
   },
   {
-   "i": 72,
+   "i": 71,
    "holes": [
     14
    ],
@@ -1643,7 +1621,7 @@
    "nx": 33,
    "ny": 39,
    "base_m": 413.64,
-   "off": 92554,
+   "off": 91562,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -1656,7 +1634,7 @@
    "kind": "bunker"
   },
   {
-   "i": 73,
+   "i": 72,
    "holes": [
     1,
     18
@@ -1666,7 +1644,7 @@
    "nx": 28,
    "ny": 30,
    "base_m": 417.65,
-   "off": 93841,
+   "off": 92849,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -1679,7 +1657,7 @@
    "kind": "bunker"
   },
   {
-   "i": 74,
+   "i": 73,
    "holes": [
     1,
     18
@@ -1689,7 +1667,7 @@
    "nx": 28,
    "ny": 31,
    "base_m": 416.99,
-   "off": 94681,
+   "off": 93689,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -1702,7 +1680,7 @@
    "kind": "bunker"
   },
   {
-   "i": 75,
+   "i": 74,
    "holes": [
     14
    ],
@@ -1711,7 +1689,7 @@
    "nx": 28,
    "ny": 32,
    "base_m": 408.79,
-   "off": 95549,
+   "off": 94557,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -1724,7 +1702,7 @@
    "kind": "bunker"
   },
   {
-   "i": 76,
+   "i": 75,
    "holes": [
     14
    ],
@@ -1733,7 +1711,7 @@
    "nx": 34,
    "ny": 34,
    "base_m": 410.06,
-   "off": 96445,
+   "off": 95453,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -1746,29 +1724,7 @@
    "kind": "bunker"
   },
   {
-   "i": 77,
-   "holes": [
-    18
-   ],
-   "x0": 63.0,
-   "y0": -587.0,
-   "nx": 44,
-   "ny": 27,
-   "base_m": 421.97,
-   "off": 97601,
-   "source": "lidar_1m_dem",
-   "dataset": "LINZ 1 m DEM otago/queenstown_2021",
-   "npts": 0,
-   "density": 0.0,
-   "max_slope_pct": 19.49,
-   "mean_slope_pct": 14.14,
-   "p90_slope_pct": 18.1,
-   "relief_m": 1.27,
-   "fallback_reason": "1 m COG DEM only (single-pass build)",
-   "kind": "bunker"
-  },
-  {
-   "i": 78,
+   "i": 76,
    "holes": [
     18
    ],
@@ -1777,7 +1733,7 @@
    "nx": 55,
    "ny": 36,
    "base_m": 420.92,
-   "off": 98789,
+   "off": 96609,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -1790,7 +1746,7 @@
    "kind": "bunker"
   },
   {
-   "i": 79,
+   "i": 77,
    "holes": [
     18
    ],
@@ -1799,7 +1755,7 @@
    "nx": 75,
    "ny": 80,
    "base_m": 413.4,
-   "off": 100769,
+   "off": 98589,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -1812,7 +1768,7 @@
    "kind": "bunker"
   },
   {
-   "i": 80,
+   "i": 78,
    "holes": [
     15
    ],
@@ -1821,7 +1777,7 @@
    "nx": 35,
    "ny": 31,
    "base_m": 410.67,
-   "off": 106769,
+   "off": 104589,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -1834,7 +1790,7 @@
    "kind": "bunker"
   },
   {
-   "i": 81,
+   "i": 79,
    "holes": [
     15
    ],
@@ -1843,7 +1799,7 @@
    "nx": 25,
    "ny": 27,
    "base_m": 408.28,
-   "off": 107854,
+   "off": 105674,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -1856,7 +1812,7 @@
    "kind": "bunker"
   },
   {
-   "i": 82,
+   "i": 80,
    "holes": [
     15
    ],
@@ -1865,7 +1821,7 @@
    "nx": 25,
    "ny": 34,
    "base_m": 409.28,
-   "off": 108529,
+   "off": 106349,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -1878,7 +1834,7 @@
    "kind": "bunker"
   },
   {
-   "i": 83,
+   "i": 81,
    "holes": [
     15
    ],
@@ -1887,7 +1843,7 @@
    "nx": 30,
    "ny": 30,
    "base_m": 407.58,
-   "off": 109379,
+   "off": 107199,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -1900,7 +1856,7 @@
    "kind": "bunker"
   },
   {
-   "i": 84,
+   "i": 82,
    "holes": [
     15
    ],
@@ -1909,7 +1865,7 @@
    "nx": 28,
    "ny": 37,
    "base_m": 410.2,
-   "off": 110279,
+   "off": 108099,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -1922,7 +1878,7 @@
    "kind": "bunker"
   },
   {
-   "i": 85,
+   "i": 83,
    "holes": [
     17
    ],
@@ -1931,7 +1887,7 @@
    "nx": 38,
    "ny": 30,
    "base_m": 407.18,
-   "off": 111315,
+   "off": 109135,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -1944,7 +1900,7 @@
    "kind": "bunker"
   },
   {
-   "i": 86,
+   "i": 84,
    "holes": [
     15,
     17
@@ -1954,7 +1910,7 @@
    "nx": 40,
    "ny": 30,
    "base_m": 411.13,
-   "off": 112455,
+   "off": 110275,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -1967,7 +1923,7 @@
    "kind": "bunker"
   },
   {
-   "i": 87,
+   "i": 85,
    "holes": [
     15,
     17
@@ -1977,7 +1933,7 @@
    "nx": 38,
    "ny": 30,
    "base_m": 413.22,
-   "off": 113655,
+   "off": 111475,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -1990,7 +1946,7 @@
    "kind": "bunker"
   },
   {
-   "i": 88,
+   "i": 86,
    "holes": [
     17
    ],
@@ -1999,7 +1955,7 @@
    "nx": 40,
    "ny": 33,
    "base_m": 407.09,
-   "off": 114795,
+   "off": 112615,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -2012,7 +1968,7 @@
    "kind": "bunker"
   },
   {
-   "i": 89,
+   "i": 87,
    "holes": [
     15
    ],
@@ -2021,7 +1977,7 @@
    "nx": 31,
    "ny": 43,
    "base_m": 407.98,
-   "off": 116115,
+   "off": 113935,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -2034,7 +1990,7 @@
    "kind": "bunker"
   },
   {
-   "i": 90,
+   "i": 88,
    "holes": [
     15
    ],
@@ -2043,7 +1999,7 @@
    "nx": 52,
    "ny": 44,
    "base_m": 406.46,
-   "off": 117448,
+   "off": 115268,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -2056,7 +2012,7 @@
    "kind": "bunker"
   },
   {
-   "i": 91,
+   "i": 89,
    "holes": [
     15
    ],
@@ -2065,7 +2021,7 @@
    "nx": 44,
    "ny": 41,
    "base_m": 409.55,
-   "off": 119736,
+   "off": 117556,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -2078,7 +2034,7 @@
    "kind": "bunker"
   },
   {
-   "i": 92,
+   "i": 90,
    "holes": [
     15,
     17
@@ -2088,7 +2044,7 @@
    "nx": 125,
    "ny": 114,
    "base_m": 403.64,
-   "off": 121540,
+   "off": 119360,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -2101,7 +2057,7 @@
    "kind": "bunker"
   },
   {
-   "i": 93,
+   "i": 91,
    "holes": [
     15,
     17
@@ -2111,7 +2067,7 @@
    "nx": 96,
    "ny": 45,
    "base_m": 411.83,
-   "off": 135790,
+   "off": 133610,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -2124,7 +2080,7 @@
    "kind": "bunker"
   },
   {
-   "i": 94,
+   "i": 92,
    "holes": [
     15,
     17
@@ -2134,7 +2090,7 @@
    "nx": 73,
    "ny": 48,
    "base_m": 411.94,
-   "off": 140110,
+   "off": 137930,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -2147,7 +2103,7 @@
    "kind": "bunker"
   },
   {
-   "i": 95,
+   "i": 93,
    "holes": [
     15,
     17,
@@ -2158,7 +2114,7 @@
    "nx": 90,
    "ny": 45,
    "base_m": 415.49,
-   "off": 143614,
+   "off": 141434,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -2171,14 +2127,14 @@
    "kind": "bunker"
   },
   {
-   "i": 96,
+   "i": 94,
    "holes": [],
    "x0": -1207.5,
    "y0": 713.5,
    "nx": 31,
    "ny": 30,
    "base_m": 405.23,
-   "off": 147664,
+   "off": 145484,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -2191,14 +2147,14 @@
    "kind": "bunker"
   },
   {
-   "i": 97,
+   "i": 95,
    "holes": [],
    "x0": -774.0,
    "y0": 835.5,
    "nx": 29,
    "ny": 36,
    "base_m": 408.23,
-   "off": 148594,
+   "off": 146414,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -2211,14 +2167,14 @@
    "kind": "bunker"
   },
   {
-   "i": 98,
+   "i": 96,
    "holes": [],
    "x0": -1209.5,
    "y0": 727.5,
    "nx": 31,
    "ny": 29,
    "base_m": 405.24,
-   "off": 149638,
+   "off": 147458,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -2231,14 +2187,14 @@
    "kind": "bunker"
   },
   {
-   "i": 99,
+   "i": 97,
    "holes": [],
    "x0": -1189.5,
    "y0": 749.0,
    "nx": 38,
    "ny": 28,
    "base_m": 405.29,
-   "off": 150537,
+   "off": 148357,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -2251,14 +2207,14 @@
    "kind": "bunker"
   },
   {
-   "i": 100,
+   "i": 98,
    "holes": [],
    "x0": -1312.5,
    "y0": 699.5,
    "nx": 27,
    "ny": 38,
    "base_m": 405.23,
-   "off": 151601,
+   "off": 149421,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -2271,14 +2227,54 @@
    "kind": "bunker"
   },
   {
-   "i": 101,
+   "i": 99,
    "holes": [],
    "x0": -904.0,
    "y0": 874.0,
    "nx": 28,
    "ny": 29,
    "base_m": 408.23,
-   "off": 152627,
+   "off": 150447,
+   "source": "lidar_1m_dem",
+   "dataset": "LINZ 1 m DEM otago/queenstown_2021",
+   "npts": 0,
+   "density": 0.0,
+   "max_slope_pct": 0.0,
+   "mean_slope_pct": 0.0,
+   "p90_slope_pct": 0.0,
+   "relief_m": 0.0,
+   "fallback_reason": "1 m COG DEM only (single-pass build)",
+   "kind": "bunker"
+  },
+  {
+   "i": 100,
+   "holes": [],
+   "x0": -1136.0,
+   "y0": 603.0,
+   "nx": 46,
+   "ny": 37,
+   "base_m": 412.12,
+   "off": 151259,
+   "source": "lidar_1m_dem",
+   "dataset": "LINZ 1 m DEM otago/queenstown_2021",
+   "npts": 0,
+   "density": 0.0,
+   "max_slope_pct": 8.69,
+   "mean_slope_pct": 1.63,
+   "p90_slope_pct": 5.45,
+   "relief_m": 0.16,
+   "fallback_reason": "1 m COG DEM only (single-pass build)",
+   "kind": "bunker"
+  },
+  {
+   "i": 101,
+   "holes": [],
+   "x0": -1000.0,
+   "y0": 855.5,
+   "nx": 37,
+   "ny": 31,
+   "base_m": 408.23,
+   "off": 152961,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -2293,32 +2289,32 @@
   {
    "i": 102,
    "holes": [],
-   "x0": -1136.0,
-   "y0": 603.0,
-   "nx": 46,
-   "ny": 37,
-   "base_m": 412.12,
-   "off": 153439,
+   "x0": -934.5,
+   "y0": 862.0,
+   "nx": 31,
+   "ny": 36,
+   "base_m": 408.23,
+   "off": 154108,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
    "density": 0.0,
-   "max_slope_pct": 8.69,
-   "mean_slope_pct": 1.63,
-   "p90_slope_pct": 5.45,
-   "relief_m": 0.16,
+   "max_slope_pct": 0.0,
+   "mean_slope_pct": 0.0,
+   "p90_slope_pct": 0.0,
+   "relief_m": 0.0,
    "fallback_reason": "1 m COG DEM only (single-pass build)",
    "kind": "bunker"
   },
   {
    "i": 103,
    "holes": [],
-   "x0": -1000.0,
-   "y0": 855.5,
-   "nx": 37,
-   "ny": 31,
+   "x0": -928.0,
+   "y0": 893.5,
+   "nx": 36,
+   "ny": 41,
    "base_m": 408.23,
-   "off": 155141,
+   "off": 155224,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -2333,32 +2329,32 @@
   {
    "i": 104,
    "holes": [],
-   "x0": -934.5,
-   "y0": 862.0,
-   "nx": 31,
-   "ny": 36,
-   "base_m": 408.23,
-   "off": 156288,
+   "x0": -1136.0,
+   "y0": 635.0,
+   "nx": 48,
+   "ny": 31,
+   "base_m": 411.18,
+   "off": 156700,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
    "density": 0.0,
-   "max_slope_pct": 0.0,
-   "mean_slope_pct": 0.0,
-   "p90_slope_pct": 0.0,
-   "relief_m": 0.0,
+   "max_slope_pct": 19.27,
+   "mean_slope_pct": 6.58,
+   "p90_slope_pct": 18.64,
+   "relief_m": 0.37,
    "fallback_reason": "1 m COG DEM only (single-pass build)",
    "kind": "bunker"
   },
   {
    "i": 105,
    "holes": [],
-   "x0": -928.0,
-   "y0": 893.5,
-   "nx": 36,
-   "ny": 41,
+   "x0": -750.5,
+   "y0": 852.5,
+   "nx": 52,
+   "ny": 50,
    "base_m": 408.23,
-   "off": 157404,
+   "off": 158188,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -2373,52 +2369,12 @@
   {
    "i": 106,
    "holes": [],
-   "x0": -1136.0,
-   "y0": 635.0,
-   "nx": 48,
-   "ny": 31,
-   "base_m": 411.18,
-   "off": 158880,
-   "source": "lidar_1m_dem",
-   "dataset": "LINZ 1 m DEM otago/queenstown_2021",
-   "npts": 0,
-   "density": 0.0,
-   "max_slope_pct": 19.27,
-   "mean_slope_pct": 6.58,
-   "p90_slope_pct": 18.64,
-   "relief_m": 0.37,
-   "fallback_reason": "1 m COG DEM only (single-pass build)",
-   "kind": "bunker"
-  },
-  {
-   "i": 107,
-   "holes": [],
-   "x0": -750.5,
-   "y0": 852.5,
-   "nx": 52,
-   "ny": 50,
-   "base_m": 408.23,
-   "off": 160368,
-   "source": "lidar_1m_dem",
-   "dataset": "LINZ 1 m DEM otago/queenstown_2021",
-   "npts": 0,
-   "density": 0.0,
-   "max_slope_pct": 0.0,
-   "mean_slope_pct": 0.0,
-   "p90_slope_pct": 0.0,
-   "relief_m": 0.0,
-   "fallback_reason": "1 m COG DEM only (single-pass build)",
-   "kind": "bunker"
-  },
-  {
-   "i": 108,
-   "holes": [],
    "x0": -1338.5,
    "y0": 799.5,
    "nx": 52,
    "ny": 32,
    "base_m": 406.79,
-   "off": 162968,
+   "off": 160788,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -2431,54 +2387,14 @@
    "kind": "bunker"
   },
   {
-   "i": 109,
-   "holes": [],
-   "x0": -1398.5,
-   "y0": 483.0,
-   "nx": 33,
-   "ny": 34,
-   "base_m": 417.54,
-   "off": 164632,
-   "source": "lidar_1m_dem",
-   "dataset": "LINZ 1 m DEM otago/queenstown_2021",
-   "npts": 0,
-   "density": 0.0,
-   "max_slope_pct": 3.25,
-   "mean_slope_pct": 1.13,
-   "p90_slope_pct": 2.26,
-   "relief_m": 0.07,
-   "fallback_reason": "1 m COG DEM only (single-pass build)",
-   "kind": "bunker"
-  },
-  {
-   "i": 110,
-   "holes": [],
-   "x0": -1227.0,
-   "y0": 484.5,
-   "nx": 36,
-   "ny": 25,
-   "base_m": 417.54,
-   "off": 165754,
-   "source": "lidar_1m_dem",
-   "dataset": "LINZ 1 m DEM otago/queenstown_2021",
-   "npts": 0,
-   "density": 0.0,
-   "max_slope_pct": 2.44,
-   "mean_slope_pct": 0.95,
-   "p90_slope_pct": 2.26,
-   "relief_m": 0.03,
-   "fallback_reason": "1 m COG DEM only (single-pass build)",
-   "kind": "bunker"
-  },
-  {
-   "i": 111,
+   "i": 107,
    "holes": [],
    "x0": -1420.5,
    "y0": 466.5,
    "nx": 28,
    "ny": 24,
    "base_m": 416.41,
-   "off": 166654,
+   "off": 162452,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -2491,14 +2407,14 @@
    "kind": "bunker"
   },
   {
-   "i": 112,
+   "i": 108,
    "holes": [],
    "x0": -1206.0,
    "y0": 495.5,
    "nx": 33,
    "ny": 36,
    "base_m": 417.18,
-   "off": 167326,
+   "off": 163124,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -2511,14 +2427,14 @@
    "kind": "bunker"
   },
   {
-   "i": 113,
+   "i": 109,
    "holes": [],
    "x0": -1484.5,
    "y0": 498.0,
    "nx": 42,
    "ny": 32,
    "base_m": 417.09,
-   "off": 168514,
+   "off": 164312,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -2531,14 +2447,14 @@
    "kind": "bunker"
   },
   {
-   "i": 114,
+   "i": 110,
    "holes": [],
    "x0": -1230.5,
    "y0": 762.5,
    "nx": 26,
    "ny": 25,
    "base_m": 405.29,
-   "off": 169858,
+   "off": 165656,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -2551,14 +2467,14 @@
    "kind": "bunker"
   },
   {
-   "i": 115,
+   "i": 111,
    "holes": [],
    "x0": -1541.0,
    "y0": -64.0,
    "nx": 32,
    "ny": 45,
    "base_m": 409.4,
-   "off": 170508,
+   "off": 166306,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -2571,14 +2487,14 @@
    "kind": "bunker"
   },
   {
-   "i": 116,
+   "i": 112,
    "holes": [],
    "x0": -1258.5,
    "y0": 394.0,
    "nx": 33,
    "ny": 36,
    "base_m": 408.42,
-   "off": 171948,
+   "off": 167746,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -2591,14 +2507,14 @@
    "kind": "bunker"
   },
   {
-   "i": 117,
+   "i": 113,
    "holes": [],
    "x0": -1413.5,
    "y0": 385.0,
    "nx": 41,
    "ny": 42,
    "base_m": 408.0,
-   "off": 173136,
+   "off": 168934,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -2611,14 +2527,14 @@
    "kind": "bunker"
   },
   {
-   "i": 118,
+   "i": 114,
    "holes": [],
    "x0": -1481.5,
    "y0": 393.0,
    "nx": 45,
    "ny": 44,
    "base_m": 408.36,
-   "off": 174858,
+   "off": 170656,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -2631,14 +2547,14 @@
    "kind": "bunker"
   },
   {
-   "i": 119,
+   "i": 115,
    "holes": [],
    "x0": -1505.0,
    "y0": 354.5,
    "nx": 40,
    "ny": 44,
    "base_m": 407.19,
-   "off": 176838,
+   "off": 172636,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -2651,14 +2567,14 @@
    "kind": "bunker"
   },
   {
-   "i": 120,
+   "i": 116,
    "holes": [],
    "x0": -1303.5,
    "y0": 427.5,
    "nx": 35,
    "ny": 40,
    "base_m": 411.68,
-   "off": 178598,
+   "off": 174396,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -2671,14 +2587,14 @@
    "kind": "bunker"
   },
   {
-   "i": 121,
+   "i": 117,
    "holes": [],
    "x0": -1375.0,
    "y0": 425.0,
    "nx": 47,
    "ny": 39,
    "base_m": 409.3,
-   "off": 179998,
+   "off": 175796,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -2691,14 +2607,14 @@
    "kind": "bunker"
   },
   {
-   "i": 122,
+   "i": 118,
    "holes": [],
    "x0": -1350.0,
    "y0": 425.0,
    "nx": 51,
    "ny": 41,
    "base_m": 409.3,
-   "off": 181831,
+   "off": 177629,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -2711,14 +2627,14 @@
    "kind": "bunker"
   },
   {
-   "i": 123,
+   "i": 119,
    "holes": [],
    "x0": -943.5,
    "y0": 275.5,
    "nx": 34,
    "ny": 32,
    "base_m": 408.67,
-   "off": 183922,
+   "off": 179720,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -2731,34 +2647,14 @@
    "kind": "bunker"
   },
   {
-   "i": 124,
-   "holes": [],
-   "x0": -748.0,
-   "y0": 483.5,
-   "nx": 29,
-   "ny": 33,
-   "base_m": 417.54,
-   "off": 185010,
-   "source": "lidar_1m_dem",
-   "dataset": "LINZ 1 m DEM otago/queenstown_2021",
-   "npts": 0,
-   "density": 0.0,
-   "max_slope_pct": 2.44,
-   "mean_slope_pct": 1.18,
-   "p90_slope_pct": 2.26,
-   "relief_m": 0.07,
-   "fallback_reason": "1 m COG DEM only (single-pass build)",
-   "kind": "bunker"
-  },
-  {
-   "i": 125,
+   "i": 120,
    "holes": [],
    "x0": -738.0,
    "y0": 498.0,
    "nx": 33,
    "ny": 35,
    "base_m": 416.84,
-   "off": 185967,
+   "off": 180808,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -2771,14 +2667,14 @@
    "kind": "bunker"
   },
   {
-   "i": 126,
+   "i": 121,
    "holes": [],
    "x0": -961.5,
    "y0": 408.0,
    "nx": 31,
    "ny": 36,
    "base_m": 408.77,
-   "off": 187122,
+   "off": 181963,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -2791,14 +2687,14 @@
    "kind": "bunker"
   },
   {
-   "i": 127,
+   "i": 122,
    "holes": [],
    "x0": -739.5,
    "y0": 706.0,
    "nx": 29,
    "ny": 37,
    "base_m": 405.23,
-   "off": 188238,
+   "off": 183079,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -2811,14 +2707,14 @@
    "kind": "bunker"
   },
   {
-   "i": 128,
+   "i": 123,
    "holes": [],
    "x0": -761.5,
    "y0": 729.5,
    "nx": 36,
    "ny": 28,
    "base_m": 405.21,
-   "off": 189311,
+   "off": 184152,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -2831,14 +2727,14 @@
    "kind": "bunker"
   },
   {
-   "i": 129,
+   "i": 124,
    "holes": [],
    "x0": -910.0,
    "y0": 347.0,
    "nx": 28,
    "ny": 34,
    "base_m": 407.15,
-   "off": 190319,
+   "off": 185160,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -2851,14 +2747,14 @@
    "kind": "bunker"
   },
   {
-   "i": 130,
+   "i": 125,
    "holes": [],
    "x0": -1094.5,
    "y0": 356.0,
    "nx": 42,
    "ny": 39,
    "base_m": 407.33,
-   "off": 191271,
+   "off": 186112,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -2871,14 +2767,14 @@
    "kind": "bunker"
   },
   {
-   "i": 131,
+   "i": 126,
    "holes": [],
    "x0": -920.0,
    "y0": 331.5,
    "nx": 28,
    "ny": 38,
    "base_m": 407.15,
-   "off": 192909,
+   "off": 187750,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -2891,14 +2787,14 @@
    "kind": "bunker"
   },
   {
-   "i": 132,
+   "i": 127,
    "holes": [],
    "x0": -1003.0,
    "y0": 247.5,
    "nx": 46,
    "ny": 41,
    "base_m": 409.3,
-   "off": 193973,
+   "off": 188814,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -2911,14 +2807,14 @@
    "kind": "bunker"
   },
   {
-   "i": 133,
+   "i": 128,
    "holes": [],
    "x0": -701.5,
    "y0": 585.5,
    "nx": 35,
    "ny": 39,
    "base_m": 412.74,
-   "off": 195859,
+   "off": 190700,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -2931,14 +2827,14 @@
    "kind": "bunker"
   },
   {
-   "i": 134,
+   "i": 129,
    "holes": [],
    "x0": -926.5,
    "y0": 460.0,
    "nx": 30,
    "ny": 35,
    "base_m": 415.29,
-   "off": 197224,
+   "off": 192065,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -2951,14 +2847,14 @@
    "kind": "bunker"
   },
   {
-   "i": 135,
+   "i": 130,
    "holes": [],
    "x0": -732.0,
    "y0": 467.0,
    "nx": 45,
    "ny": 36,
    "base_m": 416.5,
-   "off": 198274,
+   "off": 193115,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -2971,14 +2867,14 @@
    "kind": "bunker"
   },
   {
-   "i": 136,
+   "i": 131,
    "holes": [],
    "x0": -954.5,
    "y0": 554.0,
    "nx": 32,
    "ny": 32,
    "base_m": 415.26,
-   "off": 199894,
+   "off": 194735,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -2991,14 +2887,14 @@
    "kind": "bunker"
   },
   {
-   "i": 137,
+   "i": 132,
    "holes": [],
    "x0": -830.5,
    "y0": 344.5,
    "nx": 40,
    "ny": 31,
    "base_m": 407.15,
-   "off": 200918,
+   "off": 195759,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -3011,14 +2907,14 @@
    "kind": "bunker"
   },
   {
-   "i": 138,
+   "i": 133,
    "holes": [],
    "x0": -784.0,
    "y0": 704.5,
    "nx": 35,
    "ny": 52,
    "base_m": 405.23,
-   "off": 202158,
+   "off": 196999,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -3031,14 +2927,14 @@
    "kind": "bunker"
   },
   {
-   "i": 139,
+   "i": 134,
    "holes": [],
    "x0": -976.0,
    "y0": 443.5,
    "nx": 34,
    "ny": 34,
    "base_m": 412.52,
-   "off": 203978,
+   "off": 198819,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -3051,14 +2947,14 @@
    "kind": "bunker"
   },
   {
-   "i": 140,
+   "i": 135,
    "holes": [],
    "x0": -1012.5,
    "y0": 390.0,
    "nx": 50,
    "ny": 41,
    "base_m": 408.18,
-   "off": 205134,
+   "off": 199975,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -3071,14 +2967,14 @@
    "kind": "bunker"
   },
   {
-   "i": 141,
+   "i": 136,
    "holes": [],
    "x0": -859.0,
    "y0": 595.0,
    "nx": 36,
    "ny": 33,
    "base_m": 412.69,
-   "off": 207184,
+   "off": 202025,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -3091,14 +2987,14 @@
    "kind": "bunker"
   },
   {
-   "i": 142,
+   "i": 137,
    "holes": [],
    "x0": -866.5,
    "y0": 388.5,
    "nx": 32,
    "ny": 48,
    "base_m": 408.11,
-   "off": 208372,
+   "off": 203213,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -3111,14 +3007,14 @@
    "kind": "bunker"
   },
   {
-   "i": 143,
+   "i": 138,
    "holes": [],
    "x0": -765.0,
    "y0": 687.0,
    "nx": 51,
    "ny": 34,
    "base_m": 405.84,
-   "off": 209908,
+   "off": 204749,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -3131,14 +3027,14 @@
    "kind": "bunker"
   },
   {
-   "i": 144,
+   "i": 139,
    "holes": [],
    "x0": -818.0,
    "y0": 454.0,
    "nx": 52,
    "ny": 33,
    "base_m": 413.63,
-   "off": 211642,
+   "off": 206483,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -3151,34 +3047,14 @@
    "kind": "bunker"
   },
   {
-   "i": 145,
-   "holes": [],
-   "x0": -976.0,
-   "y0": 541.0,
-   "nx": 39,
-   "ny": 29,
-   "base_m": 415.45,
-   "off": 213358,
-   "source": "lidar_1m_dem",
-   "dataset": "LINZ 1 m DEM otago/queenstown_2021",
-   "npts": 0,
-   "density": 0.0,
-   "max_slope_pct": 4.54,
-   "mean_slope_pct": 2.07,
-   "p90_slope_pct": 4.22,
-   "relief_m": 0.18,
-   "fallback_reason": "1 m COG DEM only (single-pass build)",
-   "kind": "bunker"
-  },
-  {
-   "i": 146,
+   "i": 140,
    "holes": [],
    "x0": -1077.0,
    "y0": 368.0,
    "nx": 56,
    "ny": 34,
    "base_m": 407.86,
-   "off": 214489,
+   "off": 208199,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -3191,14 +3067,14 @@
    "kind": "bunker"
   },
   {
-   "i": 147,
+   "i": 141,
    "holes": [],
    "x0": -891.5,
    "y0": 302.5,
    "nx": 60,
    "ny": 46,
    "base_m": 407.17,
-   "off": 216393,
+   "off": 210103,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -3211,14 +3087,14 @@
    "kind": "bunker"
   },
   {
-   "i": 148,
+   "i": 142,
    "holes": [],
    "x0": -1060.0,
    "y0": 115.5,
    "nx": 31,
    "ny": 29,
    "base_m": 407.75,
-   "off": 219153,
+   "off": 212863,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -3231,14 +3107,14 @@
    "kind": "bunker"
   },
   {
-   "i": 149,
+   "i": 143,
    "holes": [],
    "x0": -1042.5,
    "y0": 2.5,
    "nx": 28,
    "ny": 29,
    "base_m": 414.13,
-   "off": 220052,
+   "off": 213762,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -3251,14 +3127,14 @@
    "kind": "bunker"
   },
   {
-   "i": 150,
+   "i": 144,
    "holes": [],
    "x0": -1060.0,
    "y0": 87.5,
    "nx": 31,
    "ny": 33,
    "base_m": 407.57,
-   "off": 220864,
+   "off": 214574,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -3271,14 +3147,14 @@
    "kind": "bunker"
   },
   {
-   "i": 151,
+   "i": 145,
    "holes": [],
    "x0": -1035.5,
    "y0": 86.5,
    "nx": 37,
    "ny": 37,
    "base_m": 407.55,
-   "off": 221887,
+   "off": 215597,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -3291,14 +3167,14 @@
    "kind": "bunker"
   },
   {
-   "i": 152,
+   "i": 146,
    "holes": [],
    "x0": -1098.5,
    "y0": 98.0,
    "nx": 38,
    "ny": 30,
    "base_m": 407.55,
-   "off": 223256,
+   "off": 216966,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -3311,14 +3187,14 @@
    "kind": "bunker"
   },
   {
-   "i": 153,
+   "i": 147,
    "holes": [],
    "x0": -1101.5,
    "y0": 117.0,
    "nx": 39,
    "ny": 32,
    "base_m": 407.79,
-   "off": 224396,
+   "off": 218106,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -3331,14 +3207,14 @@
    "kind": "bunker"
   },
   {
-   "i": 154,
+   "i": 148,
    "holes": [],
    "x0": -986.5,
    "y0": 5.5,
    "nx": 32,
    "ny": 30,
    "base_m": 413.07,
-   "off": 225644,
+   "off": 219354,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -3351,14 +3227,14 @@
    "kind": "bunker"
   },
   {
-   "i": 155,
+   "i": 149,
    "holes": [],
    "x0": -911.0,
    "y0": 73.0,
    "nx": 42,
    "ny": 39,
    "base_m": 410.13,
-   "off": 226604,
+   "off": 220314,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -3371,14 +3247,14 @@
    "kind": "bunker"
   },
   {
-   "i": 156,
+   "i": 150,
    "holes": [],
    "x0": -844.0,
    "y0": -5.0,
    "nx": 34,
    "ny": 35,
    "base_m": 414.07,
-   "off": 228242,
+   "off": 221952,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -3391,14 +3267,14 @@
    "kind": "bunker"
   },
   {
-   "i": 157,
+   "i": 151,
    "holes": [],
    "x0": -1039.0,
    "y0": 21.5,
    "nx": 43,
    "ny": 37,
    "base_m": 410.66,
-   "off": 229432,
+   "off": 223142,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -3411,14 +3287,14 @@
    "kind": "bunker"
   },
   {
-   "i": 158,
+   "i": 152,
    "holes": [],
    "x0": -1094.5,
    "y0": 2.0,
    "nx": 30,
    "ny": 37,
    "base_m": 413.07,
-   "off": 231023,
+   "off": 224733,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -3431,14 +3307,14 @@
    "kind": "bunker"
   },
   {
-   "i": 159,
+   "i": 153,
    "holes": [],
    "x0": -798.0,
    "y0": 37.5,
    "nx": 30,
    "ny": 39,
    "base_m": 409.99,
-   "off": 232133,
+   "off": 225843,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -3451,14 +3327,14 @@
    "kind": "bunker"
   },
   {
-   "i": 160,
+   "i": 154,
    "holes": [],
    "x0": -816.0,
    "y0": -23.5,
    "nx": 62,
    "ny": 36,
    "base_m": 410.53,
-   "off": 233303,
+   "off": 227013,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -3471,14 +3347,14 @@
    "kind": "bunker"
   },
   {
-   "i": 161,
+   "i": 155,
    "holes": [],
    "x0": -1073.0,
    "y0": -9.0,
    "nx": 65,
    "ny": 36,
    "base_m": 413.09,
-   "off": 235535,
+   "off": 229245,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -3491,14 +3367,14 @@
    "kind": "bunker"
   },
   {
-   "i": 162,
+   "i": 156,
    "holes": [],
    "x0": -909.5,
    "y0": 49.0,
    "nx": 64,
    "ny": 38,
    "base_m": 409.92,
-   "off": 237875,
+   "off": 231585,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -3511,14 +3387,14 @@
    "kind": "bunker"
   },
   {
-   "i": 163,
+   "i": 157,
    "holes": [],
    "x0": -814.5,
    "y0": 16.0,
    "nx": 50,
    "ny": 55,
    "base_m": 410.4,
-   "off": 240307,
+   "off": 234017,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -3531,14 +3407,14 @@
    "kind": "bunker"
   },
   {
-   "i": 164,
+   "i": 158,
    "holes": [],
    "x0": -906.0,
    "y0": 6.0,
    "nx": 143,
    "ny": 83,
    "base_m": 409.99,
-   "off": 243057,
+   "off": 236767,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -3551,14 +3427,14 @@
    "kind": "bunker"
   },
   {
-   "i": 166,
+   "i": 160,
    "holes": [],
    "x0": 1413.0,
    "y0": -552.0,
    "nx": 38,
    "ny": 38,
    "base_m": 399.37,
-   "off": 254926,
+   "off": 248636,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -3571,7 +3447,7 @@
    "kind": "bunker"
   },
   {
-   "i": 167,
+   "i": 161,
    "holes": [
     2,
     3
@@ -3581,7 +3457,7 @@
    "nx": 41,
    "ny": 46,
    "base_m": 404.43,
-   "off": 256370,
+   "off": 250080,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -3594,7 +3470,7 @@
    "kind": "bunker"
   },
   {
-   "i": 168,
+   "i": 162,
    "holes": [
     3
    ],
@@ -3603,7 +3479,7 @@
    "nx": 43,
    "ny": 75,
    "base_m": 405.1,
-   "off": 258256,
+   "off": 251966,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -3616,29 +3492,7 @@
    "kind": "bunker"
   },
   {
-   "i": 169,
-   "holes": [
-    8
-   ],
-   "x0": -85.0,
-   "y0": 694.0,
-   "nx": 37,
-   "ny": 32,
-   "base_m": 398.49,
-   "off": 261481,
-   "source": "lidar_1m_dem",
-   "dataset": "LINZ 1 m DEM otago/queenstown_2021",
-   "npts": 0,
-   "density": 0.0,
-   "max_slope_pct": 28.51,
-   "mean_slope_pct": 10.91,
-   "p90_slope_pct": 21.9,
-   "relief_m": 0.99,
-   "fallback_reason": "1 m COG DEM only (single-pass build)",
-   "kind": "bunker"
-  },
-  {
-   "i": 170,
+   "i": 163,
    "holes": [
     8
    ],
@@ -3647,7 +3501,7 @@
    "nx": 31,
    "ny": 49,
    "base_m": 398.17,
-   "off": 262665,
+   "off": 255191,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -3660,29 +3514,7 @@
    "kind": "bunker"
   },
   {
-   "i": 171,
-   "holes": [
-    8
-   ],
-   "x0": -35.5,
-   "y0": 752.5,
-   "nx": 41,
-   "ny": 62,
-   "base_m": 399.67,
-   "off": 264184,
-   "source": "lidar_1m_dem",
-   "dataset": "LINZ 1 m DEM otago/queenstown_2021",
-   "npts": 0,
-   "density": 0.0,
-   "max_slope_pct": 52.7,
-   "mean_slope_pct": 17.78,
-   "p90_slope_pct": 32.04,
-   "relief_m": 1.8,
-   "fallback_reason": "1 m COG DEM only (single-pass build)",
-   "kind": "bunker"
-  },
-  {
-   "i": 172,
+   "i": 164,
    "holes": [
     9
    ],
@@ -3691,7 +3523,7 @@
    "nx": 54,
    "ny": 96,
    "base_m": 395.73,
-   "off": 266726,
+   "off": 256710,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -3704,29 +3536,7 @@
    "kind": "bunker"
   },
   {
-   "i": 173,
-   "holes": [
-    8
-   ],
-   "x0": 28.0,
-   "y0": 740.0,
-   "nx": 20,
-   "ny": 22,
-   "base_m": 397.88,
-   "off": 271910,
-   "source": "lidar_1m_dem",
-   "dataset": "LINZ 1 m DEM otago/queenstown_2021",
-   "npts": 0,
-   "density": 0.0,
-   "max_slope_pct": 18.4,
-   "mean_slope_pct": 13.41,
-   "p90_slope_pct": 17.27,
-   "relief_m": 0.37,
-   "fallback_reason": "1 m COG DEM only (single-pass build)",
-   "kind": "bunker"
-  },
-  {
-   "i": 174,
+   "i": 165,
    "holes": [
     8
    ],
@@ -3735,7 +3545,7 @@
    "nx": 43,
    "ny": 83,
    "base_m": 396.8,
-   "off": 272350,
+   "off": 261894,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -3748,14 +3558,14 @@
    "kind": "bunker"
   },
   {
-   "i": 175,
+   "i": 166,
    "holes": [],
    "x0": -561.5,
    "y0": -41.0,
    "nx": 33,
    "ny": 25,
    "base_m": 408.19,
-   "off": 275919,
+   "off": 265463,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -3768,51 +3578,7 @@
    "kind": "bunker"
   },
   {
-   "i": 176,
-   "holes": [
-    9
-   ],
-   "x0": 107.0,
-   "y0": 519.0,
-   "nx": 62,
-   "ny": 113,
-   "base_m": 395.63,
-   "off": 276744,
-   "source": "lidar_1m_dem",
-   "dataset": "LINZ 1 m DEM otago/queenstown_2021",
-   "npts": 0,
-   "density": 0.0,
-   "max_slope_pct": 49.3,
-   "mean_slope_pct": 17.83,
-   "p90_slope_pct": 31.09,
-   "relief_m": 1.67,
-   "fallback_reason": "1 m COG DEM only (single-pass build)",
-   "kind": "bunker"
-  },
-  {
-   "i": 177,
-   "holes": [
-    9
-   ],
-   "x0": 82.0,
-   "y0": 594.0,
-   "nx": 49,
-   "ny": 54,
-   "base_m": 396.19,
-   "off": 283750,
-   "source": "lidar_1m_dem",
-   "dataset": "LINZ 1 m DEM otago/queenstown_2021",
-   "npts": 0,
-   "density": 0.0,
-   "max_slope_pct": 42.35,
-   "mean_slope_pct": 16.17,
-   "p90_slope_pct": 30.15,
-   "relief_m": 1.42,
-   "fallback_reason": "1 m COG DEM only (single-pass build)",
-   "kind": "bunker"
-  },
-  {
-   "i": 178,
+   "i": 167,
    "holes": [
     8
    ],
@@ -3821,7 +3587,7 @@
    "nx": 28,
    "ny": 26,
    "base_m": 397.34,
-   "off": 286396,
+   "off": 266288,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -3834,7 +3600,7 @@
    "kind": "bunker"
   },
   {
-   "i": 179,
+   "i": 168,
    "holes": [
     8
    ],
@@ -3843,7 +3609,7 @@
    "nx": 33,
    "ny": 55,
    "base_m": 397.37,
-   "off": 287124,
+   "off": 267016,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -3856,7 +3622,7 @@
    "kind": "bunker"
   },
   {
-   "i": 180,
+   "i": 169,
    "holes": [
     8,
     9
@@ -3866,7 +3632,7 @@
    "nx": 27,
    "ny": 36,
    "base_m": 397.74,
-   "off": 288939,
+   "off": 268831,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -3879,29 +3645,7 @@
    "kind": "bunker"
   },
   {
-   "i": 181,
-   "holes": [
-    8
-   ],
-   "x0": 33.5,
-   "y0": 729.0,
-   "nx": 45,
-   "ny": 60,
-   "base_m": 397.33,
-   "off": 289911,
-   "source": "lidar_1m_dem",
-   "dataset": "LINZ 1 m DEM otago/queenstown_2021",
-   "npts": 0,
-   "density": 0.0,
-   "max_slope_pct": 42.04,
-   "mean_slope_pct": 16.05,
-   "p90_slope_pct": 32.09,
-   "relief_m": 1.31,
-   "fallback_reason": "1 m COG DEM only (single-pass build)",
-   "kind": "bunker"
-  },
-  {
-   "i": 182,
+   "i": 170,
    "holes": [
     8,
     9
@@ -3911,7 +3655,7 @@
    "nx": 28,
    "ny": 37,
    "base_m": 398.42,
-   "off": 292611,
+   "off": 269803,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -3924,7 +3668,7 @@
    "kind": "bunker"
   },
   {
-   "i": 183,
+   "i": 171,
    "holes": [
     8,
     9
@@ -3934,7 +3678,7 @@
    "nx": 42,
    "ny": 62,
    "base_m": 397.99,
-   "off": 293647,
+   "off": 270839,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -3947,14 +3691,14 @@
    "kind": "bunker"
   },
   {
-   "i": 184,
+   "i": 172,
    "holes": [],
    "x0": -805.5,
    "y0": 185.5,
    "nx": 45,
    "ny": 38,
    "base_m": 412.71,
-   "off": 296251,
+   "off": 273443,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -3967,14 +3711,14 @@
    "kind": "bunker"
   },
   {
-   "i": 185,
+   "i": 173,
    "holes": [],
    "x0": -585.0,
    "y0": 387.5,
    "nx": 39,
    "ny": 30,
    "base_m": 406.03,
-   "off": 297961,
+   "off": 275153,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -3987,14 +3731,14 @@
    "kind": "bunker"
   },
   {
-   "i": 186,
+   "i": 174,
    "holes": [],
    "x0": -566.5,
    "y0": 364.0,
    "nx": 28,
    "ny": 36,
    "base_m": 405.29,
-   "off": 299131,
+   "off": 276323,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -4007,14 +3751,14 @@
    "kind": "bunker"
   },
   {
-   "i": 187,
+   "i": 175,
    "holes": [],
    "x0": -698.5,
    "y0": 1022.0,
    "nx": 47,
    "ny": 36,
    "base_m": 408.23,
-   "off": 300139,
+   "off": 277331,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -4027,14 +3771,14 @@
    "kind": "bunker"
   },
   {
-   "i": 188,
+   "i": 176,
    "holes": [],
    "x0": -673.0,
    "y0": 990.0,
    "nx": 40,
    "ny": 31,
    "base_m": 408.23,
-   "off": 301831,
+   "off": 279023,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -4056,7 +3800,7 @@
    "nx": 121,
    "ny": 121,
    "base_m": 404.7,
-   "off": 303071,
+   "off": 280263,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -4079,7 +3823,7 @@
    "nx": 121,
    "ny": 121,
    "base_m": 416.98,
-   "off": 317712,
+   "off": 294904,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -4102,7 +3846,7 @@
    "nx": 121,
    "ny": 121,
    "base_m": 401.92,
-   "off": 332353,
+   "off": 309545,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -4124,7 +3868,7 @@
    "nx": 121,
    "ny": 121,
    "base_m": 411.14,
-   "off": 346994,
+   "off": 324186,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -4146,7 +3890,7 @@
    "nx": 121,
    "ny": 121,
    "base_m": 396.8,
-   "off": 361635,
+   "off": 338827,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -4168,7 +3912,7 @@
    "nx": 121,
    "ny": 121,
    "base_m": 415.55,
-   "off": 376276,
+   "off": 353468,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -4191,7 +3935,7 @@
    "nx": 121,
    "ny": 121,
    "base_m": 399.38,
-   "off": 390917,
+   "off": 368109,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -4213,7 +3957,7 @@
    "nx": 121,
    "ny": 121,
    "base_m": 401.3,
-   "off": 405558,
+   "off": 382750,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -4235,7 +3979,7 @@
    "nx": 121,
    "ny": 121,
    "base_m": 409.87,
-   "off": 420199,
+   "off": 397391,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -4259,7 +4003,7 @@
    "nx": 121,
    "ny": 121,
    "base_m": 398.12,
-   "off": 434840,
+   "off": 412032,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -4283,7 +4027,7 @@
    "nx": 121,
    "ny": 121,
    "base_m": 401.57,
-   "off": 449481,
+   "off": 426673,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -4306,7 +4050,7 @@
    "nx": 121,
    "ny": 121,
    "base_m": 405.93,
-   "off": 464122,
+   "off": 441314,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -4329,7 +4073,7 @@
    "nx": 121,
    "ny": 121,
    "base_m": 404.67,
-   "off": 478763,
+   "off": 455955,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -4351,7 +4095,7 @@
    "nx": 121,
    "ny": 121,
    "base_m": 411.45,
-   "off": 493404,
+   "off": 470596,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -4373,7 +4117,7 @@
    "nx": 121,
    "ny": 121,
    "base_m": 403.66,
-   "off": 508045,
+   "off": 485237,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -4395,7 +4139,7 @@
    "nx": 121,
    "ny": 121,
    "base_m": 397.12,
-   "off": 522686,
+   "off": 499878,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -4417,7 +4161,7 @@
    "nx": 121,
    "ny": 121,
    "base_m": 401.92,
-   "off": 537327,
+   "off": 514519,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -4439,7 +4183,7 @@
    "nx": 121,
    "ny": 121,
    "base_m": 402.64,
-   "off": 551968,
+   "off": 529160,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -4461,7 +4205,7 @@
    "nx": 95,
    "ny": 121,
    "base_m": 404.35,
-   "off": 566609,
+   "off": 543801,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -4483,7 +4227,7 @@
    "nx": 121,
    "ny": 121,
    "base_m": 408.6,
-   "off": 578104,
+   "off": 555296,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -4505,7 +4249,7 @@
    "nx": 119,
    "ny": 121,
    "base_m": 401.99,
-   "off": 592745,
+   "off": 569937,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -4527,7 +4271,7 @@
    "nx": 121,
    "ny": 121,
    "base_m": 399.94,
-   "off": 607144,
+   "off": 584336,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -4549,7 +4293,7 @@
    "nx": 121,
    "ny": 121,
    "base_m": 405.58,
-   "off": 621785,
+   "off": 598977,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -4571,7 +4315,7 @@
    "nx": 115,
    "ny": 121,
    "base_m": 405.26,
-   "off": 636426,
+   "off": 613618,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -4593,7 +4337,7 @@
    "nx": 121,
    "ny": 107,
    "base_m": 409.27,
-   "off": 650341,
+   "off": 627533,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -4616,7 +4360,7 @@
    "nx": 121,
    "ny": 121,
    "base_m": 398.43,
-   "off": 663288,
+   "off": 640480,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -4639,7 +4383,7 @@
    "nx": 121,
    "ny": 121,
    "base_m": 404.27,
-   "off": 677929,
+   "off": 655121,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -4662,7 +4406,7 @@
    "nx": 121,
    "ny": 121,
    "base_m": 396.29,
-   "off": 692570,
+   "off": 669762,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -4684,7 +4428,7 @@
    "nx": 121,
    "ny": 121,
    "base_m": 400.86,
-   "off": 707211,
+   "off": 684403,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -4706,7 +4450,7 @@
    "nx": 121,
    "ny": 121,
    "base_m": 400.8,
-   "off": 721852,
+   "off": 699044,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -4729,7 +4473,7 @@
    "nx": 111,
    "ny": 121,
    "base_m": 404.55,
-   "off": 736493,
+   "off": 713685,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -4751,7 +4495,7 @@
    "nx": 121,
    "ny": 121,
    "base_m": 417.55,
-   "off": 749924,
+   "off": 727116,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -4773,7 +4517,7 @@
    "nx": 121,
    "ny": 121,
    "base_m": 404.84,
-   "off": 764565,
+   "off": 741757,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -4795,7 +4539,7 @@
    "nx": 121,
    "ny": 121,
    "base_m": 408.19,
-   "off": 779206,
+   "off": 756398,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -4817,7 +4561,7 @@
    "nx": 87,
    "ny": 115,
    "base_m": 402.84,
-   "off": 793847,
+   "off": 771039,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -4839,7 +4583,7 @@
    "nx": 89,
    "ny": 121,
    "base_m": 413.52,
-   "off": 803852,
+   "off": 781044,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -4861,7 +4605,7 @@
    "nx": 91,
    "ny": 121,
    "base_m": 404.38,
-   "off": 814621,
+   "off": 791813,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -4883,7 +4627,7 @@
    "nx": 121,
    "ny": 121,
    "base_m": 403.62,
-   "off": 825632,
+   "off": 802824,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -4905,7 +4649,7 @@
    "nx": 73,
    "ny": 121,
    "base_m": 408.4,
-   "off": 840273,
+   "off": 817465,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -4927,7 +4671,7 @@
    "nx": 121,
    "ny": 121,
    "base_m": 399.96,
-   "off": 849106,
+   "off": 826298,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -4949,7 +4693,7 @@
    "nx": 95,
    "ny": 67,
    "base_m": 418.37,
-   "off": 863747,
+   "off": 840939,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -4971,7 +4715,7 @@
    "nx": 103,
    "ny": 57,
    "base_m": 404.02,
-   "off": 870112,
+   "off": 847304,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -4993,7 +4737,7 @@
    "nx": 63,
    "ny": 53,
    "base_m": 409.44,
-   "off": 875983,
+   "off": 853175,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -5016,7 +4760,7 @@
    "nx": 49,
    "ny": 51,
    "base_m": 420.04,
-   "off": 879322,
+   "off": 856514,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -5039,7 +4783,7 @@
    "nx": 49,
    "ny": 49,
    "base_m": 422.12,
-   "off": 881821,
+   "off": 859013,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -5062,7 +4806,7 @@
    "nx": 61,
    "ny": 67,
    "base_m": 406.4,
-   "off": 884222,
+   "off": 861414,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -5086,7 +4830,7 @@
    "nx": 69,
    "ny": 53,
    "base_m": 403.98,
-   "off": 888309,
+   "off": 865501,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -5108,7 +4852,7 @@
    "nx": 35,
    "ny": 45,
    "base_m": 398.12,
-   "off": 891966,
+   "off": 869158,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -5130,7 +4874,7 @@
    "nx": 39,
    "ny": 39,
    "base_m": 418.21,
-   "off": 893541,
+   "off": 870733,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -5152,7 +4896,7 @@
    "nx": 41,
    "ny": 45,
    "base_m": 413.83,
-   "off": 895062,
+   "off": 872254,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -5175,7 +4919,7 @@
    "nx": 39,
    "ny": 47,
    "base_m": 416.46,
-   "off": 896907,
+   "off": 874099,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -5197,7 +4941,7 @@
    "nx": 33,
    "ny": 37,
    "base_m": 404.69,
-   "off": 898740,
+   "off": 875932,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -5221,7 +4965,7 @@
    "nx": 63,
    "ny": 23,
    "base_m": 406.38,
-   "off": 899961,
+   "off": 877153,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -5244,7 +4988,7 @@
    "nx": 29,
    "ny": 43,
    "base_m": 417.2,
-   "off": 901410,
+   "off": 878602,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -5266,7 +5010,7 @@
    "nx": 55,
    "ny": 43,
    "base_m": 400.44,
-   "off": 902657,
+   "off": 879849,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -5288,7 +5032,7 @@
    "nx": 31,
    "ny": 39,
    "base_m": 405.82,
-   "off": 905022,
+   "off": 882214,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -5310,7 +5054,7 @@
    "nx": 43,
    "ny": 43,
    "base_m": 402.95,
-   "off": 906231,
+   "off": 883423,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -5332,7 +5076,7 @@
    "nx": 41,
    "ny": 33,
    "base_m": 402.83,
-   "off": 908080,
+   "off": 885272,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -5354,7 +5098,7 @@
    "nx": 45,
    "ny": 35,
    "base_m": 413.86,
-   "off": 909433,
+   "off": 886625,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -5376,7 +5120,7 @@
    "nx": 29,
    "ny": 39,
    "base_m": 415.21,
-   "off": 911008,
+   "off": 888200,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -5398,7 +5142,7 @@
    "nx": 31,
    "ny": 33,
    "base_m": 400.91,
-   "off": 912139,
+   "off": 889331,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -5421,7 +5165,7 @@
    "nx": 37,
    "ny": 57,
    "base_m": 404.29,
-   "off": 913162,
+   "off": 890354,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -5443,7 +5187,7 @@
    "nx": 23,
    "ny": 49,
    "base_m": 403.12,
-   "off": 915271,
+   "off": 892463,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -5466,7 +5210,7 @@
    "nx": 41,
    "ny": 29,
    "base_m": 409.42,
-   "off": 916398,
+   "off": 893590,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -5488,7 +5232,7 @@
    "nx": 23,
    "ny": 57,
    "base_m": 397.32,
-   "off": 917587,
+   "off": 894779,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -5510,7 +5254,7 @@
    "nx": 35,
    "ny": 37,
    "base_m": 397.22,
-   "off": 918898,
+   "off": 896090,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -5533,7 +5277,7 @@
    "nx": 27,
    "ny": 43,
    "base_m": 404.43,
-   "off": 920193,
+   "off": 897385,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -5555,7 +5299,7 @@
    "nx": 31,
    "ny": 29,
    "base_m": 397.34,
-   "off": 921354,
+   "off": 898546,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -5577,7 +5321,7 @@
    "nx": 33,
    "ny": 39,
    "base_m": 413.75,
-   "off": 922253,
+   "off": 899445,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -5600,7 +5344,7 @@
    "nx": 37,
    "ny": 23,
    "base_m": 404.48,
-   "off": 923540,
+   "off": 900732,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -5622,7 +5366,7 @@
    "nx": 33,
    "ny": 31,
    "base_m": 395.76,
-   "off": 924391,
+   "off": 901583,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -5645,7 +5389,7 @@
    "nx": 29,
    "ny": 25,
    "base_m": 401.47,
-   "off": 925414,
+   "off": 902606,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -5667,7 +5411,7 @@
    "nx": 25,
    "ny": 33,
    "base_m": 398.78,
-   "off": 926139,
+   "off": 903331,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -5689,7 +5433,7 @@
    "nx": 33,
    "ny": 23,
    "base_m": 415.88,
-   "off": 926964,
+   "off": 904156,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -5712,7 +5456,7 @@
    "nx": 31,
    "ny": 29,
    "base_m": 401.99,
-   "off": 927723,
+   "off": 904915,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -5734,7 +5478,7 @@
    "nx": 21,
    "ny": 35,
    "base_m": 403.06,
-   "off": 928622,
+   "off": 905814,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -5757,7 +5501,7 @@
    "nx": 27,
    "ny": 27,
    "base_m": 415.55,
-   "off": 929357,
+   "off": 906549,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -5779,7 +5523,7 @@
    "nx": 31,
    "ny": 25,
    "base_m": 405.71,
-   "off": 930086,
+   "off": 907278,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -5802,7 +5546,7 @@
    "nx": 35,
    "ny": 29,
    "base_m": 404.23,
-   "off": 930861,
+   "off": 908053,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -5824,7 +5568,7 @@
    "nx": 25,
    "ny": 33,
    "base_m": 406.52,
-   "off": 931876,
+   "off": 909068,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM otago/queenstown_2021",
    "npts": 0,
@@ -5841,8 +5585,8 @@
  "encoding_note": "stored Int16 r[j,i] = q[j,i] - q[j,i-1] - q[j-1,i] + q[j-1,i-1] (missing neighbours = 0); decode = prefix sum along rows then down columns; a green with enc=raw stores q directly",
  "kinds": "each entry's 'kind' = green|bunker|slope|mound; 'i' = index into features.<kind> (bunker/green) or a running index",
  "summary": {
-  "patches": 268,
-  "plain_bytes": 1956768,
-  "gz_bytes": 274337
+  "patches": 256,
+  "plain_bytes": 1907104,
+  "gz_bytes": 267690
  }
 }

@@ -499,36 +499,13 @@
   },
   {
    "i": 23,
-   "holes": [
-    16,
-    17
-   ],
-   "x0": 383.0,
-   "y0": -61.0,
-   "nx": 31,
-   "ny": 33,
-   "base_m": 417.53,
-   "off": 29670,
-   "source": "lidar_1m_dem",
-   "dataset": "LINZ 1 m DEM waikato/waikato_2021",
-   "npts": 0,
-   "density": 0.0,
-   "max_slope_pct": 33.37,
-   "mean_slope_pct": 11.61,
-   "p90_slope_pct": 21.16,
-   "relief_m": 0.53,
-   "fallback_reason": "1 m COG DEM only (single-pass build)",
-   "kind": "bunker"
-  },
-  {
-   "i": 24,
    "holes": [],
    "x0": 299.5,
    "y0": 77.0,
    "nx": 30,
    "ny": 29,
    "base_m": 419.15,
-   "off": 30693,
+   "off": 29670,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM waikato/waikato_2021",
    "npts": 0,
@@ -541,14 +518,14 @@
    "kind": "bunker"
   },
   {
-   "i": 25,
+   "i": 24,
    "holes": [],
    "x0": 274.0,
    "y0": 84.0,
    "nx": 25,
    "ny": 30,
    "base_m": 418.71,
-   "off": 31563,
+   "off": 30540,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM waikato/waikato_2021",
    "npts": 0,
@@ -561,29 +538,7 @@
    "kind": "bunker"
   },
   {
-   "i": 26,
-   "holes": [
-    11
-   ],
-   "x0": 375.0,
-   "y0": 274.0,
-   "nx": 35,
-   "ny": 29,
-   "base_m": 421.5,
-   "off": 32313,
-   "source": "lidar_1m_dem",
-   "dataset": "LINZ 1 m DEM waikato/waikato_2021",
-   "npts": 0,
-   "density": 0.0,
-   "max_slope_pct": 16.44,
-   "mean_slope_pct": 7.47,
-   "p90_slope_pct": 15.05,
-   "relief_m": 0.44,
-   "fallback_reason": "1 m COG DEM only (single-pass build)",
-   "kind": "bunker"
-  },
-  {
-   "i": 27,
+   "i": 25,
    "holes": [
     11
    ],
@@ -592,7 +547,7 @@
    "nx": 36,
    "ny": 34,
    "base_m": 421.03,
-   "off": 33328,
+   "off": 31290,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM waikato/waikato_2021",
    "npts": 0,
@@ -605,29 +560,7 @@
    "kind": "bunker"
   },
   {
-   "i": 28,
-   "holes": [
-    11
-   ],
-   "x0": 356.5,
-   "y0": 358.5,
-   "nx": 31,
-   "ny": 29,
-   "base_m": 420.72,
-   "off": 34552,
-   "source": "lidar_1m_dem",
-   "dataset": "LINZ 1 m DEM waikato/waikato_2021",
-   "npts": 0,
-   "density": 0.0,
-   "max_slope_pct": 27.05,
-   "mean_slope_pct": 9.07,
-   "p90_slope_pct": 21.77,
-   "relief_m": 0.53,
-   "fallback_reason": "1 m COG DEM only (single-pass build)",
-   "kind": "bunker"
-  },
-  {
-   "i": 29,
+   "i": 26,
    "holes": [
     7
    ],
@@ -636,7 +569,7 @@
    "nx": 32,
    "ny": 33,
    "base_m": 420.73,
-   "off": 35451,
+   "off": 32514,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM waikato/waikato_2021",
    "npts": 0,
@@ -649,7 +582,7 @@
    "kind": "bunker"
   },
   {
-   "i": 30,
+   "i": 27,
    "holes": [
     7
    ],
@@ -658,7 +591,7 @@
    "nx": 27,
    "ny": 28,
    "base_m": 419.94,
-   "off": 36507,
+   "off": 33570,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM waikato/waikato_2021",
    "npts": 0,
@@ -671,7 +604,7 @@
    "kind": "bunker"
   },
   {
-   "i": 31,
+   "i": 28,
    "holes": [
     7
    ],
@@ -680,7 +613,7 @@
    "nx": 34,
    "ny": 42,
    "base_m": 419.92,
-   "off": 37263,
+   "off": 34326,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM waikato/waikato_2021",
    "npts": 0,
@@ -693,7 +626,7 @@
    "kind": "bunker"
   },
   {
-   "i": 32,
+   "i": 29,
    "holes": [
     6
    ],
@@ -702,7 +635,7 @@
    "nx": 33,
    "ny": 27,
    "base_m": 407.97,
-   "off": 38691,
+   "off": 35754,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM waikato/waikato_2021",
    "npts": 0,
@@ -715,7 +648,7 @@
    "kind": "bunker"
   },
   {
-   "i": 33,
+   "i": 30,
    "holes": [
     6
    ],
@@ -724,7 +657,7 @@
    "nx": 27,
    "ny": 27,
    "base_m": 407.94,
-   "off": 39582,
+   "off": 36645,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM waikato/waikato_2021",
    "npts": 0,
@@ -737,7 +670,7 @@
    "kind": "bunker"
   },
   {
-   "i": 34,
+   "i": 31,
    "holes": [
     6
    ],
@@ -746,7 +679,7 @@
    "nx": 27,
    "ny": 29,
    "base_m": 408.02,
-   "off": 40311,
+   "off": 37374,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM waikato/waikato_2021",
    "npts": 0,
@@ -759,7 +692,7 @@
    "kind": "bunker"
   },
   {
-   "i": 35,
+   "i": 32,
    "holes": [
     2,
     6
@@ -769,7 +702,7 @@
    "nx": 52,
    "ny": 40,
    "base_m": 411.64,
-   "off": 41094,
+   "off": 38157,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM waikato/waikato_2021",
    "npts": 0,
@@ -782,14 +715,14 @@
    "kind": "bunker"
   },
   {
-   "i": 36,
+   "i": 33,
    "holes": [],
    "x0": 258.0,
    "y0": 671.0,
    "nx": 29,
    "ny": 33,
    "base_m": 418.26,
-   "off": 43174,
+   "off": 40237,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM waikato/waikato_2021",
    "npts": 0,
@@ -802,14 +735,14 @@
    "kind": "bunker"
   },
   {
-   "i": 37,
+   "i": 34,
    "holes": [],
    "x0": 222.5,
    "y0": 649.5,
    "nx": 36,
    "ny": 41,
    "base_m": 416.91,
-   "off": 44131,
+   "off": 41194,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM waikato/waikato_2021",
    "npts": 0,
@@ -822,14 +755,14 @@
    "kind": "bunker"
   },
   {
-   "i": 38,
+   "i": 35,
    "holes": [],
    "x0": 147.5,
    "y0": 637.0,
    "nx": 41,
    "ny": 42,
    "base_m": 414.97,
-   "off": 45607,
+   "off": 42670,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM waikato/waikato_2021",
    "npts": 0,
@@ -842,14 +775,14 @@
    "kind": "bunker"
   },
   {
-   "i": 39,
+   "i": 36,
    "holes": [],
    "x0": 111.5,
    "y0": 628.0,
    "nx": 28,
    "ny": 29,
    "base_m": 414.16,
-   "off": 47329,
+   "off": 44392,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM waikato/waikato_2021",
    "npts": 0,
@@ -862,7 +795,7 @@
    "kind": "bunker"
   },
   {
-   "i": 40,
+   "i": 37,
    "holes": [
     3
    ],
@@ -871,7 +804,7 @@
    "nx": 33,
    "ny": 35,
    "base_m": 412.18,
-   "off": 48141,
+   "off": 45204,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM waikato/waikato_2021",
    "npts": 0,
@@ -884,7 +817,7 @@
    "kind": "bunker"
   },
   {
-   "i": 41,
+   "i": 38,
    "holes": [
     2,
     3
@@ -894,7 +827,7 @@
    "nx": 35,
    "ny": 47,
    "base_m": 411.94,
-   "off": 49296,
+   "off": 46359,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM waikato/waikato_2021",
    "npts": 0,
@@ -907,7 +840,7 @@
    "kind": "bunker"
   },
   {
-   "i": 42,
+   "i": 39,
    "holes": [
     2
    ],
@@ -916,7 +849,7 @@
    "nx": 39,
    "ny": 35,
    "base_m": 411.93,
-   "off": 50941,
+   "off": 48004,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM waikato/waikato_2021",
    "npts": 0,
@@ -929,30 +862,7 @@
    "kind": "bunker"
   },
   {
-   "i": 43,
-   "holes": [
-    17,
-    18
-   ],
-   "x0": 195.5,
-   "y0": -3.0,
-   "nx": 40,
-   "ny": 28,
-   "base_m": 416.98,
-   "off": 52306,
-   "source": "lidar_1m_dem",
-   "dataset": "LINZ 1 m DEM waikato/waikato_2021",
-   "npts": 0,
-   "density": 0.0,
-   "max_slope_pct": 17.4,
-   "mean_slope_pct": 7.3,
-   "p90_slope_pct": 14.23,
-   "relief_m": 0.35,
-   "fallback_reason": "1 m COG DEM only (single-pass build)",
-   "kind": "bunker"
-  },
-  {
-   "i": 44,
+   "i": 40,
    "holes": [
     17,
     18
@@ -962,7 +872,7 @@
    "nx": 42,
    "ny": 62,
    "base_m": 416.94,
-   "off": 53426,
+   "off": 49369,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM waikato/waikato_2021",
    "npts": 0,
@@ -975,7 +885,7 @@
    "kind": "bunker"
   },
   {
-   "i": 45,
+   "i": 41,
    "holes": [
     2
    ],
@@ -984,7 +894,7 @@
    "nx": 31,
    "ny": 27,
    "base_m": 406.96,
-   "off": 56030,
+   "off": 51973,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM waikato/waikato_2021",
    "npts": 0,
@@ -997,7 +907,7 @@
    "kind": "bunker"
   },
   {
-   "i": 46,
+   "i": 42,
    "holes": [
     2
    ],
@@ -1006,7 +916,7 @@
    "nx": 32,
    "ny": 31,
    "base_m": 406.56,
-   "off": 56867,
+   "off": 52810,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM waikato/waikato_2021",
    "npts": 0,
@@ -1019,7 +929,7 @@
    "kind": "bunker"
   },
   {
-   "i": 47,
+   "i": 43,
    "holes": [
     2
    ],
@@ -1028,7 +938,7 @@
    "nx": 27,
    "ny": 26,
    "base_m": 407.17,
-   "off": 57859,
+   "off": 53802,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM waikato/waikato_2021",
    "npts": 0,
@@ -1041,7 +951,7 @@
    "kind": "bunker"
   },
   {
-   "i": 48,
+   "i": 44,
    "holes": [
     2
    ],
@@ -1050,7 +960,7 @@
    "nx": 32,
    "ny": 35,
    "base_m": 406.94,
-   "off": 58561,
+   "off": 54504,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM waikato/waikato_2021",
    "npts": 0,
@@ -1063,7 +973,7 @@
    "kind": "bunker"
   },
   {
-   "i": 49,
+   "i": 45,
    "holes": [
     2
    ],
@@ -1072,7 +982,7 @@
    "nx": 39,
    "ny": 41,
    "base_m": 407.32,
-   "off": 59681,
+   "off": 55624,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM waikato/waikato_2021",
    "npts": 0,
@@ -1085,7 +995,7 @@
    "kind": "bunker"
   },
   {
-   "i": 50,
+   "i": 46,
    "holes": [
     2
    ],
@@ -1094,7 +1004,7 @@
    "nx": 31,
    "ny": 30,
    "base_m": 408.97,
-   "off": 61280,
+   "off": 57223,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM waikato/waikato_2021",
    "npts": 0,
@@ -1107,7 +1017,7 @@
    "kind": "bunker"
   },
   {
-   "i": 51,
+   "i": 47,
    "holes": [
     11
    ],
@@ -1116,7 +1026,7 @@
    "nx": 28,
    "ny": 39,
    "base_m": 421.36,
-   "off": 62210,
+   "off": 58153,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM waikato/waikato_2021",
    "npts": 0,
@@ -1129,7 +1039,7 @@
    "kind": "bunker"
   },
   {
-   "i": 52,
+   "i": 48,
    "holes": [
     1
    ],
@@ -1138,7 +1048,7 @@
    "nx": 35,
    "ny": 37,
    "base_m": 412.63,
-   "off": 63302,
+   "off": 59245,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM waikato/waikato_2021",
    "npts": 0,
@@ -1147,68 +1057,6 @@
    "mean_slope_pct": 14.56,
    "p90_slope_pct": 30.14,
    "relief_m": 0.97,
-   "fallback_reason": "1 m COG DEM only (single-pass build)",
-   "kind": "bunker"
-  },
-  {
-   "i": 53,
-   "holes": [
-    1
-   ],
-   "x0": -265.0,
-   "y0": -142.5,
-   "nx": 27,
-   "ny": 26,
-   "base_m": 410.07,
-   "off": 64597,
-   "source": "lidar_1m_dem",
-   "dataset": "LINZ 1 m DEM waikato/waikato_2021",
-   "npts": 0,
-   "density": 0.0,
-   "max_slope_pct": 7.26,
-   "mean_slope_pct": 4.74,
-   "p90_slope_pct": 5.84,
-   "relief_m": 0.25,
-   "fallback_reason": "1 m COG DEM only (single-pass build)",
-   "kind": "bunker"
-  },
-  {
-   "i": 54,
-   "holes": [],
-   "x0": -278.5,
-   "y0": -137.0,
-   "nx": 25,
-   "ny": 27,
-   "base_m": 409.44,
-   "off": 65299,
-   "source": "lidar_1m_dem",
-   "dataset": "LINZ 1 m DEM waikato/waikato_2021",
-   "npts": 0,
-   "density": 0.0,
-   "max_slope_pct": 5.04,
-   "mean_slope_pct": 3.1,
-   "p90_slope_pct": 4.18,
-   "relief_m": 0.16,
-   "fallback_reason": "1 m COG DEM only (single-pass build)",
-   "kind": "bunker"
-  },
-  {
-   "i": 55,
-   "holes": [],
-   "x0": -291.5,
-   "y0": -130.5,
-   "nx": 23,
-   "ny": 26,
-   "base_m": 408.99,
-   "off": 65974,
-   "source": "lidar_1m_dem",
-   "dataset": "LINZ 1 m DEM waikato/waikato_2021",
-   "npts": 0,
-   "density": 0.0,
-   "max_slope_pct": 4.38,
-   "mean_slope_pct": 3.79,
-   "p90_slope_pct": 4.12,
-   "relief_m": 0.16,
    "fallback_reason": "1 m COG DEM only (single-pass build)",
    "kind": "bunker"
   },
@@ -1223,7 +1071,7 @@
    "nx": 121,
    "ny": 121,
    "base_m": 413.51,
-   "off": 66572,
+   "off": 60540,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM waikato/waikato_2021",
    "npts": 0,
@@ -1245,7 +1093,7 @@
    "nx": 121,
    "ny": 121,
    "base_m": 408.22,
-   "off": 81213,
+   "off": 75181,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM waikato/waikato_2021",
    "npts": 0,
@@ -1268,7 +1116,7 @@
    "nx": 121,
    "ny": 121,
    "base_m": 404.06,
-   "off": 95854,
+   "off": 89822,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM waikato/waikato_2021",
    "npts": 0,
@@ -1290,7 +1138,7 @@
    "nx": 121,
    "ny": 121,
    "base_m": 418.43,
-   "off": 110495,
+   "off": 104463,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM waikato/waikato_2021",
    "npts": 0,
@@ -1312,7 +1160,7 @@
    "nx": 121,
    "ny": 121,
    "base_m": 406.43,
-   "off": 125136,
+   "off": 119104,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM waikato/waikato_2021",
    "npts": 0,
@@ -1336,7 +1184,7 @@
    "nx": 121,
    "ny": 121,
    "base_m": 403.87,
-   "off": 139777,
+   "off": 133745,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM waikato/waikato_2021",
    "npts": 0,
@@ -1359,7 +1207,7 @@
    "nx": 121,
    "ny": 121,
    "base_m": 415.39,
-   "off": 154418,
+   "off": 148386,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM waikato/waikato_2021",
    "npts": 0,
@@ -1381,7 +1229,7 @@
    "nx": 121,
    "ny": 107,
    "base_m": 411.24,
-   "off": 169059,
+   "off": 163027,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM waikato/waikato_2021",
    "npts": 0,
@@ -1404,7 +1252,7 @@
    "nx": 121,
    "ny": 113,
    "base_m": 413.63,
-   "off": 182006,
+   "off": 175974,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM waikato/waikato_2021",
    "npts": 0,
@@ -1427,7 +1275,7 @@
    "nx": 121,
    "ny": 119,
    "base_m": 409.28,
-   "off": 195679,
+   "off": 189647,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM waikato/waikato_2021",
    "npts": 0,
@@ -1450,7 +1298,7 @@
    "nx": 121,
    "ny": 121,
    "base_m": 408.14,
-   "off": 210078,
+   "off": 204046,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM waikato/waikato_2021",
    "npts": 0,
@@ -1472,7 +1320,7 @@
    "nx": 121,
    "ny": 121,
    "base_m": 411.26,
-   "off": 224719,
+   "off": 218687,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM waikato/waikato_2021",
    "npts": 0,
@@ -1495,7 +1343,7 @@
    "nx": 121,
    "ny": 117,
    "base_m": 415.46,
-   "off": 239360,
+   "off": 233328,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM waikato/waikato_2021",
    "npts": 0,
@@ -1517,7 +1365,7 @@
    "nx": 121,
    "ny": 107,
    "base_m": 406.72,
-   "off": 253517,
+   "off": 247485,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM waikato/waikato_2021",
    "npts": 0,
@@ -1539,7 +1387,7 @@
    "nx": 121,
    "ny": 121,
    "base_m": 405.14,
-   "off": 266464,
+   "off": 260432,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM waikato/waikato_2021",
    "npts": 0,
@@ -1562,7 +1410,7 @@
    "nx": 121,
    "ny": 121,
    "base_m": 414.4,
-   "off": 281105,
+   "off": 275073,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM waikato/waikato_2021",
    "npts": 0,
@@ -1584,7 +1432,7 @@
    "nx": 103,
    "ny": 121,
    "base_m": 415.39,
-   "off": 295746,
+   "off": 289714,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM waikato/waikato_2021",
    "npts": 0,
@@ -1607,7 +1455,7 @@
    "nx": 121,
    "ny": 121,
    "base_m": 404.0,
-   "off": 308209,
+   "off": 302177,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM waikato/waikato_2021",
    "npts": 0,
@@ -1629,7 +1477,7 @@
    "nx": 121,
    "ny": 121,
    "base_m": 409.25,
-   "off": 322850,
+   "off": 316818,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM waikato/waikato_2021",
    "npts": 0,
@@ -1651,7 +1499,7 @@
    "nx": 121,
    "ny": 101,
    "base_m": 407.49,
-   "off": 337491,
+   "off": 331459,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM waikato/waikato_2021",
    "npts": 0,
@@ -1674,7 +1522,7 @@
    "nx": 121,
    "ny": 101,
    "base_m": 406.68,
-   "off": 349712,
+   "off": 343680,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM waikato/waikato_2021",
    "npts": 0,
@@ -1697,7 +1545,7 @@
    "nx": 121,
    "ny": 65,
    "base_m": 409.72,
-   "off": 361933,
+   "off": 355901,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM waikato/waikato_2021",
    "npts": 0,
@@ -1720,7 +1568,7 @@
    "nx": 57,
    "ny": 121,
    "base_m": 402.3,
-   "off": 369798,
+   "off": 363766,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM waikato/waikato_2021",
    "npts": 0,
@@ -1743,7 +1591,7 @@
    "nx": 115,
    "ny": 119,
    "base_m": 410.85,
-   "off": 376695,
+   "off": 370663,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM waikato/waikato_2021",
    "npts": 0,
@@ -1766,7 +1614,7 @@
    "nx": 91,
    "ny": 121,
    "base_m": 404.59,
-   "off": 390380,
+   "off": 384348,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM waikato/waikato_2021",
    "npts": 0,
@@ -1789,7 +1637,7 @@
    "nx": 83,
    "ny": 121,
    "base_m": 421.46,
-   "off": 401391,
+   "off": 395359,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM waikato/waikato_2021",
    "npts": 0,
@@ -1811,7 +1659,7 @@
    "nx": 73,
    "ny": 119,
    "base_m": 424.61,
-   "off": 411434,
+   "off": 405402,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM waikato/waikato_2021",
    "npts": 0,
@@ -1834,7 +1682,7 @@
    "nx": 121,
    "ny": 105,
    "base_m": 410.42,
-   "off": 420121,
+   "off": 414089,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM waikato/waikato_2021",
    "npts": 0,
@@ -1857,7 +1705,7 @@
    "nx": 83,
    "ny": 121,
    "base_m": 413.64,
-   "off": 432826,
+   "off": 426794,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM waikato/waikato_2021",
    "npts": 0,
@@ -1879,7 +1727,7 @@
    "nx": 65,
    "ny": 93,
    "base_m": 416.52,
-   "off": 442869,
+   "off": 436837,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM waikato/waikato_2021",
    "npts": 0,
@@ -1901,7 +1749,7 @@
    "nx": 121,
    "ny": 65,
    "base_m": 414.23,
-   "off": 448914,
+   "off": 442882,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM waikato/waikato_2021",
    "npts": 0,
@@ -1925,7 +1773,7 @@
    "nx": 77,
    "ny": 121,
    "base_m": 403.83,
-   "off": 456779,
+   "off": 450747,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM waikato/waikato_2021",
    "npts": 0,
@@ -1948,7 +1796,7 @@
    "nx": 121,
    "ny": 73,
    "base_m": 405.04,
-   "off": 466096,
+   "off": 460064,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM waikato/waikato_2021",
    "npts": 0,
@@ -1970,7 +1818,7 @@
    "nx": 77,
    "ny": 67,
    "base_m": 403.86,
-   "off": 474929,
+   "off": 468897,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM waikato/waikato_2021",
    "npts": 0,
@@ -1994,7 +1842,7 @@
    "nx": 93,
    "ny": 69,
    "base_m": 407.26,
-   "off": 480088,
+   "off": 474056,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM waikato/waikato_2021",
    "npts": 0,
@@ -2016,7 +1864,7 @@
    "nx": 113,
    "ny": 61,
    "base_m": 413.12,
-   "off": 486505,
+   "off": 480473,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM waikato/waikato_2021",
    "npts": 0,
@@ -2040,7 +1888,7 @@
    "nx": 113,
    "ny": 83,
    "base_m": 404.36,
-   "off": 493398,
+   "off": 487366,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM waikato/waikato_2021",
    "npts": 0,
@@ -2062,7 +1910,7 @@
    "nx": 111,
    "ny": 69,
    "base_m": 412.27,
-   "off": 502777,
+   "off": 496745,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM waikato/waikato_2021",
    "npts": 0,
@@ -2084,7 +1932,7 @@
    "nx": 93,
    "ny": 47,
    "base_m": 416.34,
-   "off": 510436,
+   "off": 504404,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM waikato/waikato_2021",
    "npts": 0,
@@ -2107,7 +1955,7 @@
    "nx": 109,
    "ny": 83,
    "base_m": 407.07,
-   "off": 514807,
+   "off": 508775,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM waikato/waikato_2021",
    "npts": 0,
@@ -2129,7 +1977,7 @@
    "nx": 61,
    "ny": 55,
    "base_m": 411.35,
-   "off": 523854,
+   "off": 517822,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM waikato/waikato_2021",
    "npts": 0,
@@ -2151,7 +1999,7 @@
    "nx": 77,
    "ny": 31,
    "base_m": 414.89,
-   "off": 527209,
+   "off": 521177,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM waikato/waikato_2021",
    "npts": 0,
@@ -2173,7 +2021,7 @@
    "nx": 45,
    "ny": 49,
    "base_m": 410.96,
-   "off": 529596,
+   "off": 523564,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM waikato/waikato_2021",
    "npts": 0,
@@ -2195,7 +2043,7 @@
    "nx": 31,
    "ny": 23,
    "base_m": 418.99,
-   "off": 531801,
+   "off": 525769,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM waikato/waikato_2021",
    "npts": 0,
@@ -2217,7 +2065,7 @@
    "nx": 25,
    "ny": 29,
    "base_m": 410.33,
-   "off": 532514,
+   "off": 526482,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM waikato/waikato_2021",
    "npts": 0,
@@ -2239,7 +2087,7 @@
    "nx": 31,
    "ny": 21,
    "base_m": 412.17,
-   "off": 533239,
+   "off": 527207,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM waikato/waikato_2021",
    "npts": 0,
@@ -2261,7 +2109,7 @@
    "nx": 21,
    "ny": 21,
    "base_m": 414.76,
-   "off": 533890,
+   "off": 527858,
    "source": "lidar_1m_dem",
    "dataset": "LINZ 1 m DEM waikato/waikato_2021",
    "npts": 0,
@@ -2278,8 +2126,8 @@
  "encoding_note": "stored Int16 r[j,i] = q[j,i] - q[j,i-1] - q[j-1,i] + q[j-1,i-1] (missing neighbours = 0); decode = prefix sum along rows then down columns; a green with enc=raw stores q directly",
  "kinds": "each entry's 'kind' = green|bunker|slope|mound; 'i' = index into features.<kind> (bunker/green) or a running index",
  "summary": {
-  "patches": 103,
-  "plain_bytes": 1104001,
-  "gz_bytes": 171520
+  "patches": 96,
+  "plain_bytes": 1089588,
+  "gz_bytes": 169329
  }
 }
