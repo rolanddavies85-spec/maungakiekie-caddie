@@ -1,0 +1,213 @@
+{
+ "v": 2,
+ "slug": "frankton-golf-centre",
+ "status": "PASS",
+ "region": "nz",
+ "src": "LINZ 1 m DEM otago/queenstown_2021",
+ "checks": {
+  "dem_nodata": {
+   "status": "PASS",
+   "value": 0.0,
+   "detail": "share of course grid cells with no LiDAR before nearest fill (limit 2%)"
+  },
+  "dem_range": {
+   "status": "PASS",
+   "value": [
+    343.8,
+    360.7
+   ],
+   "detail": "elevation min/max (m)"
+  },
+  "dem_int16": {
+   "status": "PASS",
+   "value": [
+    3438,
+    3607
+   ],
+   "detail": "dem.bin Int16 range at scale 0.1"
+  },
+  "dem_vs_old": {
+   "status": "PASS",
+   "value": 0.025,
+   "detail": "median |new - old dem.bin| at coincident points (m)"
+  },
+  "hole_count": {
+   "status": "PASS",
+   "value": 9,
+   "detail": "holes in course.json (must equal original; multiples of 9 expected)"
+  },
+  "tee_to_green": {
+   "status": "PASS",
+   "value": {
+    "bad": [],
+    "unusual": []
+   },
+   "detail": "straight tee->green distance 30-650 m, <= hole line length"
+  },
+  "tee_green_drop": {
+   "status": "PASS",
+   "value": 2.4,
+   "detail": "max |green_z - tee_z| (m)"
+  },
+  "green_area": {
+   "status": "PASS",
+   "value": {
+    "n": 10,
+    "odd_idx": []
+   },
+   "detail": "green polygon area 80-3500 m2"
+  },
+  "green_patch_coverage": {
+   "status": "PASS",
+   "value": 1.0,
+   "detail": "holes whose green has a 0.5 m patch"
+  },
+  "pack_roundtrip": {
+   "status": "PASS",
+   "value": [
+    10,
+    17
+   ],
+   "detail": "gzip KGHD decoded back (delta2d) and finite"
+  },
+  "pack_size": {
+   "status": "PASS",
+   "value": [
+    10638,
+    20922
+   ],
+   "detail": "gz bytes (greens_hd / micro_patches)"
+  },
+  "micro_patches": {
+   "status": "PASS",
+   "value": {
+    "greens": 10,
+    "bunker": 0,
+    "slope": 17,
+    "mound": 0
+   },
+   "detail": "bunker / slope / mound patches"
+  },
+  "outline_snap": {
+   "status": "PASS",
+   "value": {
+    "snapped_green": 7,
+    "snapped_bunker": 0,
+    "rejected": 3,
+    "max_shift_m": 2.89
+   },
+   "detail": "max displacement cap 4.0 m"
+  },
+  "outline_validity": {
+   "status": "PASS",
+   "value": 2.91,
+   "detail": "independent Hausdorff check original vs snapped (<= cap + rounding), rings valid & simple"
+  },
+  "tee_pads": {
+   "status": "PASS",
+   "value": {
+    "holes_with_pads": 8,
+    "pads": 17
+   },
+   "detail": "terraced tee pad candidates (tee_pins untouched)"
+  },
+  "trees": {
+   "status": "PASS",
+   "value": {
+    "zones_total": 56,
+    "zones_kept": 56,
+    "maxH": 33,
+    "canopy_frac": 0.063,
+    "buildings": "osm:200",
+    "roofs_dropped": 0,
+    "src": "otago/queenstown_2021"
+   },
+   "detail": "canopy fraction of play corridor, max height <= 55 m"
+  }
+ },
+ "timings": {
+  "lidar": 3.88,
+  "snap": 8.04,
+  "patches": 0.35,
+  "tee_pads": 0.02,
+  "trees": 0.26,
+  "pack": 0.21,
+  "qa": 0.01,
+  "total": 12.78
+ },
+ "snap_report": [
+  {
+   "kind": "green",
+   "i": 0,
+   "snapped": true,
+   "max_shift_m": 2.48,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 1,
+   "snapped": true,
+   "max_shift_m": 2.68,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 2,
+   "snapped": true,
+   "max_shift_m": 2.16,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 3,
+   "snapped": false,
+   "max_shift_m": 3.07,
+   "why": "sanity guard (area ratio 1.57, IoU 0.64, max shift 3.1 m)"
+  },
+  {
+   "kind": "green",
+   "i": 4,
+   "snapped": false,
+   "max_shift_m": 2.38,
+   "why": "sanity guard (area ratio 1.44, IoU 0.69, max shift 2.4 m)"
+  },
+  {
+   "kind": "green",
+   "i": 5,
+   "snapped": true,
+   "max_shift_m": 2.73,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 6,
+   "snapped": true,
+   "max_shift_m": 2.89,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 7,
+   "snapped": true,
+   "max_shift_m": 2.72,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 8,
+   "snapped": true,
+   "max_shift_m": 2.5,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 9,
+   "snapped": false,
+   "max_shift_m": 2.69,
+   "why": "sanity guard (area ratio 1.45, IoU 0.68, max shift 2.7 m)"
+  }
+ ],
+ "greens_hd_kept": [
+  "lidar_point_cloud"
+ ]
+}

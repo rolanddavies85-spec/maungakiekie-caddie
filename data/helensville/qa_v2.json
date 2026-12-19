@@ -1,0 +1,439 @@
+{
+ "v": 2,
+ "slug": "helensville",
+ "status": "WARN",
+ "region": "nz",
+ "src": "LINZ 1 m DEM auckland/auckland-part-1_2024",
+ "checks": {
+  "dem_nodata": {
+   "status": "PASS",
+   "value": 0.0,
+   "detail": "share of course grid cells with no LiDAR before nearest fill (limit 2%)"
+  },
+  "dem_range": {
+   "status": "PASS",
+   "value": [
+    6.3,
+    52.8
+   ],
+   "detail": "elevation min/max (m)"
+  },
+  "dem_int16": {
+   "status": "PASS",
+   "value": [
+    63,
+    528
+   ],
+   "detail": "dem.bin Int16 range at scale 0.1"
+  },
+  "dem_vs_old": {
+   "status": "PASS",
+   "value": 0.025,
+   "detail": "median |new - old dem.bin| at coincident points (m)"
+  },
+  "hole_count": {
+   "status": "PASS",
+   "value": 18,
+   "detail": "holes in course.json (must equal original; multiples of 9 expected)"
+  },
+  "tee_to_green": {
+   "status": "PASS",
+   "value": {
+    "bad": [],
+    "unusual": []
+   },
+   "detail": "straight tee->green distance 30-650 m, <= hole line length"
+  },
+  "tee_green_drop": {
+   "status": "PASS",
+   "value": 11.1,
+   "detail": "max |green_z - tee_z| (m)"
+  },
+  "green_area": {
+   "status": "WARN",
+   "value": {
+    "n": 23,
+    "odd_idx": [
+     18
+    ]
+   },
+   "detail": "green polygon area 80-3500 m2"
+  },
+  "green_patch_coverage": {
+   "status": "PASS",
+   "value": 1.0,
+   "detail": "holes whose green has a 0.5 m patch"
+  },
+  "pack_roundtrip": {
+   "status": "PASS",
+   "value": [
+    23,
+    59
+   ],
+   "detail": "gzip KGHD decoded back (delta2d) and finite"
+  },
+  "pack_size": {
+   "status": "PASS",
+   "value": [
+    31331,
+    100876
+   ],
+   "detail": "gz bytes (greens_hd / micro_patches)"
+  },
+  "micro_patches": {
+   "status": "PASS",
+   "value": {
+    "greens": 23,
+    "bunker": 19,
+    "slope": 40,
+    "mound": 0
+   },
+   "detail": "bunker / slope / mound patches"
+  },
+  "outline_snap": {
+   "status": "PASS",
+   "value": {
+    "snapped_green": 15,
+    "snapped_bunker": 17,
+    "rejected": 10,
+    "max_shift_m": 2.99
+   },
+   "detail": "max displacement cap 4.0 m"
+  },
+  "outline_validity": {
+   "status": "PASS",
+   "value": 3.05,
+   "detail": "independent Hausdorff check original vs snapped (<= cap + rounding), rings valid & simple"
+  },
+  "tee_pads": {
+   "status": "PASS",
+   "value": {
+    "holes_with_pads": 18,
+    "pads": 49
+   },
+   "detail": "terraced tee pad candidates (tee_pins untouched)"
+  },
+  "trees": {
+   "status": "PASS",
+   "value": {
+    "zones_total": 272,
+    "zones_kept": 272,
+    "maxH": 47,
+    "canopy_frac": 0.205,
+    "buildings": "osm:1",
+    "roofs_dropped": 0,
+    "src": "auckland/auckland-part-1_2024"
+   },
+   "detail": "canopy fraction of play corridor, max height <= 55 m"
+  }
+ },
+ "timings": {
+  "lidar": 4.59,
+  "snap": 17.1,
+  "patches": 1.98,
+  "tee_pads": 0.05,
+  "trees": 1.37,
+  "pack": 1.0,
+  "qa": 0.03,
+  "total": 26.14
+ },
+ "snap_report": [
+  {
+   "kind": "green",
+   "i": 0,
+   "snapped": true,
+   "max_shift_m": 2.58,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 1,
+   "snapped": false,
+   "max_shift_m": 2.92,
+   "why": "sanity guard (area ratio 1.42, IoU 0.71, max shift 2.9 m)"
+  },
+  {
+   "kind": "green",
+   "i": 2,
+   "snapped": false,
+   "max_shift_m": 2.97,
+   "why": "sanity guard (area ratio 1.50, IoU 0.67, max shift 3.0 m)"
+  },
+  {
+   "kind": "green",
+   "i": 3,
+   "snapped": true,
+   "max_shift_m": 2.33,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 4,
+   "snapped": true,
+   "max_shift_m": 2.99,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 5,
+   "snapped": true,
+   "max_shift_m": 2.59,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 6,
+   "snapped": false,
+   "max_shift_m": 2.79,
+   "why": "sanity guard (area ratio 1.42, IoU 0.70, max shift 2.8 m)"
+  },
+  {
+   "kind": "green",
+   "i": 7,
+   "snapped": true,
+   "max_shift_m": 2.65,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 8,
+   "snapped": true,
+   "max_shift_m": 2.95,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 9,
+   "snapped": true,
+   "max_shift_m": 2.97,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 10,
+   "snapped": true,
+   "max_shift_m": 2.31,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 11,
+   "snapped": false,
+   "max_shift_m": 2.64,
+   "why": "sanity guard (area ratio 1.49, IoU 0.67, max shift 2.6 m)"
+  },
+  {
+   "kind": "green",
+   "i": 12,
+   "snapped": false,
+   "max_shift_m": 2.9,
+   "why": "sanity guard (area ratio 1.46, IoU 0.69, max shift 2.9 m)"
+  },
+  {
+   "kind": "green",
+   "i": 13,
+   "snapped": false,
+   "max_shift_m": 2.73,
+   "why": "sanity guard (area ratio 1.40, IoU 0.71, max shift 2.7 m)"
+  },
+  {
+   "kind": "green",
+   "i": 14,
+   "snapped": false,
+   "max_shift_m": 2.99,
+   "why": "sanity guard (area ratio 1.43, IoU 0.70, max shift 3.0 m)"
+  },
+  {
+   "kind": "green",
+   "i": 15,
+   "snapped": true,
+   "max_shift_m": 2.9,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 16,
+   "snapped": true,
+   "max_shift_m": 2.84,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 17,
+   "snapped": true,
+   "max_shift_m": 2.87,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 18,
+   "snapped": true,
+   "max_shift_m": 1.74,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 19,
+   "snapped": true,
+   "max_shift_m": 2.47,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 20,
+   "snapped": true,
+   "max_shift_m": 2.56,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 21,
+   "snapped": false,
+   "max_shift_m": 2.61,
+   "why": "sanity guard (area ratio 1.84, IoU 0.54, max shift 2.6 m)"
+  },
+  {
+   "kind": "green",
+   "i": 22,
+   "snapped": true,
+   "max_shift_m": 2.71,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 0,
+   "snapped": true,
+   "max_shift_m": 0.93,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 1,
+   "snapped": true,
+   "max_shift_m": 0.2,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 2,
+   "snapped": true,
+   "max_shift_m": 0.65,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 3,
+   "snapped": false,
+   "max_shift_m": 0.0,
+   "why": "no sand region found (shadow/contrast)"
+  },
+  {
+   "kind": "bunker",
+   "i": 4,
+   "snapped": true,
+   "max_shift_m": 1.26,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 5,
+   "snapped": true,
+   "max_shift_m": 0.51,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 6,
+   "snapped": true,
+   "max_shift_m": 0.31,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 7,
+   "snapped": true,
+   "max_shift_m": 0.73,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 8,
+   "snapped": true,
+   "max_shift_m": 1.31,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 9,
+   "snapped": true,
+   "max_shift_m": 0.45,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 10,
+   "snapped": true,
+   "max_shift_m": 1.32,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 11,
+   "snapped": true,
+   "max_shift_m": 2.06,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 12,
+   "snapped": true,
+   "max_shift_m": 0.81,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 13,
+   "snapped": true,
+   "max_shift_m": 0.54,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 14,
+   "snapped": true,
+   "max_shift_m": 0.75,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 15,
+   "snapped": true,
+   "max_shift_m": 0.5,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 16,
+   "snapped": false,
+   "max_shift_m": 2.16,
+   "why": "large shift without DEM depression cue"
+  },
+  {
+   "kind": "bunker",
+   "i": 17,
+   "snapped": true,
+   "max_shift_m": 1.3,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 18,
+   "snapped": true,
+   "max_shift_m": 0.44,
+   "why": ""
+  }
+ ],
+ "greens_hd_kept": [
+  "lidar_point_cloud"
+ ]
+}

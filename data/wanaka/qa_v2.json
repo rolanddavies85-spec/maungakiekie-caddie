@@ -1,0 +1,409 @@
+{
+ "v": 2,
+ "slug": "wanaka",
+ "status": "PASS",
+ "region": "nz",
+ "src": "LINZ 1 m DEM otago/wanaka_2022-2023",
+ "checks": {
+  "dem_nodata": {
+   "status": "PASS",
+   "value": 0.0,
+   "detail": "share of course grid cells with no LiDAR before nearest fill (limit 2%)"
+  },
+  "dem_range": {
+   "status": "PASS",
+   "value": [
+    276.9,
+    337.4
+   ],
+   "detail": "elevation min/max (m)"
+  },
+  "dem_int16": {
+   "status": "PASS",
+   "value": [
+    2769,
+    3374
+   ],
+   "detail": "dem.bin Int16 range at scale 0.1"
+  },
+  "dem_vs_old": {
+   "status": "PASS",
+   "value": 0.025,
+   "detail": "median |new - old dem.bin| at coincident points (m)"
+  },
+  "hole_count": {
+   "status": "PASS",
+   "value": 18,
+   "detail": "holes in course.json (must equal original; multiples of 9 expected)"
+  },
+  "tee_to_green": {
+   "status": "PASS",
+   "value": {
+    "bad": [],
+    "unusual": []
+   },
+   "detail": "straight tee->green distance 30-650 m, <= hole line length"
+  },
+  "tee_green_drop": {
+   "status": "PASS",
+   "value": 10.3,
+   "detail": "max |green_z - tee_z| (m)"
+  },
+  "green_area": {
+   "status": "PASS",
+   "value": {
+    "n": 26,
+    "odd_idx": []
+   },
+   "detail": "green polygon area 80-3500 m2"
+  },
+  "green_patch_coverage": {
+   "status": "PASS",
+   "value": 1.0,
+   "detail": "holes whose green has a 0.5 m patch"
+  },
+  "pack_roundtrip": {
+   "status": "PASS",
+   "value": [
+    26,
+    75
+   ],
+   "detail": "gzip KGHD decoded back (delta2d) and finite"
+  },
+  "pack_size": {
+   "status": "PASS",
+   "value": [
+    35388,
+    128450
+   ],
+   "detail": "gz bytes (greens_hd / micro_patches)"
+  },
+  "micro_patches": {
+   "status": "PASS",
+   "value": {
+    "greens": 26,
+    "bunker": 12,
+    "slope": 40,
+    "mound": 23
+   },
+   "detail": "bunker / slope / mound patches"
+  },
+  "outline_snap": {
+   "status": "PASS",
+   "value": {
+    "snapped_green": 26,
+    "snapped_bunker": 12,
+    "rejected": 0,
+    "max_shift_m": 2.89
+   },
+   "detail": "max displacement cap 4.0 m"
+  },
+  "outline_validity": {
+   "status": "PASS",
+   "value": 2.92,
+   "detail": "independent Hausdorff check original vs snapped (<= cap + rounding), rings valid & simple"
+  },
+  "tee_pads": {
+   "status": "PASS",
+   "value": {
+    "holes_with_pads": 18,
+    "pads": 39
+   },
+   "detail": "terraced tee pad candidates (tee_pins untouched)"
+  },
+  "trees": {
+   "status": "PASS",
+   "value": {
+    "zones_total": 522,
+    "zones_kept": 335,
+    "maxH": 40,
+    "canopy_frac": 0.169,
+    "buildings": "osm:1415",
+    "roofs_dropped": 0,
+    "src": "otago/wanaka_2022-2023"
+   },
+   "detail": "canopy fraction of play corridor, max height <= 55 m"
+  }
+ },
+ "timings": {
+  "lidar": 10.63,
+  "snap": 19.73,
+  "patches": 6.39,
+  "tee_pads": 0.12,
+  "trees": 3.88,
+  "pack": 1.4,
+  "qa": 0.04,
+  "total": 42.24
+ },
+ "snap_report": [
+  {
+   "kind": "green",
+   "i": 0,
+   "snapped": true,
+   "max_shift_m": 2.78,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 1,
+   "snapped": true,
+   "max_shift_m": 2.45,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 2,
+   "snapped": true,
+   "max_shift_m": 2.36,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 3,
+   "snapped": true,
+   "max_shift_m": 2.55,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 4,
+   "snapped": true,
+   "max_shift_m": 2.36,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 5,
+   "snapped": true,
+   "max_shift_m": 2.0,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 6,
+   "snapped": true,
+   "max_shift_m": 2.76,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 7,
+   "snapped": true,
+   "max_shift_m": 2.85,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 8,
+   "snapped": true,
+   "max_shift_m": 2.78,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 9,
+   "snapped": true,
+   "max_shift_m": 2.32,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 10,
+   "snapped": true,
+   "max_shift_m": 2.46,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 11,
+   "snapped": true,
+   "max_shift_m": 2.89,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 12,
+   "snapped": true,
+   "max_shift_m": 2.54,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 13,
+   "snapped": true,
+   "max_shift_m": 2.16,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 14,
+   "snapped": true,
+   "max_shift_m": 2.23,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 15,
+   "snapped": true,
+   "max_shift_m": 2.66,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 16,
+   "snapped": true,
+   "max_shift_m": 2.15,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 17,
+   "snapped": true,
+   "max_shift_m": 2.41,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 18,
+   "snapped": true,
+   "max_shift_m": 1.99,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 19,
+   "snapped": true,
+   "max_shift_m": 2.48,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 20,
+   "snapped": true,
+   "max_shift_m": 2.48,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 21,
+   "snapped": true,
+   "max_shift_m": 2.49,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 22,
+   "snapped": true,
+   "max_shift_m": 2.02,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 23,
+   "snapped": true,
+   "max_shift_m": 2.14,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 24,
+   "snapped": true,
+   "max_shift_m": 2.03,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 25,
+   "snapped": true,
+   "max_shift_m": 2.66,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 0,
+   "snapped": true,
+   "max_shift_m": 0.27,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 1,
+   "snapped": true,
+   "max_shift_m": 0.22,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 2,
+   "snapped": true,
+   "max_shift_m": 0.31,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 3,
+   "snapped": true,
+   "max_shift_m": 0.21,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 4,
+   "snapped": true,
+   "max_shift_m": 0.29,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 5,
+   "snapped": true,
+   "max_shift_m": 0.25,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 6,
+   "snapped": true,
+   "max_shift_m": 0.26,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 7,
+   "snapped": true,
+   "max_shift_m": 0.36,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 8,
+   "snapped": true,
+   "max_shift_m": 0.31,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 9,
+   "snapped": true,
+   "max_shift_m": 0.33,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 10,
+   "snapped": true,
+   "max_shift_m": 0.2,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 11,
+   "snapped": true,
+   "max_shift_m": 0.26,
+   "why": ""
+  }
+ ],
+ "greens_hd_kept": [
+  "lidar_point_cloud"
+ ]
+}

@@ -1,0 +1,325 @@
+{
+ "v": 2,
+ "slug": "balclutha",
+ "status": "PASS",
+ "region": "nz",
+ "src": "LINZ 1 m DEM otago/coastal-catchments_2021",
+ "checks": {
+  "dem_nodata": {
+   "status": "PASS",
+   "value": 0.0,
+   "detail": "share of course grid cells with no LiDAR before nearest fill (limit 2%)"
+  },
+  "dem_range": {
+   "status": "PASS",
+   "value": [
+    5.6,
+    72.0
+   ],
+   "detail": "elevation min/max (m)"
+  },
+  "dem_int16": {
+   "status": "PASS",
+   "value": [
+    56,
+    720
+   ],
+   "detail": "dem.bin Int16 range at scale 0.1"
+  },
+  "dem_vs_old": {
+   "status": "PASS",
+   "value": 0.025,
+   "detail": "median |new - old dem.bin| at coincident points (m)"
+  },
+  "hole_count": {
+   "status": "PASS",
+   "value": 18,
+   "detail": "holes in course.json (must equal original; multiples of 9 expected)"
+  },
+  "tee_to_green": {
+   "status": "PASS",
+   "value": {
+    "bad": [],
+    "unusual": []
+   },
+   "detail": "straight tee->green distance 30-650 m, <= hole line length"
+  },
+  "tee_green_drop": {
+   "status": "PASS",
+   "value": 24.2,
+   "detail": "max |green_z - tee_z| (m)"
+  },
+  "green_area": {
+   "status": "PASS",
+   "value": {
+    "n": 19,
+    "odd_idx": []
+   },
+   "detail": "green polygon area 80-3500 m2"
+  },
+  "green_patch_coverage": {
+   "status": "PASS",
+   "value": 1.0,
+   "detail": "holes whose green has a 0.5 m patch"
+  },
+  "pack_roundtrip": {
+   "status": "PASS",
+   "value": [
+    19,
+    47
+   ],
+   "detail": "gzip KGHD decoded back (delta2d) and finite"
+  },
+  "pack_size": {
+   "status": "PASS",
+   "value": [
+    29094,
+    53563
+   ],
+   "detail": "gz bytes (greens_hd / micro_patches)"
+  },
+  "micro_patches": {
+   "status": "PASS",
+   "value": {
+    "greens": 19,
+    "bunker": 7,
+    "slope": 40,
+    "mound": 0
+   },
+   "detail": "bunker / slope / mound patches"
+  },
+  "outline_snap": {
+   "status": "PASS",
+   "value": {
+    "snapped_green": 19,
+    "snapped_bunker": 6,
+    "rejected": 1,
+    "max_shift_m": 2.85
+   },
+   "detail": "max displacement cap 4.0 m"
+  },
+  "outline_validity": {
+   "status": "PASS",
+   "value": 2.87,
+   "detail": "independent Hausdorff check original vs snapped (<= cap + rounding), rings valid & simple"
+  },
+  "tee_pads": {
+   "status": "PASS",
+   "value": {
+    "holes_with_pads": 17,
+    "pads": 31
+   },
+   "detail": "terraced tee pad candidates (tee_pins untouched)"
+  },
+  "trees": {
+   "status": "PASS",
+   "value": {
+    "zones_total": 260,
+    "zones_kept": 260,
+    "maxH": 39,
+    "canopy_frac": 0.128,
+    "buildings": "osm:5",
+    "roofs_dropped": 0,
+    "src": "otago/coastal-catchments_2021"
+   },
+   "detail": "canopy fraction of play corridor, max height <= 55 m"
+  }
+ },
+ "timings": {
+  "lidar": 4.48,
+  "snap": 13.7,
+  "patches": 1.3,
+  "tee_pads": 0.03,
+  "trees": 0.95,
+  "pack": 0.57,
+  "qa": 0.02,
+  "total": 21.05
+ },
+ "snap_report": [
+  {
+   "kind": "green",
+   "i": 0,
+   "snapped": true,
+   "max_shift_m": 2.84,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 1,
+   "snapped": true,
+   "max_shift_m": 2.75,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 2,
+   "snapped": true,
+   "max_shift_m": 2.7,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 3,
+   "snapped": true,
+   "max_shift_m": 2.69,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 4,
+   "snapped": true,
+   "max_shift_m": 2.45,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 5,
+   "snapped": true,
+   "max_shift_m": 2.65,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 6,
+   "snapped": true,
+   "max_shift_m": 2.52,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 7,
+   "snapped": true,
+   "max_shift_m": 2.83,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 8,
+   "snapped": true,
+   "max_shift_m": 2.69,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 9,
+   "snapped": true,
+   "max_shift_m": 2.54,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 10,
+   "snapped": true,
+   "max_shift_m": 2.49,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 11,
+   "snapped": true,
+   "max_shift_m": 2.45,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 12,
+   "snapped": true,
+   "max_shift_m": 2.43,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 13,
+   "snapped": true,
+   "max_shift_m": 1.55,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 14,
+   "snapped": true,
+   "max_shift_m": 2.69,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 15,
+   "snapped": true,
+   "max_shift_m": 2.85,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 16,
+   "snapped": true,
+   "max_shift_m": 2.5,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 17,
+   "snapped": true,
+   "max_shift_m": 2.42,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 18,
+   "snapped": true,
+   "max_shift_m": 2.48,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 0,
+   "snapped": true,
+   "max_shift_m": 0.33,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 1,
+   "snapped": true,
+   "max_shift_m": 0.36,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 2,
+   "snapped": true,
+   "max_shift_m": 1.17,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 4,
+   "snapped": false,
+   "max_shift_m": 0.0,
+   "why": "no sand region found (shadow/contrast)"
+  },
+  {
+   "kind": "bunker",
+   "i": 5,
+   "snapped": true,
+   "max_shift_m": 0.36,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 6,
+   "snapped": true,
+   "max_shift_m": 1.33,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 7,
+   "snapped": true,
+   "max_shift_m": 0.37,
+   "why": ""
+  }
+ ],
+ "greens_hd_kept": [
+  "lidar_point_cloud"
+ ]
+}

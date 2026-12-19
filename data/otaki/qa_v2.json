@@ -1,0 +1,409 @@
+{
+ "v": 2,
+ "slug": "otaki",
+ "status": "PASS",
+ "region": "nz",
+ "src": "LINZ 1 m DEM wellington/kapiti-coast_2024-2025",
+ "checks": {
+  "dem_nodata": {
+   "status": "PASS",
+   "value": 0.0,
+   "detail": "share of course grid cells with no LiDAR before nearest fill (limit 2%)"
+  },
+  "dem_range": {
+   "status": "PASS",
+   "value": [
+    2.9,
+    32.3
+   ],
+   "detail": "elevation min/max (m)"
+  },
+  "dem_int16": {
+   "status": "PASS",
+   "value": [
+    29,
+    323
+   ],
+   "detail": "dem.bin Int16 range at scale 0.1"
+  },
+  "dem_vs_old": {
+   "status": "PASS",
+   "value": 0.025,
+   "detail": "median |new - old dem.bin| at coincident points (m)"
+  },
+  "hole_count": {
+   "status": "PASS",
+   "value": 18,
+   "detail": "holes in course.json (must equal original; multiples of 9 expected)"
+  },
+  "tee_to_green": {
+   "status": "PASS",
+   "value": {
+    "bad": [],
+    "unusual": []
+   },
+   "detail": "straight tee->green distance 30-650 m, <= hole line length"
+  },
+  "tee_green_drop": {
+   "status": "PASS",
+   "value": 9.8,
+   "detail": "max |green_z - tee_z| (m)"
+  },
+  "green_area": {
+   "status": "PASS",
+   "value": {
+    "n": 20,
+    "odd_idx": []
+   },
+   "detail": "green polygon area 80-3500 m2"
+  },
+  "green_patch_coverage": {
+   "status": "PASS",
+   "value": 1.0,
+   "detail": "holes whose green has a 0.5 m patch"
+  },
+  "pack_roundtrip": {
+   "status": "PASS",
+   "value": [
+    20,
+    58
+   ],
+   "detail": "gzip KGHD decoded back (delta2d) and finite"
+  },
+  "pack_size": {
+   "status": "PASS",
+   "value": [
+    36105,
+    137529
+   ],
+   "detail": "gz bytes (greens_hd / micro_patches)"
+  },
+  "micro_patches": {
+   "status": "PASS",
+   "value": {
+    "greens": 20,
+    "bunker": 18,
+    "slope": 40,
+    "mound": 0
+   },
+   "detail": "bunker / slope / mound patches"
+  },
+  "outline_snap": {
+   "status": "PASS",
+   "value": {
+    "snapped_green": 19,
+    "snapped_bunker": 18,
+    "rejected": 1,
+    "max_shift_m": 3.11
+   },
+   "detail": "max displacement cap 4.0 m"
+  },
+  "outline_validity": {
+   "status": "PASS",
+   "value": 3.11,
+   "detail": "independent Hausdorff check original vs snapped (<= cap + rounding), rings valid & simple"
+  },
+  "tee_pads": {
+   "status": "PASS",
+   "value": {
+    "holes_with_pads": 18,
+    "pads": 48
+   },
+   "detail": "terraced tee pad candidates (tee_pins untouched)"
+  },
+  "trees": {
+   "status": "PASS",
+   "value": {
+    "zones_total": 181,
+    "zones_kept": 181,
+    "maxH": 28,
+    "canopy_frac": 0.1,
+    "buildings": "osm:62",
+    "roofs_dropped": 0,
+    "src": "wellington/kapiti-coast_2024-2025"
+   },
+   "detail": "canopy fraction of play corridor, max height <= 55 m"
+  }
+ },
+ "timings": {
+  "lidar": 4.88,
+  "snap": 15.25,
+  "patches": 1.71,
+  "tee_pads": 0.05,
+  "trees": 0.8,
+  "pack": 1.31,
+  "qa": 0.02,
+  "total": 24.03
+ },
+ "snap_report": [
+  {
+   "kind": "green",
+   "i": 0,
+   "snapped": true,
+   "max_shift_m": 2.92,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 1,
+   "snapped": true,
+   "max_shift_m": 2.62,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 2,
+   "snapped": true,
+   "max_shift_m": 1.72,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 3,
+   "snapped": true,
+   "max_shift_m": 2.95,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 4,
+   "snapped": true,
+   "max_shift_m": 2.69,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 5,
+   "snapped": false,
+   "max_shift_m": 2.81,
+   "why": "sanity guard (area ratio 1.60, IoU 0.62, max shift 2.8 m)"
+  },
+  {
+   "kind": "green",
+   "i": 6,
+   "snapped": true,
+   "max_shift_m": 2.62,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 7,
+   "snapped": true,
+   "max_shift_m": 2.58,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 8,
+   "snapped": true,
+   "max_shift_m": 2.21,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 9,
+   "snapped": true,
+   "max_shift_m": 2.41,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 10,
+   "snapped": true,
+   "max_shift_m": 3.03,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 11,
+   "snapped": true,
+   "max_shift_m": 2.83,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 12,
+   "snapped": true,
+   "max_shift_m": 3.11,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 13,
+   "snapped": true,
+   "max_shift_m": 2.82,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 14,
+   "snapped": true,
+   "max_shift_m": 3.11,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 15,
+   "snapped": true,
+   "max_shift_m": 2.86,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 16,
+   "snapped": true,
+   "max_shift_m": 2.7,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 17,
+   "snapped": true,
+   "max_shift_m": 2.98,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 18,
+   "snapped": true,
+   "max_shift_m": 2.48,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 19,
+   "snapped": true,
+   "max_shift_m": 2.97,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 0,
+   "snapped": true,
+   "max_shift_m": 0.34,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 1,
+   "snapped": true,
+   "max_shift_m": 0.37,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 2,
+   "snapped": true,
+   "max_shift_m": 0.34,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 3,
+   "snapped": true,
+   "max_shift_m": 0.79,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 4,
+   "snapped": true,
+   "max_shift_m": 0.45,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 5,
+   "snapped": true,
+   "max_shift_m": 0.44,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 6,
+   "snapped": true,
+   "max_shift_m": 0.31,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 7,
+   "snapped": true,
+   "max_shift_m": 0.29,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 8,
+   "snapped": true,
+   "max_shift_m": 0.35,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 9,
+   "snapped": true,
+   "max_shift_m": 0.38,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 10,
+   "snapped": true,
+   "max_shift_m": 0.33,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 11,
+   "snapped": true,
+   "max_shift_m": 0.35,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 12,
+   "snapped": true,
+   "max_shift_m": 0.34,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 13,
+   "snapped": true,
+   "max_shift_m": 0.28,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 14,
+   "snapped": true,
+   "max_shift_m": 0.4,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 15,
+   "snapped": true,
+   "max_shift_m": 0.25,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 16,
+   "snapped": true,
+   "max_shift_m": 0.3,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 17,
+   "snapped": true,
+   "max_shift_m": 0.55,
+   "why": ""
+  }
+ ],
+ "greens_hd_kept": [
+  "lidar_point_cloud"
+ ]
+}

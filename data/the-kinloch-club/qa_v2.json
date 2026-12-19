@@ -1,0 +1,132 @@
+{
+ "v": 2,
+ "slug": "the-kinloch-club",
+ "status": "WARN",
+ "region": "nz",
+ "src": "LINZ 1 m DEM waikato/waikato_2021",
+ "checks": {
+  "dem_nodata": {
+   "status": "PASS",
+   "value": 0.0,
+   "detail": "share of course grid cells with no LiDAR before nearest fill (limit 2%)"
+  },
+  "dem_range": {
+   "status": "PASS",
+   "value": [
+    371.1,
+    589.6
+   ],
+   "detail": "elevation min/max (m)"
+  },
+  "dem_int16": {
+   "status": "PASS",
+   "value": [
+    3711,
+    5896
+   ],
+   "detail": "dem.bin Int16 range at scale 0.1"
+  },
+  "dem_vs_old": {
+   "status": "PASS",
+   "value": 0.025,
+   "detail": "median |new - old dem.bin| at coincident points (m)"
+  },
+  "hole_count": {
+   "status": "PASS",
+   "value": 18,
+   "detail": "holes in course.json (must equal original; multiples of 9 expected)"
+  },
+  "tee_to_green": {
+   "status": "PASS",
+   "value": {
+    "bad": [],
+    "unusual": []
+   },
+   "detail": "straight tee->green distance 30-650 m, <= hole line length"
+  },
+  "tee_green_drop": {
+   "status": "PASS",
+   "value": 17.8,
+   "detail": "max |green_z - tee_z| (m)"
+  },
+  "green_area": {
+   "status": "PASS",
+   "value": {
+    "n": 31,
+    "odd_idx": []
+   },
+   "detail": "green polygon area 80-3500 m2"
+  },
+  "green_patch_coverage": {
+   "status": "PASS",
+   "value": 1.0,
+   "detail": "holes whose green has a 0.5 m patch"
+  },
+  "pack_roundtrip": {
+   "status": "PASS",
+   "value": [
+    31,
+    236
+   ],
+   "detail": "gzip KGHD decoded back (delta2d) and finite"
+  },
+  "pack_size": {
+   "status": "PASS",
+   "value": [
+    56140,
+    287544
+   ],
+   "detail": "gz bytes (greens_hd / micro_patches)"
+  },
+  "micro_patches": {
+   "status": "PASS",
+   "value": {
+    "greens": 31,
+    "bunker": 156,
+    "slope": 40,
+    "mound": 40
+   },
+   "detail": "bunker / slope / mound patches"
+  },
+  "outline_snap": {
+   "status": "WARN",
+   "value": "skipped",
+   "detail": "imagery/DEM unavailable: RuntimeError(\"22/163 aerial tiles unavailable (RuntimeError('tile 19/518375/323261 failed: mosaic deadline exceeded'))\")"
+  },
+  "tee_pads": {
+   "status": "PASS",
+   "value": {
+    "holes_with_pads": 18,
+    "pads": 35
+   },
+   "detail": "terraced tee pad candidates (tee_pins untouched)"
+  },
+  "trees": {
+   "status": "PASS",
+   "value": {
+    "zones_total": 100,
+    "zones_kept": 100,
+    "maxH": 41,
+    "canopy_frac": 0.028,
+    "buildings": "osm:513",
+    "roofs_dropped": 0,
+    "src": "waikato/waikato_2021"
+   },
+   "detail": "canopy fraction of play corridor, max height <= 55 m"
+  }
+ },
+ "timings": {
+  "lidar": 8.01,
+  "snap": 121.76,
+  "patches": 1242.31,
+  "tee_pads": 0.14,
+  "trees": 2.02,
+  "pack": 2.23,
+  "qa": 0.06,
+  "total": 1376.77
+ },
+ "snap_report": [],
+ "greens_hd_kept": [
+  "lidar_point_cloud"
+ ]
+}

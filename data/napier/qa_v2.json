@@ -1,0 +1,528 @@
+{
+ "v": 2,
+ "slug": "napier",
+ "status": "PASS",
+ "region": "nz",
+ "src": "LINZ 1 m DEM hawkes-bay/hawkes-bay_2023",
+ "checks": {
+  "dem_nodata": {
+   "status": "PASS",
+   "value": 0.0,
+   "detail": "share of course grid cells with no LiDAR before nearest fill (limit 2%)"
+  },
+  "dem_range": {
+   "status": "PASS",
+   "value": [
+    7.9,
+    33.5
+   ],
+   "detail": "elevation min/max (m)"
+  },
+  "dem_int16": {
+   "status": "PASS",
+   "value": [
+    79,
+    335
+   ],
+   "detail": "dem.bin Int16 range at scale 0.1"
+  },
+  "dem_vs_old": {
+   "status": "PASS",
+   "value": 0.025,
+   "detail": "median |new - old dem.bin| at coincident points (m)"
+  },
+  "hole_count": {
+   "status": "PASS",
+   "value": 18,
+   "detail": "holes in course.json (must equal original; multiples of 9 expected)"
+  },
+  "tee_to_green": {
+   "status": "PASS",
+   "value": {
+    "bad": [],
+    "unusual": []
+   },
+   "detail": "straight tee->green distance 30-650 m, <= hole line length"
+  },
+  "tee_green_drop": {
+   "status": "PASS",
+   "value": 4.5,
+   "detail": "max |green_z - tee_z| (m)"
+  },
+  "green_area": {
+   "status": "PASS",
+   "value": {
+    "n": 21,
+    "odd_idx": []
+   },
+   "detail": "green polygon area 80-3500 m2"
+  },
+  "green_patch_coverage": {
+   "status": "PASS",
+   "value": 1.0,
+   "detail": "holes whose green has a 0.5 m patch"
+  },
+  "pack_roundtrip": {
+   "status": "PASS",
+   "value": [
+    21,
+    75
+   ],
+   "detail": "gzip KGHD decoded back (delta2d) and finite"
+  },
+  "pack_size": {
+   "status": "PASS",
+   "value": [
+    36833,
+    128306
+   ],
+   "detail": "gz bytes (greens_hd / micro_patches)"
+  },
+  "micro_patches": {
+   "status": "PASS",
+   "value": {
+    "greens": 21,
+    "bunker": 34,
+    "slope": 40,
+    "mound": 1
+   },
+   "detail": "bunker / slope / mound patches"
+  },
+  "outline_snap": {
+   "status": "PASS",
+   "value": {
+    "snapped_green": 20,
+    "snapped_bunker": 32,
+    "rejected": 3,
+    "max_shift_m": 3.16
+   },
+   "detail": "max displacement cap 4.0 m"
+  },
+  "outline_validity": {
+   "status": "PASS",
+   "value": 3.18,
+   "detail": "independent Hausdorff check original vs snapped (<= cap + rounding), rings valid & simple"
+  },
+  "tee_pads": {
+   "status": "PASS",
+   "value": {
+    "holes_with_pads": 18,
+    "pads": 44
+   },
+   "detail": "terraced tee pad candidates (tee_pins untouched)"
+  },
+  "trees": {
+   "status": "PASS",
+   "value": {
+    "zones_total": 439,
+    "zones_kept": 282,
+    "maxH": 52,
+    "canopy_frac": 0.243,
+    "buildings": "osm:19",
+    "roofs_dropped": 0,
+    "src": "hawkes-bay/hawkes-bay_2023"
+   },
+   "detail": "canopy fraction of play corridor, max height <= 55 m"
+  }
+ },
+ "timings": {
+  "lidar": 8.17,
+  "snap": 111.52,
+  "patches": 3.24,
+  "tee_pads": 0.07,
+  "trees": 2.35,
+  "pack": 1.28,
+  "qa": 0.03,
+  "total": 126.69
+ },
+ "snap_report": [
+  {
+   "kind": "green",
+   "i": 0,
+   "snapped": true,
+   "max_shift_m": 2.93,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 1,
+   "snapped": true,
+   "max_shift_m": 2.24,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 2,
+   "snapped": true,
+   "max_shift_m": 2.76,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 3,
+   "snapped": true,
+   "max_shift_m": 2.51,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 4,
+   "snapped": true,
+   "max_shift_m": 2.57,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 5,
+   "snapped": true,
+   "max_shift_m": 2.69,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 6,
+   "snapped": true,
+   "max_shift_m": 2.34,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 7,
+   "snapped": true,
+   "max_shift_m": 2.73,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 8,
+   "snapped": true,
+   "max_shift_m": 2.27,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 9,
+   "snapped": true,
+   "max_shift_m": 2.05,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 10,
+   "snapped": true,
+   "max_shift_m": 3.16,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 11,
+   "snapped": true,
+   "max_shift_m": 2.47,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 12,
+   "snapped": true,
+   "max_shift_m": 2.44,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 13,
+   "snapped": true,
+   "max_shift_m": 3.03,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 14,
+   "snapped": true,
+   "max_shift_m": 2.32,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 15,
+   "snapped": true,
+   "max_shift_m": 2.76,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 16,
+   "snapped": true,
+   "max_shift_m": 3.1,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 17,
+   "snapped": true,
+   "max_shift_m": 2.42,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 18,
+   "snapped": true,
+   "max_shift_m": 2.7,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 19,
+   "snapped": false,
+   "max_shift_m": 2.63,
+   "why": "sanity guard (area ratio 1.41, IoU 0.71, max shift 2.6 m)"
+  },
+  {
+   "kind": "green",
+   "i": 20,
+   "snapped": true,
+   "max_shift_m": 2.31,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 0,
+   "snapped": true,
+   "max_shift_m": 0.36,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 1,
+   "snapped": true,
+   "max_shift_m": 0.31,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 2,
+   "snapped": true,
+   "max_shift_m": 0.29,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 3,
+   "snapped": true,
+   "max_shift_m": 0.26,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 4,
+   "snapped": true,
+   "max_shift_m": 0.21,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 5,
+   "snapped": true,
+   "max_shift_m": 0.23,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 6,
+   "snapped": true,
+   "max_shift_m": 0.61,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 7,
+   "snapped": true,
+   "max_shift_m": 0.35,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 8,
+   "snapped": true,
+   "max_shift_m": 0.34,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 9,
+   "snapped": true,
+   "max_shift_m": 1.47,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 10,
+   "snapped": true,
+   "max_shift_m": 0.43,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 11,
+   "snapped": true,
+   "max_shift_m": 0.26,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 12,
+   "snapped": true,
+   "max_shift_m": 1.53,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 13,
+   "snapped": true,
+   "max_shift_m": 0.26,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 14,
+   "snapped": true,
+   "max_shift_m": 1.81,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 15,
+   "snapped": true,
+   "max_shift_m": 0.29,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 16,
+   "snapped": true,
+   "max_shift_m": 0.58,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 17,
+   "snapped": true,
+   "max_shift_m": 1.18,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 18,
+   "snapped": true,
+   "max_shift_m": 0.54,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 19,
+   "snapped": true,
+   "max_shift_m": 1.22,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 20,
+   "snapped": true,
+   "max_shift_m": 1.31,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 21,
+   "snapped": true,
+   "max_shift_m": 0.31,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 22,
+   "snapped": true,
+   "max_shift_m": 1.35,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 23,
+   "snapped": true,
+   "max_shift_m": 0.22,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 24,
+   "snapped": true,
+   "max_shift_m": 1.43,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 25,
+   "snapped": true,
+   "max_shift_m": 0.34,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 26,
+   "snapped": false,
+   "max_shift_m": 1.97,
+   "why": "large shift without DEM depression cue"
+  },
+  {
+   "kind": "bunker",
+   "i": 27,
+   "snapped": true,
+   "max_shift_m": 2.11,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 28,
+   "snapped": false,
+   "max_shift_m": 1.91,
+   "why": "sanity guard (area ratio 1.73, IoU 0.53, max shift 1.9 m)"
+  },
+  {
+   "kind": "bunker",
+   "i": 29,
+   "snapped": true,
+   "max_shift_m": 0.3,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 30,
+   "snapped": true,
+   "max_shift_m": 0.34,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 31,
+   "snapped": true,
+   "max_shift_m": 1.39,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 32,
+   "snapped": true,
+   "max_shift_m": 0.26,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 33,
+   "snapped": true,
+   "max_shift_m": 1.84,
+   "why": ""
+  }
+ ],
+ "greens_hd_kept": [
+  "lidar_point_cloud"
+ ]
+}

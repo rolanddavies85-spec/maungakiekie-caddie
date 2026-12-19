@@ -1,0 +1,759 @@
+{
+ "v": 2,
+ "slug": "bottle-lake",
+ "status": "PASS",
+ "region": "nz",
+ "src": "LINZ 1 m DEM canterbury/christchurch_2024-2025",
+ "checks": {
+  "dem_nodata": {
+   "status": "PASS",
+   "value": 0.0,
+   "detail": "share of course grid cells with no LiDAR before nearest fill (limit 2%)"
+  },
+  "dem_range": {
+   "status": "PASS",
+   "value": [
+    1.6,
+    13.5
+   ],
+   "detail": "elevation min/max (m)"
+  },
+  "dem_int16": {
+   "status": "PASS",
+   "value": [
+    16,
+    135
+   ],
+   "detail": "dem.bin Int16 range at scale 0.1"
+  },
+  "dem_vs_old": {
+   "status": "PASS",
+   "value": 0.025,
+   "detail": "median |new - old dem.bin| at coincident points (m)"
+  },
+  "hole_count": {
+   "status": "PASS",
+   "value": 18,
+   "detail": "holes in course.json (must equal original; multiples of 9 expected)"
+  },
+  "tee_to_green": {
+   "status": "PASS",
+   "value": {
+    "bad": [],
+    "unusual": []
+   },
+   "detail": "straight tee->green distance 30-650 m, <= hole line length"
+  },
+  "tee_green_drop": {
+   "status": "PASS",
+   "value": 2.0,
+   "detail": "max |green_z - tee_z| (m)"
+  },
+  "green_area": {
+   "status": "PASS",
+   "value": {
+    "n": 41,
+    "odd_idx": []
+   },
+   "detail": "green polygon area 80-3500 m2"
+  },
+  "green_patch_coverage": {
+   "status": "PASS",
+   "value": 1.0,
+   "detail": "holes whose green has a 0.5 m patch"
+  },
+  "pack_roundtrip": {
+   "status": "PASS",
+   "value": [
+    41,
+    110
+   ],
+   "detail": "gzip KGHD decoded back (delta2d) and finite"
+  },
+  "pack_size": {
+   "status": "PASS",
+   "value": [
+    66052,
+    106903
+   ],
+   "detail": "gz bytes (greens_hd / micro_patches)"
+  },
+  "micro_patches": {
+   "status": "PASS",
+   "value": {
+    "greens": 41,
+    "bunker": 47,
+    "slope": 40,
+    "mound": 23
+   },
+   "detail": "bunker / slope / mound patches"
+  },
+  "outline_snap": {
+   "status": "PASS",
+   "value": {
+    "snapped_green": 40,
+    "snapped_bunker": 47,
+    "rejected": 1,
+    "max_shift_m": 3.3
+   },
+   "detail": "max displacement cap 4.0 m"
+  },
+  "outline_validity": {
+   "status": "PASS",
+   "value": 3.31,
+   "detail": "independent Hausdorff check original vs snapped (<= cap + rounding), rings valid & simple"
+  },
+  "tee_pads": {
+   "status": "PASS",
+   "value": {
+    "holes_with_pads": 16,
+    "pads": 43
+   },
+   "detail": "terraced tee pad candidates (tee_pins untouched)"
+  },
+  "trees": {
+   "status": "PASS",
+   "value": {
+    "zones_total": 483,
+    "zones_kept": 287,
+    "maxH": 43,
+    "canopy_frac": 0.259,
+    "buildings": "osm:907",
+    "roofs_dropped": 0,
+    "src": "canterbury/christchurch_2024-2025"
+   },
+   "detail": "canopy fraction of play corridor, max height <= 55 m"
+  }
+ },
+ "timings": {
+  "lidar": 7.73,
+  "snap": 33.34,
+  "patches": 5.2,
+  "tee_pads": 0.08,
+  "trees": 3.11,
+  "pack": 1.45,
+  "qa": 0.03,
+  "total": 50.97
+ },
+ "snap_report": [
+  {
+   "kind": "green",
+   "i": 0,
+   "snapped": true,
+   "max_shift_m": 2.03,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 1,
+   "snapped": true,
+   "max_shift_m": 2.45,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 2,
+   "snapped": true,
+   "max_shift_m": 2.76,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 3,
+   "snapped": true,
+   "max_shift_m": 2.77,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 4,
+   "snapped": true,
+   "max_shift_m": 2.63,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 5,
+   "snapped": true,
+   "max_shift_m": 2.82,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 6,
+   "snapped": true,
+   "max_shift_m": 2.66,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 7,
+   "snapped": true,
+   "max_shift_m": 2.88,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 8,
+   "snapped": true,
+   "max_shift_m": 3.16,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 9,
+   "snapped": true,
+   "max_shift_m": 2.21,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 10,
+   "snapped": true,
+   "max_shift_m": 2.87,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 11,
+   "snapped": true,
+   "max_shift_m": 2.51,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 12,
+   "snapped": true,
+   "max_shift_m": 2.93,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 13,
+   "snapped": true,
+   "max_shift_m": 3.06,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 14,
+   "snapped": true,
+   "max_shift_m": 2.85,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 15,
+   "snapped": true,
+   "max_shift_m": 2.42,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 16,
+   "snapped": true,
+   "max_shift_m": 2.94,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 17,
+   "snapped": true,
+   "max_shift_m": 1.87,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 18,
+   "snapped": true,
+   "max_shift_m": 2.49,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 19,
+   "snapped": true,
+   "max_shift_m": 2.44,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 20,
+   "snapped": true,
+   "max_shift_m": 2.73,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 21,
+   "snapped": false,
+   "max_shift_m": 2.79,
+   "why": "sanity guard (area ratio 1.47, IoU 0.68, max shift 2.8 m)"
+  },
+  {
+   "kind": "green",
+   "i": 22,
+   "snapped": true,
+   "max_shift_m": 2.88,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 23,
+   "snapped": true,
+   "max_shift_m": 2.56,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 24,
+   "snapped": true,
+   "max_shift_m": 2.18,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 25,
+   "snapped": true,
+   "max_shift_m": 2.28,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 26,
+   "snapped": true,
+   "max_shift_m": 3.24,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 27,
+   "snapped": true,
+   "max_shift_m": 2.31,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 28,
+   "snapped": true,
+   "max_shift_m": 2.9,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 29,
+   "snapped": true,
+   "max_shift_m": 2.8,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 30,
+   "snapped": true,
+   "max_shift_m": 2.99,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 31,
+   "snapped": true,
+   "max_shift_m": 2.78,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 32,
+   "snapped": true,
+   "max_shift_m": 2.83,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 33,
+   "snapped": true,
+   "max_shift_m": 2.83,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 34,
+   "snapped": true,
+   "max_shift_m": 3.3,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 35,
+   "snapped": true,
+   "max_shift_m": 2.71,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 36,
+   "snapped": true,
+   "max_shift_m": 2.81,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 37,
+   "snapped": true,
+   "max_shift_m": 2.43,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 38,
+   "snapped": true,
+   "max_shift_m": 2.68,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 39,
+   "snapped": true,
+   "max_shift_m": 2.68,
+   "why": ""
+  },
+  {
+   "kind": "green",
+   "i": 40,
+   "snapped": true,
+   "max_shift_m": 2.62,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 0,
+   "snapped": true,
+   "max_shift_m": 0.37,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 1,
+   "snapped": true,
+   "max_shift_m": 2.18,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 2,
+   "snapped": true,
+   "max_shift_m": 0.32,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 3,
+   "snapped": true,
+   "max_shift_m": 0.51,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 4,
+   "snapped": true,
+   "max_shift_m": 1.79,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 5,
+   "snapped": true,
+   "max_shift_m": 0.68,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 6,
+   "snapped": true,
+   "max_shift_m": 0.31,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 7,
+   "snapped": true,
+   "max_shift_m": 0.92,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 8,
+   "snapped": true,
+   "max_shift_m": 0.33,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 9,
+   "snapped": true,
+   "max_shift_m": 0.36,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 10,
+   "snapped": true,
+   "max_shift_m": 0.23,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 11,
+   "snapped": true,
+   "max_shift_m": 0.31,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 12,
+   "snapped": true,
+   "max_shift_m": 0.46,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 13,
+   "snapped": true,
+   "max_shift_m": 0.3,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 14,
+   "snapped": true,
+   "max_shift_m": 0.31,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 15,
+   "snapped": true,
+   "max_shift_m": 0.24,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 16,
+   "snapped": true,
+   "max_shift_m": 0.27,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 17,
+   "snapped": true,
+   "max_shift_m": 0.35,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 18,
+   "snapped": true,
+   "max_shift_m": 0.37,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 19,
+   "snapped": true,
+   "max_shift_m": 0.35,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 20,
+   "snapped": true,
+   "max_shift_m": 0.33,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 21,
+   "snapped": true,
+   "max_shift_m": 0.32,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 22,
+   "snapped": true,
+   "max_shift_m": 0.31,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 23,
+   "snapped": true,
+   "max_shift_m": 0.59,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 24,
+   "snapped": true,
+   "max_shift_m": 0.37,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 25,
+   "snapped": true,
+   "max_shift_m": 0.34,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 26,
+   "snapped": true,
+   "max_shift_m": 1.1,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 27,
+   "snapped": true,
+   "max_shift_m": 0.34,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 28,
+   "snapped": true,
+   "max_shift_m": 0.44,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 29,
+   "snapped": true,
+   "max_shift_m": 0.34,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 30,
+   "snapped": true,
+   "max_shift_m": 0.32,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 31,
+   "snapped": true,
+   "max_shift_m": 0.32,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 32,
+   "snapped": true,
+   "max_shift_m": 0.22,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 33,
+   "snapped": true,
+   "max_shift_m": 0.34,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 34,
+   "snapped": true,
+   "max_shift_m": 0.37,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 35,
+   "snapped": true,
+   "max_shift_m": 0.34,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 36,
+   "snapped": true,
+   "max_shift_m": 0.25,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 37,
+   "snapped": true,
+   "max_shift_m": 0.42,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 38,
+   "snapped": true,
+   "max_shift_m": 0.34,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 39,
+   "snapped": true,
+   "max_shift_m": 0.33,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 40,
+   "snapped": true,
+   "max_shift_m": 1.2,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 41,
+   "snapped": true,
+   "max_shift_m": 0.43,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 42,
+   "snapped": true,
+   "max_shift_m": 0.31,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 43,
+   "snapped": true,
+   "max_shift_m": 0.33,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 44,
+   "snapped": true,
+   "max_shift_m": 0.34,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 45,
+   "snapped": true,
+   "max_shift_m": 0.33,
+   "why": ""
+  },
+  {
+   "kind": "bunker",
+   "i": 46,
+   "snapped": true,
+   "max_shift_m": 0.87,
+   "why": ""
+  }
+ ],
+ "greens_hd_kept": [
+  "lidar_point_cloud"
+ ]
+}

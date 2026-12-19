@@ -4884,6 +4884,141 @@
    "region": "Georgia",
    "country": "United States",
    "state": "GA"
+  },
+  {
+   "id": "rancho-del-sol-golf-club-ca",
+   "name": "Rancho Del Sol Golf Club",
+   "short": "Rancho Del Sol Golf Club",
+   "holes": 18,
+   "course": "data/us/rancho-del-sol-golf-club-ca/course.json",
+   "dem": "data/us/rancho-del-sol-golf-club-ca/dem.bin",
+   "center": [
+    33.8992,
+    -117.1751
+   ],
+   "region": "California",
+   "country": "United States",
+   "state": "CA"
+  },
+  {
+   "id": "miromar-lakes-beach-golf-club-fl",
+   "name": "Miromar Lakes Beach & Golf Club",
+   "short": "Miromar Lakes Beach & Golf Club",
+   "holes": 18,
+   "course": "data/us/miromar-lakes-beach-golf-club-fl/course.json",
+   "dem": "data/us/miromar-lakes-beach-golf-club-fl/dem.bin",
+   "center": [
+    26.468,
+    -81.7865
+   ],
+   "region": "Florida",
+   "country": "United States",
+   "state": "FL"
+  },
+  {
+   "id": "windermere-golf-club-ga",
+   "name": "Windermere Golf Club",
+   "short": "Windermere Golf Club",
+   "holes": 18,
+   "course": "data/us/windermere-golf-club-ga/course.json",
+   "dem": "data/us/windermere-golf-club-ga/dem.bin",
+   "center": [
+    34.1404,
+    -84.1206
+   ],
+   "region": "Georgia",
+   "country": "United States",
+   "state": "GA"
+  },
+  {
+   "id": "fiddler-s-creek-fl",
+   "name": "Fiddler's Creek",
+   "short": "Fiddler's Creek",
+   "holes": 18,
+   "course": "data/us/fiddler-s-creek-fl/course.json",
+   "dem": "data/us/fiddler-s-creek-fl/dem.bin",
+   "center": [
+    26.0185,
+    -81.6711
+   ],
+   "region": "Florida",
+   "country": "United States",
+   "state": "FL"
+  },
+  {
+   "id": "the-reserve-club-at-st-james-nc",
+   "name": "The Reserve Club at St. James",
+   "short": "The Reserve Club at St. James",
+   "holes": 18,
+   "course": "data/us/the-reserve-club-at-st-james-nc/course.json",
+   "dem": "data/us/the-reserve-club-at-st-james-nc/dem.bin",
+   "center": [
+    33.9492,
+    -78.1069
+   ],
+   "region": "North Carolina",
+   "country": "United States",
+   "state": "NC"
+  },
+  {
+   "id": "southbridge-golf-club-ga",
+   "name": "Southbridge Golf Club",
+   "short": "Southbridge Golf Club",
+   "holes": 18,
+   "course": "data/us/southbridge-golf-club-ga/course.json",
+   "dem": "data/us/southbridge-golf-club-ga/dem.bin",
+   "center": [
+    32.0671,
+    -81.2293
+   ],
+   "region": "Georgia",
+   "country": "United States",
+   "state": "GA"
+  },
+  {
+   "id": "grand-haven-golf-club-fl",
+   "name": "Grand Haven Golf Club",
+   "short": "Grand Haven Golf Club",
+   "holes": 18,
+   "course": "data/us/grand-haven-golf-club-fl/course.json",
+   "dem": "data/us/grand-haven-golf-club-fl/dem.bin",
+   "center": [
+    29.5397,
+    -81.1672
+   ],
+   "region": "Florida",
+   "country": "United States",
+   "state": "FL"
+  },
+  {
+   "id": "bridgemill-athletic-club-ga",
+   "name": "BridgeMill Athletic Club",
+   "short": "BridgeMill Athletic Club",
+   "holes": 18,
+   "course": "data/us/bridgemill-athletic-club-ga/course.json",
+   "dem": "data/us/bridgemill-athletic-club-ga/dem.bin",
+   "center": [
+    34.1889,
+    -84.5512
+   ],
+   "region": "Georgia",
+   "country": "United States",
+   "state": "GA"
+  },
+  {
+   "id": "healy-point-country-club-ga",
+   "name": "Healy Point Country Club",
+   "short": "Healy Point Country Club",
+   "holes": 18,
+   "course": "data/us/healy-point-country-club-ga/course.json",
+   "dem": "data/us/healy-point-country-club-ga/dem.bin",
+   "center": [
+    32.9386,
+    -83.6605
+   ],
+   "region": "Georgia",
+   "country": "United States",
+   "state": "GA"
   }
  ]
 }
