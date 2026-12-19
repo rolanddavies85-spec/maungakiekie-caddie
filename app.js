@@ -44,7 +44,7 @@ if (!S.shapeV) { S.shapeV = 2; if (S.shape === 'fade') S.shape = 'slight'; if (S
 if (!['draw', 'straight', 'slight', 'fade'].includes(S.shape)) S.shape = 'slight'; if (S.aimBias == null) S.aimBias = true; if (!S.lrReset) S.lrReset = {}; if (!S.teeBy) S.teeBy = {}; if (S.trees == null) S.trees = true;
 /* v14b declutter: tree canopy + bunker depth ALWAYS feed the caddie math; only their map drawing is opt-in (⋯ menu, remembered, default off).
    Weather / wind / temperature / turf firmness are automatic: any old manual override (the map's old turf pill used to set one) is reset once. */
-if (S.treeVis == null) S.treeVis = false; if (S.bunkerVis == null) S.bunkerVis = false; if (S.hand !== 'L') S.hand = 'R';
+if (S.treeVis == null) S.treeVis = false; if (S.bunkerVis == null) S.bunkerVis = false; if (S.arcVis == null) S.arcVis = false; if (S.hand !== 'L') S.hand = 'R';
 if (!S.v14b) { S.v14b = 1; S.trees = true; S.cond = 'auto'; S.windMode = 'auto'; S.tempMode = 'auto'; S.hourIdx = null; }
 const HS = () => S.hand === 'L' ? -1 : 1;   // handedness: a left-hander's fade / draw curves the other way
 let bag = LS.get('bag2', null); if (!Array.isArray(bag) || !bag.length) bag = JSON.parse(JSON.stringify(DEFAULT_BAG));
@@ -814,7 +814,7 @@ function draw() {
   ctx.setLineDash([5, 7]); ctx.strokeStyle = 'rgba(255,255,255,.42)'; ctx.lineWidth = 1.25; ctx.beginPath(); h.line.forEach((p, i) => { const [x, y] = xy2s(p[0], p[1]); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }); ctx.stroke(); ctx.setLineDash([]);
   // v14b: just two short dotted 100 / 150 yardage arcs around the pin (the 200 arc is gone), parked beside the fairway, never on the aim line / target / HUD / notes
   const [px0, py0] = xy2s(c.pinPt[0], c.pinPt[1]), P_B = xy2s(c.B[0], c.B[1]), P_A = xy2s(c.A[0], c.A[1]), P_L = xy2s(c.L[0], c.L[1]);
-  { const sd = (x, y, p, q) => { const dx = q[0] - p[0], dy = q[1] - p[1], l2 = dx * dx + dy * dy || 1, t = Math.max(0, Math.min(1, ((x - p[0]) * dx + (y - p[1]) * dy) / l2)); return hyp(x - p[0] - dx * t, y - p[1] - dy * t); };
+  if (S.arcVis) { const sd = (x, y, p, q) => { const dx = q[0] - p[0], dy = q[1] - p[1], l2 = dx * dx + dy * dy || 1, t = Math.max(0, Math.min(1, ((x - p[0]) * dx + (y - p[1]) * dy) / l2)); return hyp(x - p[0] - dx * t, y - p[1] - dy * t); };
     const pend = st.cur && hyp(st.cur.x - st.ball.x, st.cur.y - st.ball.y) > 3 ? xy2s(st.cur.x, st.cur.y) : null, mid = [(P_B[0] + P_L[0]) / 2 + 28, (P_B[1] + P_L[1]) / 2];
     const rects = ov.map(r => r.slice(0, 4)).concat([[NA[0] - 18, NA[1] - 26, W, NA[1] + 18]]);
     const ok = (x, y, pad) => x > pad && x < W - pad && y > pad + 4 && y < H - pad && !rects.some(r => x > r[0] - pad / 2 && x < r[2] + pad / 2 && y > r[1] - pad / 2 && y < r[3] + pad / 2) &&
@@ -1103,7 +1103,7 @@ function openMore() { const o = hdOf(S.hole), s = o.shots[o.shots.length - 1]; s
       '<div class="grid g2"><button data-act="clrc" class="sec">' + ico('loc') + 'Ball to GPS</button><button data-act="clrt" class="sec">' + ico('x') + 'Clear target</button>' +
       '<button data-act="green" class="sec">Green view</button>' + (s ? '<button data-act="bad" class="sec' + (s.bad ? ' on' : '') + '">' + (s.bad ? 'Last shot: bad' : 'Mark last shot bad') + '</button>' : '<button data-act="wind" class="sec">Weather</button>') + '</div>' +
     '</div>' +
-    '<h3 class="gh3">Map layers</h3><div class="group">' + (TREES ? sw('treevis', !!S.treeVis, 'Tree heights', 'sw-trees') : '') + sw('bunkvis', !!S.bunkerVis, 'Bunker depths', 'sw-bunk') +
+    '<h3 class="gh3">Map layers</h3><div class="group">' + (TREES ? sw('treevis', !!S.treeVis, 'Tree heights', 'sw-trees') : '') + sw('bunkvis', !!S.bunkerVis, 'Bunker depths', 'sw-bunk') + sw('arcvis', !!S.arcVis, '100 / 150 arcs', 'sw-arcs') +
       '<div class="dim small">Off keeps the map clean. Trees and bunker depth still count in every caddie call.</div></div>' +
     teeCardHtml() + '<details class="adv"><summary>Shot details</summary>' + detailsHTML() + '</details>' + '<button class="sec" data-act="close" style="margin-top:10px">Close</button>'); }
 function openHoles() { sh = { t: 'holes' };
@@ -1130,6 +1130,7 @@ function sheetClick(e) { const pr = e.target.closest('[data-creg]'); if (pr) { c
   else if (a === 'lie') { st.lie = t.dataset.v; st.lieMan = st.cur ? { x: st.cur.x, y: st.cur.y } : { x: st.ball.x, y: st.ball.y }; update(); openMore(); }
   else if (a === 'treevis') { S.treeVis = !S.treeVis; saveS(); update(); openMore(); }
   else if (a === 'bunkvis') { S.bunkerVis = !S.bunkerVis; saveS(); update(); openMore(); }
+  else if (a === 'arcvis') { S.arcVis = !S.arcVis; saveS(); update(); openMore(); }
   else if (a === 'green') { closeSheet(); setGreenView(true); }
   else if (a === 'lidar') { S.lidarBunkers = !S.lidarBunkers; saveS(); HOLES.forEach(h => { delete h._adv; }); closeSheet(); update(); toast('LiDAR bunkers ' + (S.lidarBunkers ? 'on' : 'off')); }
   else if (a === 'trees') { S.treeVis = !S.treeVis; saveS(); closeSheet(); update(); toast('Tree heights ' + (S.treeVis ? 'shown' : 'hidden')); }
