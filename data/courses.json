@@ -1055,6 +1055,19 @@
    ]
   },
   {
+   "id": "taupo",
+   "name": "Taupo",
+   "short": "Taupo",
+   "region": "Waikato",
+   "holes": 18,
+   "course": "data/taupo/course.json",
+   "dem": "data/taupo/dem.bin",
+   "center": [
+    -38.6778,
+    176.103
+   ]
+  },
+  {
    "id": "te-aroha",
    "name": "Te Aroha",
    "short": "Te Aroha",
@@ -2585,6 +2598,19 @@
    ]
   },
   {
+   "id": "pegasus-golf-and-sports-club",
+   "name": "Pegasus Golf and Sports Club",
+   "short": "Pegasus Golf and Sports Club",
+   "region": "Canterbury",
+   "holes": 18,
+   "course": "data/pegasus-golf-and-sports-club/course.json",
+   "dem": "data/pegasus-golf-and-sports-club/dem.bin",
+   "center": [
+    -43.3116,
+    172.6818
+   ]
+  },
+  {
    "id": "pleasant-point",
    "name": "Pleasant Point",
    "short": "Pleasant Point",
@@ -2725,6 +2751,19 @@
    "center": [
     -44.3038,
     171.2379
+   ]
+  },
+  {
+   "id": "tinwald-goft-club",
+   "name": "Tinwald Goft Club",
+   "short": "Tinwald Goft Club",
+   "region": "Canterbury",
+   "holes": 18,
+   "course": "data/tinwald-goft-club/course.json",
+   "dem": "data/tinwald-goft-club/dem.bin",
+   "center": [
+    -43.9197,
+    171.708
    ]
   },
   {
@@ -2958,6 +2997,19 @@
    "center": [
     -46.1555,
     168.1489
+   ]
+  },
+  {
+   "id": "dunstan",
+   "name": "Dunstan",
+   "short": "Dunstan",
+   "region": "Otago & Southland",
+   "holes": 18,
+   "course": "data/dunstan/course.json",
+   "dem": "data/dunstan/dem.bin",
+   "center": [
+    -45.1955,
+    169.3249
    ]
   },
   {
@@ -3283,6 +3335,19 @@
    "center": [
     -45.8417,
     170.3862
+   ]
+  },
+  {
+   "id": "the-hills",
+   "name": "The Hills",
+   "short": "Hills",
+   "region": "Otago & Southland",
+   "holes": 18,
+   "course": "data/the-hills/course.json",
+   "dem": "data/the-hills/dem.bin",
+   "center": [
+    -44.9527,
+    168.8286
    ]
   },
   {
