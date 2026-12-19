@@ -734,3 +734,27 @@ main{overflow-x:hidden}
 
 /* v47: app version tag under the Settings credits */
 .vtag{margin:0;padding:2px 24px calc(18px + env(safe-area-inset-bottom));text-align:center;font-size:11px;font-weight:500;letter-spacing:.02em;color:#4b5563;font-variant-numeric:tabular-nums}
+
+/* ---------- v48: 3D Course Flyover toggle & full-screen WebGL overlay ---------- */
+.btn3d{position:absolute;right:10px;top:34px;z-index:3;display:inline-flex;align-items:center;gap:5px;height:44px;min-height:44px;padding:0 14px 0 11px;border-radius:22px;font-size:13.5px;font-weight:700;letter-spacing:.01em;color:var(--lab);background:var(--mat);border:1px solid var(--hair);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:0 6px 20px rgba(0,0,0,.35);transition:top .18s ease,transform .12s ease}
+.btn3d .ico{width:17px;height:17px;stroke-width:1.8;color:var(--gold);flex:none}
+.btn3d:active{transform:scale(.95)}
+.btn3d.below-reset{top:84px}
+.mapwrap.gv .btn3d{display:none!important}
+
+.view3d{position:fixed;inset:0;z-index:80;background:#1c3b5c;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
+.view3d[hidden]{display:none!important}
+#cv3d{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#cv3d:active{cursor:grabbing}
+.v3top{position:absolute;left:0;right:0;top:0;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 0;display:flex;align-items:center;justify-content:space-between;gap:8px;pointer-events:none;z-index:2}
+.v3pill{pointer-events:auto;display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:44px;height:44px;padding:0 14px;border-radius:22px;font-size:14px;font-weight:700;color:#f8fafc;background:rgba(15,20,27,.72);border:1px solid rgba(255,255,255,.16);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:0 8px 24px rgba(0,0,0,.28);white-space:nowrap}
+button.v3pill:active{transform:scale(.95)}
+.v3pill .ico{width:17px;height:17px;stroke-width:2;flex:none}
+.v3exit{padding:0 14px 0 10px}
+.v3fly{padding:0 14px 0 11px;color:#f6d97e}
+.v3fly .ico{fill:currentColor;stroke:none;width:14px;height:14px}
+.v3info{flex-direction:column;gap:0;padding:0 16px;line-height:1.15;pointer-events:none;max-width:52vw;overflow:hidden}
+.v3info strong{font-size:14px;font-weight:800;color:#fff}
+.v3info span{font-size:11.5px;font-weight:600;color:rgba(226,232,240,.85);overflow:hidden;text-overflow:ellipsis}
+.v3hint{position:absolute;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:2;padding:7px 14px;border-radius:18px;font-size:12.5px;font-weight:600;color:rgba(248,250,252,.92);background:rgba(15,20,27,.62);border:1px solid rgba(255,255,255,.12);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);pointer-events:none;white-space:nowrap;transition:opacity .45s ease}
+.v3hint.fade{opacity:0}

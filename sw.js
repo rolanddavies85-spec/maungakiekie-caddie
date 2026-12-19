@@ -3,9 +3,9 @@
      SHELL  caddie-vN        app code (index.html, app.js, auth.js, style.css, icons). Bump N whenever the app code changes.
      MAPS   kaddify-maps-v1  Course Map Packs (courses.json, <id>/course.json, dem.bin, greens_hd.bin, trees.json), one copy per '?v=<rev>' version
      TILES  kaddify-tiles-v1 LINZ (NZ) + USGS NAIP (US) aerial tiles (cache-first, capped) */
-const CACHE = 'caddie-v47';
+const CACHE = 'caddie-v48';
 const MAPS = 'kaddify-maps-v1', TILES = 'kaddify-tiles-v1', MAX_TILES = 1500;
-const ASSETS = ['./', 'index.html', 'style.css?v=47', 'app.js?v=47', 'auth.js?v=47', 'manifest.json', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
+const ASSETS = ['./', 'index.html', 'style.css?v=48', 'view3d.js?v=48', 'app.js?v=48', 'auth.js?v=48', 'manifest.json', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 const PACK = /\/(courses\.json|course\.json|dem\.bin|greens_hd\.bin|trees\.json)$/;   // v47: + 0.5 m green micro-DEM
 
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting())); });

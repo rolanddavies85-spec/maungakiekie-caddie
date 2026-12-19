@@ -684,7 +684,7 @@ const resetUV = () => (st.uv = { z: 1, du: 0, dv: 0 });
 const TOPPAD = () => st.greenView ? 16 : 54, BOTPAD = () => st.greenView ? 78 : 34, YC = () => TOPPAD() + (H - TOPPAD() - BOTPAD()) / 2;
 /* v14b: screen boxes of the HTML overlays on the map (HUD stack, credit, Reset View, caddie notes, pin bar, green callout) so canvas labels never land underneath them */
 function ovRects() { const w = $('mapwrap'), m = w.getBoundingClientRect(), o = [];
-  for (const id of ['lcol', 'mapcredit', 'resetview', 'notes', 'pinbar', 'gcall']) { const e = $(id); if (!e || e.hidden) continue; const r = e.getBoundingClientRect(); if (!r.width || !r.height || getComputedStyle(e).display === 'none') continue; o.push([r.left - m.left, r.top - m.top, r.right - m.left, r.bottom - m.top, id]); }
+  for (const id of ['lcol', 'mapcredit', 'resetview', 'btn-3d', 'notes', 'pinbar', 'gcall']) { const e = $(id); if (!e || e.hidden) continue; const r = e.getBoundingClientRect(); if (!r.width || !r.height || getComputedStyle(e).display === 'none') continue; o.push([r.left - m.left, r.top - m.top, r.right - m.left, r.bottom - m.top, id]); }
   return o; }
 const rHit = (a, b, pad = 0) => a[0] - pad < b[2] && a[2] + pad > b[0] && a[1] - pad < b[3] && a[3] + pad > b[1];
 const cHit = (c, r) => { const qx = Math.max(r[0], Math.min(c[0], r[2])), qy = Math.max(r[1], Math.min(c[1], r[3])); return hyp(qx - c[0], qy - c[1]) < c[2]; };
@@ -722,7 +722,7 @@ const mercXY = (lat, lon) => { const s = Math.sin(lat * Math.PI / 180); return [
 const tileLL = (z, x, y) => { const n = Math.pow(2, z); return [Math.atan(Math.sinh(Math.PI * (1 - 2 * y / n))) * 180 / Math.PI, x / n * 360 - 180]; };
 const xy2ll = (x, y) => [LAT0 + y / 110574, LON0 + x / (111320 * Math.cos(LAT0 * Math.PI / 180))];
 function getTile(z, x, y) { const k = z + '/' + x + '/' + y; let t = TILES.get(k);
-  if (!t) { const img = new Image(); t = { img, ok: false, bad: false }; img.onload = () => { t.ok = true; if (!tileRaf) tileRaf = requestAnimationFrame(() => { tileRaf = 0; update(); }); }; img.onerror = () => { t.bad = true; };
+  if (!t) { const img = new Image(); img.crossOrigin = 'anonymous'; t = { img, ok: false, bad: false }; img.onload = () => { t.ok = true; if (!tileRaf) tileRaf = requestAnimationFrame(() => { tileRaf = 0; update(); }); }; img.onerror = () => { t.bad = true; };
     img.src = tileUrl(z, x, y); TILES.set(k, t); }
   return t; }
 function blurCanvas(src, dst, f1) { // guaranteed-everywhere blur: stepped downscale then stepped bilinear upscale (+ ctx.filter polish where supported)
@@ -1230,7 +1230,17 @@ function useGps(p) {
 let watchId = null;
 function startGps() { if (!navigator.geolocation || watchId != null) return; watchId = navigator.geolocation.watchPosition(useGps, e => { st.gps = null; st.gpsValid = false; update(); }, { enableHighAccuracy: true, maximumAge: 2000, timeout: 20000 }); }
 function stopGps() { if (watchId != null) navigator.geolocation.clearWatch(watchId); watchId = null; st.gpsValid = false; }
-function showTab(t) { $('toast').hidden = true; if (HOLES.length && st.calc) updateHeader(); document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('on', x.dataset.tab === t));
+function open3D() {
+  if (!window.Kaddify3D || !DEM || !st.calc || !curHole()) return;
+  if (st.greenView) setGreenView(false);
+  if (st.pin) { st.pin = null; cv.style.touchAction = ''; renderPinbar(); }
+  const h = curHole(), c = st.calc;
+  mosEnsure(); mosPaint();
+  const clubName = (st.club || (c.rec && c.rec.n) || '');
+  const tj = c.dist >= 20 ? trajectory(clubName, c.dist) : null;
+  window.Kaddify3D.open({ hole: h, calc: c, DEM, C, MOS, mosPaint, trees: TREES ? treesFor(h) : [], allTrees: TREES ? TREES.zones : [], getZ, inZone, frame: frame(h), xy2ll, mercXY, ballH: tj ? (s => ballH(tj, s)) : null, apex: tj ? tj.apex : 0, dU, dUnit, fmt, clubName, courseName: curCourse() ? curCourse().name : '' });
+}
+function showTab(t) { if (t !== 'caddie' && window.Kaddify3D && window.Kaddify3D.isOpen()) window.Kaddify3D.close(); $('toast').hidden = true; if (HOLES.length && st.calc) updateHeader(); document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('on', x.dataset.tab === t));
   ['caddie', 'score', 'setup', 'admin'].forEach(k => { const v = $('v-' + k); if (v) v.classList.toggle('active', k === t); });
   if (t === 'setup') renderSetup(); else if (t === 'score') renderScore(); else if (t === 'admin') window.dispatchEvent(new Event('kaddify:admin-open')); else { fitCanvas(); update(); } }
 function logShot(quiet) { const o = hdOf(S.hole); if (o.done) { toast('Hole finished – use ⋯ › Edit Score'); return null; }
@@ -1363,6 +1373,7 @@ function wire() {
   const pinUp = () => { if (st.pin && st.pin.drag) { st.pin.drag = false; pinSave(); } }; cv.addEventListener('pointerup', pinUp); cv.addEventListener('pointercancel', pinUp);
   document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => showTab(b.dataset.tab));
   $('resetview').onclick = resetView;
+  if ($('btn-3d')) $('btn-3d').onclick = open3D;
   wireGestures();
   cv.addEventListener('click', e => { if (performance.now() - G.lastTap < 800 || G.pts.size) return; mapTap(e.clientX, e.clientY); });   // synthetic / mouse clicks that did not come through the pointer gesture path
   $('lastshot').onclick = e => { if (e.target.closest('#btn-bad')) { const n = hdOf(S.hole).shots.length; if (n) toggleBad(S.hole, n - 1); } else if (e.target.closest('#btn-undo')) undo(); };
@@ -1421,7 +1432,7 @@ function mapTap(cx, cy) { if (st.anim || st.pin || !h_ok()) return; const r = $(
 const G = { pts: new Map(), mode: null, k: 1, tx: 0, ty: 0, k0: 1, f0: [0, 0], d0: 1, lastTap: -1e9, wheelT: 0, settleT: 0, raf: 0, animRaf: 0, on: false, v0: null, gl: null, ox: 0, oy: 0, key: '' };
 const uvIdle = () => !st.uv || (Math.abs(st.uv.z - 1) < 0.02 && Math.abs(st.uv.du) < 1 && Math.abs(st.uv.dv) < 1);
 const zLim = () => st.greenView ? [0.6, 4] : [0.8, 7];
-function renderResetBtn() { const b = $('resetview'); if (b) b.hidden = uvIdle() || !!st.pin || !!st.anim || G.on; }
+function renderResetBtn() { const b = $('resetview'); const hideR = uvIdle() || !!st.pin || !!st.anim || G.on; if (b) b.hidden = hideR; const b3 = $('btn-3d'); if (b3) { b3.hidden = !!st.greenView || !!st.pin || !!st.anim || G.on || !DEM || !st.calc; b3.classList.toggle('below-reset', !hideR); } }
 const gxStr = () => G.k === 1 && !G.tx && !G.ty ? '' : 'translate3d(' + G.tx.toFixed(2) + 'px,' + G.ty.toFixed(2) + 'px,0) scale(' + G.k.toFixed(5) + ')';
 /* v16: live view for the overlay layer. Screen point s of the gesture-start frame lands at k * s + t, so the view that
    reproduces it is scale sc*k with the centre shifted by the same formula applyUV() uses when the gesture commits. */
@@ -1707,5 +1718,5 @@ async function boot() {
   if (!LS.get('onboarded', null)) { if (HAD_SETTINGS) LS.set('onboarded', 1); else openOnboard(0); }   // v14b: quick tour once, on first launch only (returning golfers are never nagged)
   window.__caddie.ready = true;
 }
-Object.defineProperties(window.__caddie, { greensHD: { get: () => ({ loaded: !!GHD, n: GHD ? GHD.n : 0, slug: GHD ? GHD.slug : '', course: CID }) }, trees: { get: () => TREES }, HOLES: { get: () => HOLES } }); Object.assign(window.__caddie, { setHole, setGreenView, preload: PRE, tiles: TILES, G, bagFrom, openOnboard, resetView, G, lieSlope, greenFeatures, expCost, sampleCost, esFair, esGreen, gfText, airFrac, autoCond, condNow, rain48, airNow, rollFor, setSteep: v => { STEEP = !!v; compute(); update(); }, dispersion, steepInfo, ownership, onOwnFairway, otherHolePen, neighbours, teeExport, treeCheck, trajectory, windNow, isAdmin, applyAllTees, dispLen });
+Object.defineProperties(window.__caddie, { greensHD: { get: () => ({ loaded: !!GHD, n: GHD ? GHD.n : 0, slug: GHD ? GHD.slug : '', course: CID }) }, trees: { get: () => TREES }, HOLES: { get: () => HOLES } }); Object.assign(window.__caddie, { setHole, setGreenView, open3D, preload: PRE, tiles: TILES, G, bagFrom, openOnboard, resetView, G, lieSlope, greenFeatures, expCost, sampleCost, esFair, esGreen, gfText, airFrac, autoCond, condNow, rain48, airNow, rollFor, setSteep: v => { STEEP = !!v; compute(); update(); }, dispersion, steepInfo, ownership, onOwnFairway, otherHolePen, neighbours, teeExport, treeCheck, trajectory, windNow, isAdmin, applyAllTees, dispLen });
 boot().catch(e => { document.body.insertAdjacentHTML('afterbegin', '<pre style="color:#f88;padding:12px">Load error: ' + e.message + '</pre>'); console.error(e); });
