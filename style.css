@@ -770,7 +770,7 @@ button.v3pill:active{transform:scale(.95)}
 .helps-list li{position:relative;padding-left:18px;font-size:14px;line-height:1.42;color:#aeb9c7}
 .helps-list li::before{content:"";position:absolute;left:2px;top:.52em;width:7px;height:7px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 3px rgba(212,168,75,.16)}
 .helps-list b{display:inline;font-weight:650;color:#f1f5f9}
-.helps-list b::after{content:" —";color:#7c8797;font-weight:500}
+/* v53: approved blurb labels end with a full stop, no dash */ .helps-list b::after{content:none}
 .helps-close{margin:12px 0 0;padding-top:11px;border-top:1px solid var(--hair);font-size:13.5px;line-height:1.42;color:#d9c38c}
 .helps-close i{font-style:italic}
 /* welcome / login gate */
