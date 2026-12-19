@@ -4,16 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no">
 <title>Kaddify · Golf Caddie</title>
-<link rel="manifest" href="manifest.json">
+<link rel="manifest" href="manifest.json?v=59">
 <meta name="theme-color" content="#0f1419">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Kaddify">
 <meta name="description" content="Kaddify: your golf caddie for New Zealand courses. Plays-like distances, slope, wind, bunker depth, and the best place to land.">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="icon" type="image/png" href="icons/icon-192.png">
-<link rel="stylesheet" href="style.css?v=57">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=59">
+<link rel="icon" type="image/png" href="favicon.png?v=59">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=59">
+<link rel="stylesheet" href="style.css?v=59">
 <script>/* beta gate: hide instantly for returning testers (no flash of the gate) */
 try{if(localStorage.getItem('kaddify_beta_access_v1')==='ok')document.documentElement.classList.add('beta-ok')}catch(e){}
 </script>
@@ -22,7 +23,7 @@ try{if(localStorage.getItem('kaddify_beta_access_v1')==='ok')document.documentEl
 <div id="betagate" class="betagate" role="dialog" aria-modal="true" aria-labelledby="bg-title" aria-describedby="bg-sub">
   <div class="betastack">
   <form id="betaform" class="betacard" autocomplete="off" novalidate>
-    <img class="betamark" src="icons/icon-192.png" alt="" width="76" height="76">
+    <img class="betamark" src="icon-192.png?v=59" alt="" width="76" height="76">
     <h1 id="bg-title">Kaddify</h1>
     <p id="bg-sub" class="betasub">Private Beta Access</p>
     <label class="betalabel" for="betacode">Access code</label>
@@ -49,7 +50,7 @@ try{if(localStorage.getItem('kaddify_beta_access_v1')==='ok')document.documentEl
   <div class="hcol">
     <button class="hinfo" id="hpick" aria-label="Pick hole">
       <span class="hno">Hole <span id="hno">1</span><svg class="ico chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></span>
-      <span class="hsub" id="hsub">Par 4</span>
+      <span class="hsubrow"><span class="hsub" id="hsub">Par 4</span><span class="tdot none" id="teedot" role="button" tabindex="0" hidden aria-label="Choose your tee colour"></span></span>
     </button>
     <button class="cpill" id="cpill" aria-label="Switch course">Course</button>
   </div>
@@ -123,10 +124,11 @@ try{if(localStorage.getItem('kaddify_beta_access_v1')==='ok')document.documentEl
   <div class="card" id="betacard"><button type="button" id="beta-lock" class="betalock">Lock app / Sign out</button><div class="betalocknote">Locks Kaddify on this device. Your rounds and bag stay saved.</div></div>
 
   <footer class="attr">Aerial imagery &amp; elevation: <a href="https://www.linz.govt.nz/data/linz-data/linz-basemaps/data-attribution" target="_blank" rel="noopener">© LINZ CC BY 4.0</a> (NZ), <a href="https://www.usgs.gov/3d-elevation-program" target="_blank" rel="noopener">USGS NAIP &amp; 3DEP</a> (US, public domain) · Map data: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors, ODbL</a> · Weather: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> · Guidance only</footer>
-  <p class="vtag" id="vtag">Kaddify v57</p>
+  <p class="vtag" id="vtag">Kaddify v59</p>
 </section>
 </main>
 
+<div id="teeprompt" class="teeprompt" role="dialog" aria-label="Choose your tee colour" hidden></div>
 <div id="sheet" class="sheet" hidden><div class="sbk" data-act="close"></div><div class="spanel" id="spanel"></div></div>
 <div id="toast" class="toast" hidden></div>
 <div id="onboard" class="onboard" hidden role="dialog" aria-modal="true" aria-label="Quick tour"></div>
@@ -137,9 +139,9 @@ try{if(localStorage.getItem('kaddify_beta_access_v1')==='ok')document.documentEl
   <button data-tab="setup"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Settings</span></button>
   <button data-tab="admin" id="tab-admin" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.6-7 9-4-1.4-7-4.5-7-9V6z"/></svg><span>Admin</span></button>
 </nav>
-<script src="view3d.js?v=57"></script>
-<script src="app.js?v=57"></script>
-<script src="auth.js?v=57"></script>
+<script src="view3d.js?v=59"></script>
+<script src="app.js?v=59"></script>
+<script src="auth.js?v=59"></script>
 <script>
 /* Kaddify private beta gate (passcode KADDY26). Self-contained: does not touch app.js / auth.js (auth.js stays ready for Phase 2 accounts). */
 (function () {

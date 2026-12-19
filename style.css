@@ -693,8 +693,13 @@ input,select,textarea{font-size:16px}   /* iOS Safari zooms the page on focus be
 main{overflow-x:hidden}
 
 /* ===== v15 D: onboarding keeps its primary button reachable on short phones ===== */
-.onboard .obgo{position:sticky;bottom:calc(10px + var(--sab));z-index:2;box-shadow:0 -14px 18px 6px rgba(10,14,19,.85)}
-.onboard{padding-bottom:var(--sab)}
+/* v59: keep a dark obsidian band under the gold Next button so iOS Safari never tints its bottom bar gold */
+.onboard .obgo{position:sticky;bottom:max(32px, calc(var(--sab) + 24px));z-index:2;box-shadow:0 -14px 18px 6px rgba(10,14,19,.85)}
+.onboard{padding-bottom:max(32px, calc(var(--sab) + 24px));background-color:#0b0f14}
+.onboard::after{content:"";position:fixed;left:0;right:0;bottom:0;height:max(32px, calc(var(--sab) + 24px));background:#0b0f14;pointer-events:none;z-index:3}
+.obwrap:has(> .obgo[data-ob="next"]) .obq{margin-top:8px}
+.obwrap:has(> .obgo[data-ob="next"]) .obstp{margin-top:6px}
+.obwrap:has(> .obgo[data-ob="next"]) .obbag{margin-top:8px}
 
 /* ---------- private beta gate (KADDY26) ---------- */
 .betagate{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;overflow-y:auto;-webkit-overflow-scrolling:touch;
@@ -861,3 +866,19 @@ nav#tabs button{min-height:44px;padding:2px 0}
 .crsq{margin-bottom:6px}
 @media (max-width:360px){.crsfoot .helps-sheet>summary{font-size:13px;padding:0 6px}}
 .mapwrap.gv .mapcredit{top:8px;bottom:auto;right:8px}
+
+/* ===== v59: tee-colour dot in the hole header, chooser chips, one-off tee prompt ===== */
+.hinfo .hsubrow{display:inline-flex;align-items:center;justify-content:center;gap:6px;max-width:100%}
+.hinfo .hsubrow .hsub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.tdot{--tc:transparent;position:relative;flex:none;width:14px;height:14px;border-radius:50%;background:var(--tc);border:1.5px solid #fff;box-shadow:0 0 0 1px rgba(8,12,16,.55);display:inline-block;cursor:pointer}
+.tdot::before{content:"";position:absolute;inset:-10px}
+.tdot.none{background:transparent;border:1.5px dashed rgba(255,255,255,.75);box-shadow:none}
+.tdot.miss{border-style:dashed;box-shadow:0 0 0 1px rgba(8,12,16,.55),0 0 0 3px rgba(212,168,75,.35)}
+.tdot[hidden]{display:none}
+.teebig .tc{min-height:48px;padding:0 18px;font-size:15px;flex:1 1 calc(33% - 6px);justify-content:center}
+.teebig .tc i{width:16px;height:16px}
+.teeprompt{position:fixed;left:10px;right:10px;bottom:calc(112px + var(--sab,0px));z-index:45;background:rgba(18,24,31,.96);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:1px solid rgba(212,168,75,.55);border-radius:18px;padding:10px 12px 8px;box-shadow:0 10px 30px rgba(0,0,0,.45);max-width:520px;margin:0 auto}
+.teeprompt[hidden]{display:none}
+.teeprompt .tpt{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px}
+.teeprompt .tpx{width:36px;height:36px;min-height:36px;border-radius:50%;background:rgba(255,255,255,.08);border:0;color:var(--fgdim,#9aa7b4);font-size:20px;line-height:1}
+.teeprompt .tchips{margin:6px 0 2px}

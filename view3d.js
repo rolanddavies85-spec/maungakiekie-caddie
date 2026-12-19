@@ -161,20 +161,20 @@
       gl_FragColor = vec4(col, vCol.a);
     }`;
 
-  // Canopy domes drape the real aerial foliage: sun + sky light, vertical AO, luma-gradient bump
+  // Canopy crowns: per-tree colour sampled once from the real aerial (CPU, tree centre), clean sun + sky light, darker underside
   const CANOPY_VS = `
     attribute vec3 aPos;
     attribute vec3 aNorm;
-    attribute vec2 aUv;
+    attribute vec3 aCol;
     attribute float aAo;
     uniform mat4 uMVP;
     uniform vec3 uCamPos;
-    varying vec2 vUv;
+    varying vec3 vCol;
     varying vec3 vNorm;
     varying float vAo;
     varying float vDist;
     void main() {
-      vUv = aUv;
+      vCol = aCol;
       vNorm = aNorm;
       vAo = aAo;
       vDist = length(aPos - uCamPos);
@@ -186,28 +186,21 @@
     #else
     precision mediump float;
     #endif
-    uniform sampler2D uTex;
-    uniform vec2 uTexel;
     uniform vec3 uSunDir;
     uniform vec3 uFogCol;
     uniform float uFogStart;
     uniform float uFogEnd;
-    varying vec2 vUv;
+    varying vec3 vCol;
     varying vec3 vNorm;
     varying float vAo;
     varying float vDist;
-    const vec3 LUMA = vec3(0.299, 0.587, 0.114);
     void main() {
-      vec3 tex = texture2D(uTex, vUv).rgb;
-      float lC = dot(tex, LUMA);
-      float lX = dot(texture2D(uTex, vUv + vec2(uTexel.x, 0.0)).rgb, LUMA);
-      float lY = dot(texture2D(uTex, vUv + vec2(0.0, uTexel.y)).rgb, LUMA);
-      // Organic leaf-clump normal variation from the aerial's own foliage texture (u -> +x, v -> -z)
-      vec3 n = normalize(vNorm + vec3(lC - lX, 0.0, lY - lC) * 3.0);
-      float ndl = clamp(dot(n, uSunDir), 0.0, 1.0);
-      vec3 light = vec3(0.70, 0.80, 0.92) * (0.40 + 0.20 * n.y) + vec3(1.08, 1.02, 0.90) * (0.64 * ndl);
-      float ao = mix(0.50, 1.0, vAo);
-      vec3 col = mix(tex, tex * vec3(0.84, 1.06, 0.80), 0.3) * light * ao * 1.1;
+      vec3 n = normalize(vNorm);
+      float ndl = clamp((dot(n, uSunDir) + 0.2) / 1.2, 0.0, 1.0);
+      vec3 sky = vec3(0.66, 0.78, 0.92) * (0.36 + 0.24 * n.y);
+      vec3 sun = vec3(1.06, 1.0, 0.88) * (0.70 * ndl);
+      float ao = mix(0.52, 1.0, vAo);
+      vec3 col = vCol * (sky + sun) * ao * 1.12;
       float fog = clamp((vDist - uFogStart) / (uFogEnd - uFogStart), 0.0, 1.0);
       col = mix(col, uFogCol, fog * fog * 0.65);
       gl_FragColor = vec4(col, 1.0);
@@ -542,7 +535,7 @@
   }
 
   /* ---------- Build batched LiDAR 3D trees ---------- */
-  function buildTrees(gl, ctxData, bounds, zRef) {
+  function buildTrees(gl, ctxData, bounds, zRef, texCanvas) {
     const { allTrees, trees, frame, getZ, inZone, hole } = ctxData;
     const zones = (allTrees && allTrees.length) ? allTrees : (trees || []);
     if (!zones.length) return null;
@@ -590,27 +583,26 @@
 
     if (!placements.length) return null;
 
-    // Canopy: interleaved pos(3) norm(3) uv(2) ao(1); trunks + soft shadows share one solid batch
+    // Canopy: interleaved pos(3) norm(3) col(3) ao(1) = 10 floats. Colour is sampled once per tree from the aerial (see sampleTreeColours).
     const spanU = u1 - u0, spanV = v1 - v0;
-    const cVerts = [], cIdx = [];
-    const SEG = 7, RING = 5, LOBE_VERTS = (SEG + 1) * (RING + 1);
-    const addLobe = (cx, cy, cz, a, b, yBot, yTop, tcx, tcz, ph) => {
-      const start = cVerts.length / 9;
+    const cVerts = [], cIdx = [], meta = [];
+    const SEG = 8, RING = 4, LOBE_VERTS = (SEG + 1) * (RING + 1), VCAP = 65000;
+    const addLobe = (cx, cy, cz, a, b, yBot, yTop, ph, sq) => {
+      const start = cVerts.length / 10;
       for (let j = 0; j <= RING; j++) {
         const lat = -PI / 2 + (j / RING) * PI;
         const cl = Math.cos(lat), sl = Math.sin(lat);
-        const be = sl < 0 ? b * 0.5 : b; // flattened underside
+        const be = sl < 0 ? b * 0.55 : b; // flattened underside
         for (let i = 0; i <= SEG; i++) {
-          const ang = (i / SEG) * PI * 2 + ph;
+          const ang = (i / SEG) * PI * 2;
           const ca = Math.cos(ang), sa = Math.sin(ang);
-          // Seam-safe, pole-safe organic wobble
-          const wob = 1 + 0.12 * cl * Math.sin(ang * 3 + ph * 5) * Math.cos(lat * 2 + ph);
-          const x = cx + a * wob * cl * ca, y = cy + be * wob * sl, z = cz + a * wob * cl * sa;
-          let nx = cl * ca / a, ny = sl / be, nz = cl * sa / a;
+          // Seam-safe, pole-safe organic wobble (periodic in ang so the seam closes)
+          const wob = 1 + 0.13 * cl * Math.sin(ang * 3 + ph * 5) + 0.07 * cl * Math.cos(ang * 2 + ph * 3);
+          const ax = a * (1 + sq), az = a * (1 - sq);
+          const x = cx + ax * wob * cl * ca, y = cy + be * wob * sl, z = cz + az * wob * cl * sa;
+          let nx = cl * ca / ax, ny = sl / be, nz = cl * sa / az;
           const nl = Math.hypot(nx, ny, nz) || 1;
-          // Sample aerial pulled toward the trunk so lobe edges pick foliage, not surrounding turf
-          const su = tcx + (x - tcx) * 0.7, sv = -(tcz + (z - tcz) * 0.7);
-          cVerts.push(x, y, z, nx / nl, ny / nl, nz / nl, (su - u0) / spanU, (sv - v0) / spanV,
+          cVerts.push(x, y, z, nx / nl, ny / nl, nz / nl, 0.2, 0.3, 0.15,
             clamp((y - yBot) / (yTop - yBot), 0, 1));
         }
       }
@@ -620,6 +612,7 @@
           cIdx.push(p, s, q, q, s, t); // CCW from outside
         }
       }
+      return start;
     };
 
     const baseMb = makeMeshBuilder();
@@ -627,47 +620,107 @@
     const sxz = Math.hypot(SUN_DIR[0], SUN_DIR[2]) || 1;
     const shX = -SUN_DIR[0] / sxz, shZ = -SUN_DIR[2] / sxz;
 
-    for (const t of placements) {
+    for (let pi = 0; pi < placements.length; pi++) {
+      const t = placements[pi];
       const r = clamp(t.r * 1.2, 3.0, 7.0);
-      const nLobes = r > 4.2 ? 4 : 3;
-      if (cVerts.length / 9 + nLobes * LOBE_VERTS > 65000) break;
+      const want = r > 5.2 ? 5 : r > 4.2 ? 4 : 3;
+      const room = Math.floor((VCAP - cVerts.length / 10) / (placements.length - pi) / LOBE_VERTS);   // spread the vertex budget so every tree fits under the Uint16 limit
+      const nLobes = Math.min(want, room);
+      if (nLobes < 1) break;   // budget is spread evenly, so this only trips if every later tree is out of room too
       const [u, v] = frame.toUV(t.x, t.y);
       const baseY = (getZ(t.x, t.y) - zRef) * VERT_EXAG;
       const h = Math.max(t.h * 1.15, r * 1.3);
-      const trunkH = h * 0.3, H = h - trunkH;
+      const trunkH = h * 0.2, H = h - trunkH;   // v59: shorter visible trunk, fuller crown
       const yBot = baseY + trunkH, yTop = baseY + h;
       const cx = u, cz = -v, ph = t.seed * PI * 2;
       const rr = mulberry32(Math.floor(t.seed * 1e9));
+      const lobes = [];
 
-      addLobe(cx, yBot + H * 0.5, cz, r * 0.78, H * 0.5, yBot, yTop, cx, cz, ph);
+      // Main crown, slightly squashed, then 2-4 smaller lobes offset around it at varied heights
+      lobes.push([addLobe(cx, yBot + H * 0.52, cz, r * 0.8, Math.min(H * 0.5, r * 0.98), yBot, yTop, ph, (rr() - 0.5) * 0.24), 1.0]);
       for (let k = 1; k < nLobes; k++) {
         const ang = ph + (k / (nLobes - 1)) * PI * 2 + (rr() - 0.5) * 0.9;
-        const d = r * (0.38 + rr() * 0.17);
-        addLobe(cx + Math.cos(ang) * d, yBot + H * (0.3 + rr() * 0.2), cz + Math.sin(ang) * d,
-          r * (0.5 + rr() * 0.16), H * (0.32 + rr() * 0.1), yBot, yTop, cx, cz, ph + k * 1.7);
+        const d = r * (0.34 + rr() * 0.2);
+        const hy = k === nLobes - 1 && nLobes >= 4 ? 0.66 + rr() * 0.08 : 0.34 + rr() * 0.2;   // last lobe of a big tree sits high as a leader
+        const tone = 0.9 + rr() * 0.2;
+        const lr = r * (0.5 + rr() * 0.14);
+        lobes.push([addLobe(cx + Math.cos(ang) * d, yBot + H * hy, cz + Math.sin(ang) * d,
+          lr, Math.min(H * (0.3 + rr() * 0.08), lr * 1.02), yBot, yTop, ph + k * 1.7, (rr() - 0.5) * 0.3), tone]);
       }
+      meta.push({ u, v, r, seed: t.seed, lobes });
 
+      // Soft grounded contact shadow under the crown + a faint sun-offset shadow
+      baseMb.addDisc(cx, baseY + 0.12, cz, 0, r * 0.95, 12, [0.02, 0.04, 0.03], [0.02, 0.04, 0.03], 0.46, 0.0);
       const off = Math.min(h * 0.3, r);
       baseMb.addDisc(cx + shX * off, baseY + 0.14, cz + shZ * off, 0, r * 1.15, 10,
-        [0.03, 0.06, 0.04], [0.03, 0.06, 0.04], 0.34, 0.0);
+        [0.03, 0.06, 0.04], [0.03, 0.06, 0.04], 0.2, 0.0);
       trunks.push([cx, baseY, cz, r, trunkH + H * 0.3]);
     }
     // Trunks after all shadows so shadow fringes never clip a trunk
     for (const [x, y, z, r, th] of trunks) {
-      baseMb.addCone(x, y - 0.4, z, r * 0.11, r * 0.07, th + 0.4, 5, [0.15, 0.10, 0.07], [0.22, 0.15, 0.10]);
+      baseMb.addCone(x, y - 0.4, z, r * 0.13, r * 0.06, th + 0.4, 6, [0.11, 0.075, 0.05], [0.19, 0.135, 0.09]);
     }
 
     if (!cIdx.length) return null;
+    if (cVerts.length / 10 > 65535) return null;   // belt and braces: Uint16 indices
+    const fa = new Float32Array(cVerts);
+
+    // One aerial sample per tree (top-down, at the crown centre) from a small CPU copy of the aerial texture.
+    // Anything that reads as turf, sand or shadow is pulled toward natural NZ foliage greens.
+    const FOLIAGE = [[0.13, 0.29, 0.14], [0.17, 0.33, 0.15], [0.11, 0.25, 0.16], [0.20, 0.34, 0.17]];
+    let probe = null, pg = null;
+    const sampleTreeColours = (srcCanvas) => {
+      let data = null; const N = 256;
+      try {
+        if (!probe) { probe = document.createElement('canvas'); probe.width = N; probe.height = N; pg = probe.getContext('2d', { willReadFrequently: true }); }
+        pg.drawImage(srcCanvas, 0, 0, N, N);
+        data = pg.getImageData(0, 0, N, N).data;
+      } catch (e) { data = null; }
+      for (const m of meta) {
+        let rr = 0, gg = 0, bb = 0, n = 0;
+        if (data) {
+          const px = Math.round((m.u - u0) / spanU * (N - 1)), py = Math.round((m.v - v0) / spanV * (N - 1));
+          for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+            const x = px + dx, y = py + dy; if (x < 0 || y < 0 || x >= N || y >= N) continue;
+            const o = (y * N + x) * 4; rr += data[o]; gg += data[o + 1]; bb += data[o + 2]; n++;
+          }
+        }
+        const pal = FOLIAGE[Math.floor(m.seed * 4) % 4];
+        let c;
+        if (n) {
+          rr = rr / n / 255; gg = gg / n / 255; bb = bb / n / 255;
+          const lum = 0.299 * rr + 0.587 * gg + 0.114 * bb;
+          const greenish = gg >= rr * 0.98 && gg >= bb * 1.02;
+          // 0 = keep the aerial colour, 1 = fully natural foliage
+          const turf = (!greenish ? 0.85 : 0) + clamp((lum - 0.36) / 0.2, 0, 1) * 0.7 + clamp((0.1 - lum) / 0.1, 0, 1) * 0.6;
+          const k = clamp(0.3 + turf, 0.3, 1);
+          c = [rr + (pal[0] - rr) * k, gg + (pal[1] - gg) * k, bb + (pal[2] - bb) * k];
+        } else c = pal.slice();
+        const l = 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2];
+        const sc = l < 0.15 ? 0.15 / Math.max(l, 0.02) : l > 0.34 ? 0.34 / l : 1;   // no black blobs, no neon
+        c = [c[0] * sc, c[1] * sc, c[2] * sc];
+        for (const [start, tone] of m.lobes) {
+          for (let q = 0; q < LOBE_VERTS; q++) {
+            const o = (start + q) * 10 + 6;
+            fa[o] = c[0] * tone; fa[o + 1] = c[1] * tone; fa[o + 2] = c[2] * tone;
+          }
+        }
+      }
+    };
+    sampleTreeColours(texCanvas);
+
     const vbo = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(cVerts), gl.STATIC_DRAW);
+    gl.bufferData(gl.ARRAY_BUFFER, fa, gl.STATIC_DRAW);
     const ibo = gl.createBuffer();
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo);
     gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(cIdx), gl.STATIC_DRAW);
 
     return {
       canopy: { vbo, ibo, count: cIdx.length },
-      base: uploadSolidMesh(gl, baseMb)
+      base: uploadSolidMesh(gl, baseMb),
+      // Re-sample when better aerial tiles arrive (cheap, no new buffers)
+      recolor: (canvas) => { sampleTreeColours(canvas); gl.bindBuffer(gl.ARRAY_BUFFER, vbo); gl.bufferSubData(gl.ARRAY_BUFFER, 0, fa); }
     };
   }
 
@@ -892,13 +945,12 @@
 
     // Build meshes & texture
     const terrain = buildTerrain(gl, ctxData, bounds, zRef);
-    const trees = buildTrees(gl, ctxData, bounds, zRef);
     const overlays = buildOverlayMeshes(gl, ctxData, zRef);
 
     const tex = gl.createTexture();
     const maxTex = gl.getParameter(gl.MAX_TEXTURE_SIZE) || 2048;
     const texCanvas = buildAerialTextureCanvas(ctxData, bounds, false, maxTex);
-    const texel = [1.5 / texCanvas.width, 1.5 / texCanvas.height];
+    const trees = buildTrees(gl, ctxData, bounds, zRef, texCanvas);
     uploadTexture(gl, tex, texCanvas, () => buildAerialTextureCanvas(ctxData, bounds, true, maxTex));
     let lastMosN = ctxData.MOS ? ctxData.MOS.n : 0;
 
@@ -1125,12 +1177,10 @@
     const locCan = {
       aPos: gl.getAttribLocation(canProg, 'aPos'),
       aNorm: gl.getAttribLocation(canProg, 'aNorm'),
-      aUv: gl.getAttribLocation(canProg, 'aUv'),
+      aCol: gl.getAttribLocation(canProg, 'aCol'),
       aAo: gl.getAttribLocation(canProg, 'aAo'),
       uMVP: gl.getUniformLocation(canProg, 'uMVP'),
       uCamPos: gl.getUniformLocation(canProg, 'uCamPos'),
-      uTex: gl.getUniformLocation(canProg, 'uTex'),
-      uTexel: gl.getUniformLocation(canProg, 'uTexel'),
       uSunDir: gl.getUniformLocation(canProg, 'uSunDir'),
       uFogCol: gl.getUniformLocation(canProg, 'uFogCol'),
       uFogStart: gl.getUniformLocation(canProg, 'uFogStart'),
@@ -1181,29 +1231,25 @@
       gl.uniform3fv(locCan.uFogCol, fogCol);
       gl.uniform1f(locCan.uFogStart, 180.0);
       gl.uniform1f(locCan.uFogEnd, 620.0);
-      gl.uniform2fv(locCan.uTexel, texel);
-      gl.activeTexture(gl.TEXTURE0);
-      gl.bindTexture(gl.TEXTURE_2D, tex);
-      gl.uniform1i(locCan.uTex, 0);
       gl.disable(gl.BLEND);
       gl.depthMask(true);
       gl.enable(gl.CULL_FACE);
       gl.cullFace(gl.BACK);
       gl.bindBuffer(gl.ARRAY_BUFFER, mesh.vbo);
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, mesh.ibo);
-      const stride = 36;
+      const stride = 40;
       gl.enableVertexAttribArray(locCan.aPos);
       gl.vertexAttribPointer(locCan.aPos, 3, gl.FLOAT, false, stride, 0);
       gl.enableVertexAttribArray(locCan.aNorm);
       gl.vertexAttribPointer(locCan.aNorm, 3, gl.FLOAT, false, stride, 12);
-      gl.enableVertexAttribArray(locCan.aUv);
-      gl.vertexAttribPointer(locCan.aUv, 2, gl.FLOAT, false, stride, 24);
+      gl.enableVertexAttribArray(locCan.aCol);
+      gl.vertexAttribPointer(locCan.aCol, 3, gl.FLOAT, false, stride, 24);
       gl.enableVertexAttribArray(locCan.aAo);
-      gl.vertexAttribPointer(locCan.aAo, 1, gl.FLOAT, false, stride, 32);
+      gl.vertexAttribPointer(locCan.aAo, 1, gl.FLOAT, false, stride, 36);
       gl.drawElements(gl.TRIANGLES, mesh.count, gl.UNSIGNED_SHORT, 0);
       gl.disableVertexAttribArray(locCan.aPos);
       gl.disableVertexAttribArray(locCan.aNorm);
-      gl.disableVertexAttribArray(locCan.aUv);
+      gl.disableVertexAttribArray(locCan.aCol);
       gl.disableVertexAttribArray(locCan.aAo);
       gl.disable(gl.CULL_FACE);
     }
@@ -1219,6 +1265,7 @@
           lastMosN = ctxData.MOS.n;
           const updated = buildAerialTextureCanvas(ctxData, bounds, false, maxTex);
           uploadTexture(gl, tex, updated, () => buildAerialTextureCanvas(ctxData, bounds, true, maxTex));
+          if (trees && trees.recolor) { try { trees.recolor(updated); } catch (e) {} }
           requestRender();
         }
         if (ctxData.MOS.list && ctxData.MOS.n >= ctxData.MOS.list.length) {

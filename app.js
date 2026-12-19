@@ -492,23 +492,45 @@ function treeCheck(h, B, d, dist, zB, dz, club) { if (!TREES || !S.trees || dist
   return { kind: 'tough', h: w.h, s: w.s0, mar: w.mar, side, text: w.h + 'm trees at ' + at + u + '. Tough carry' + (side ? ', play ' + side : ', lay up') }; }
 
 /* ---------- v13: tee accuracy: live-GPS tee snap + admin tee pins (client-side only, never edits course files) ---------- */
-const TEE_COLOURS = [['black', 'Black', '#1f2937'], ['blue', 'Blue', '#3b82f6'], ['white', 'White', '#f8fafc'], ['yellow', 'Yellow', '#facc15'], ['red', 'Red', '#ef4444']];
+const TEE_COLOURS = [['black', 'Black', '#1f2937'], ['blue', 'Blue', '#3b82f6'], ['white', 'White', '#f8fafc'], ['yellow', 'Yellow', '#facc15'], ['red', 'Red', '#ef4444'], ['purple', 'Purple', '#a855f7']];
+const STD_TEES = ['blue', 'white', 'yellow', 'red', 'purple'];
 const teeCol = id => (TEE_COLOURS.find(t => t[0] === id) || [id, cap(id || 'mapped'), '#eab308']);
 let TEEPINS = LS.get('teepins', {}), TEEGPS = LS.get('teegps', {});
 const pinsOf = () => TEEPINS[CID] || {};
-const teeSel = () => S.teeBy[CID] || '';                 // '' = the mapped tee
+const TPREF_KEY = 'kaddify_tee_pref_v1';
+let tPrefMem;
+const teePref = () => { if (tPrefMem !== undefined) return tPrefMem; let v = ''; try { const r = localStorage.getItem(TPREF_KEY); if (r) { try { v = JSON.parse(r); } catch (e) { v = r; } } } catch (e) {}
+  return (tPrefMem = typeof v === 'string' && STD_TEES.includes(v.toLowerCase()) ? v.toLowerCase() : ''); };
+const setTeePref = c => { tPrefMem = STD_TEES.includes(c) ? c : ''; try { localStorage.setItem(TPREF_KEY, JSON.stringify(tPrefMem)); } catch (e) {} };
+const SC = () => (C && C.scorecard) || null;                // v59: scorecard of the loaded course (C is swapped by loadCourse)
+const scHole = h => { const sc = SC(); return sc && sc.holes ? sc.holes.find(x => +x.hole === +h.ref) || null : null; };
+const padsOf = (h, col) => (h.tee_pads || []).filter(p => p.colour === col && p.c && p.c.length === 2).sort((a, b) => (b.conf || 0) - (a.conf || 0));
+function colPin(h, col) { if (!col) return null; const u = (pinsOf()[h.ref] || {})[col]; if (u) return { p: u, src: 'pin' }; const m = (h.tee_pins || {})[col]; if (m) return { p: m, src: 'pin' };
+  const pd = padsOf(h, col)[0]; return pd ? { p: pd.c, src: 'pad' } : null; }
+let tcaKey = '', tcaVal = [];
+function teeColoursAll() { const key = CID + '|' + HOLES.length + '|' + JSON.stringify(pinsOf()); if (key === tcaKey && HOLES === tcaHoles) return tcaVal; tcaKey = key; tcaHoles = HOLES; return (tcaVal = teeColoursCalc()); }
+let tcaHoles = null;
+function teeColoursCalc() { const set = new Set(), add = k => { k = String(k || '').toLowerCase(); if (k && k !== 'main' && STD_TEES.includes(k)) set.add(k); }, sc = SC();
+  if (sc) { (sc.tees || []).forEach(add); (sc.holes || []).forEach(x => Object.keys(x.tees_m || {}).forEach(add)); }
+  (HOLES || []).forEach(h => { Object.keys(h.tees_m || {}).forEach(add); Object.keys(h.tee_pins || {}).forEach(add); (h.tee_pads || []).forEach(p => add(p.colour)); });
+  Object.keys(pinsOf()).forEach(n => Object.keys(pinsOf()[n]).forEach(add));
+  return STD_TEES.filter(k => set.has(k)); }
+const colHasPads = col => !!col && (HOLES || []).some(h => !!colPin(h, col));
+const teeSel = () => { const b = S.teeBy[CID]; if (b != null && b !== '') return b; if (b === '') return ''; const p = teePref(); return p && teeColoursAll().includes(p) ? p : ''; };   // '' = the mapped tee
+function scLen(h, col) { if (!col) return 0; const x = scHole(h), v = (x && x.tees_m && x.tees_m[col]) || (h.tees_m && h.tees_m[col]); return v > 0 ? Math.round(v) : 0; }
+function scPar(h, col) { const x = scHole(h); let p = (x && x.par) || h.par; if (x && (col === 'red' || col === 'purple') && x.par_ladies && x.par_ladies !== x.par && Math.abs(x.par_ladies - x.par) <= 1 && x.par_ladies >= 3 && x.par_ladies <= 5) p = x.par_ladies; return p; }
 const isAdmin = () => !!(window.KaddifyAuth && window.KaddifyAuth.profile && window.KaddifyAuth.profile.role === 'admin');
 const gpsTeeOf = n => { const g = (TEEGPS[CID] || {})[n]; return g && Date.now() - g.t < 8 * 3600e3 ? g : null; };
 function teeTarget(h) { const g = gpsTeeOf(h.ref); if (g) return { p: [g.x, g.y], src: 'gps' };
-  const sel = teeSel(), pin = sel && ((pinsOf()[h.ref] || {})[sel] || (h.tee_pins || {})[sel]); return pin ? { p: pin, src: 'pin' } : { p: h.tee0, src: 'map' }; }
+  const pin = colPin(h, teeSel()); return pin ? { p: pin.p, src: pin.src } : { p: h.tee0, src: 'map' }; }
 function applyTee(h) { const t = teeTarget(h), q = [+t.p[0].toFixed(1), +t.p[1].toFixed(1)]; h.line[0] = q; h.tee = q; h.teeSrc = t.src;
   h.cum[0] = 0; for (let i = 1; i < h.line.length; i++) h.cum[i] = h.cum[i - 1] + hyp(h.line[i][0] - h.line[i - 1][0], h.line[i][1] - h.line[i - 1][1]); h.len = h.cum[h.cum.length - 1]; delete h._tz; }
 function applyAllTees() { HOLES.forEach(applyTee); st.bgKey = ''; st.shadeKey = ''; if (st.ball && st.ball.src === 'tee' && HOLES.length) { const l = lieOf(S.hole); st.ball = l; } }
-const dispLen = h => h.teeSrc !== 'map' ? Math.round(h.len_m + (h.len - h.len0)) : ((teeSel() && h.tees_m && h.tees_m[teeSel()]) || h.len_m);
+const dispLen = h => { const sl = scLen(h, teeSel()); if (sl && h.teeSrc !== 'gps') return sl; return h.teeSrc !== 'map' ? Math.round(h.len_m + (h.len - h.len0)) : h.len_m; };
 const teesAvail = () => { const have = new Set(Object.keys(pinsOf()).flatMap(n => Object.keys(pinsOf()[n]))); HOLES.forEach(h => { Object.keys(h.tees_m || {}).forEach(k => have.add(k)); Object.keys(h.tee_pins || {}).forEach(k => have.add(k)); });
-  return TEE_COLOURS.filter(t => isAdmin() || have.has(t[0])); };
+  teeColoursAll().forEach(k => have.add(k)); return TEE_COLOURS.filter(t => isAdmin() || have.has(t[0])); };
 function teeEvent(type, n, col, p) { try { const ll = xy2ll(p[0], p[1]); window.dispatchEvent(new CustomEvent('kaddify:tee-override', { detail: { type, course: CID, hole: n, colour: col, x: p[0], y: p[1], lat: +ll[0].toFixed(7), lon: +ll[1].toFixed(7) } })); } catch (e) {} }
-function saveTeePin(n, col, p) { p = [+p[0].toFixed(1), +p[1].toFixed(1)]; const c = TEEPINS[CID] || (TEEPINS[CID] = {}); (c[n] || (c[n] = {}))[col] = p; LS.set('teepins', TEEPINS); S.teeBy[CID] = col; delete (TEEGPS[CID] || {})[n]; LS.set('teegps', TEEGPS); saveS(); applyAllTees(); teeEvent('pin', n, col, p); }
+function saveTeePin(n, col, p) { p = [+p[0].toFixed(1), +p[1].toFixed(1)]; const c = TEEPINS[CID] || (TEEPINS[CID] = {}); (c[n] || (c[n] = {}))[col] = p; LS.set('teepins', TEEPINS); S.teeBy[CID] = col; if (STD_TEES.includes(col)) setTeePref(col); delete (TEEGPS[CID] || {})[n]; LS.set('teegps', TEEGPS); saveS(); applyAllTees(); teeEvent('pin', n, col, p); }
 function clearTeePin(n, col) { const c = TEEPINS[CID]; if (c && c[n]) { delete c[n][col]; if (!Object.keys(c[n]).length) delete c[n]; LS.set('teepins', TEEPINS); applyAllTees(); } }
 function teeExport() { const holes = []; Object.keys(pinsOf()).map(Number).sort((a, b) => a - b).forEach(n => { const pins = pinsOf()[n], ll = {}; Object.keys(pins).forEach(k => { const q = xy2ll(pins[k][0], pins[k][1]); ll[k] = [+q[0].toFixed(7), +q[1].toFixed(7)]; }); holes.push({ ref: +n, tee_pins: pins, tee_pins_ll: ll }); });
   return { schema: 'kaddify-tee-pins/1', course: CID, origin: [LAT0, LON0], note: 'Merge each holes[].tee_pins into the matching holes[] entry of course.json (local metres from meta.origin; colour -> [x, y]).', holes }; }
@@ -1186,8 +1208,14 @@ function drawVectors(h, c, F) {
       else { arcStroke(); label(ctx, String(d), cx, cy, { sz: 11, w: '700', bg: 'rgba(15,20,25,.72)', pri: 2 }); } }
     st.arcs = placed.length; st.arcPts = placed; }
   // flag + tee
-  const [tx, ty] = xy2s(h.tee[0], h.tee[1]), tcc = teeSel() ? teeCol(teeSel())[2] : '#eab308'; st.teeScreen = [tx, ty]; ctx.beginPath(); ctx.arc(tx, ty, 7, 0, 7); ctx.fillStyle = tcc; ctx.fill(); ctx.strokeStyle = '#0f1419'; ctx.lineWidth = 2.5; ctx.stroke();
-  ctx.beginPath(); ctx.arc(tx, ty, 10, 0, 7); ctx.strokeStyle = h.teeSrc === 'gps' ? '#38bdf8' : 'rgba(255,255,255,.9)'; ctx.lineWidth = 1.5; if (h.teeSrc === 'gps') ctx.setLineDash([3, 3]); ctx.stroke(); ctx.setLineDash([]);
+  const [tx, ty] = xy2s(h.tee[0], h.tee[1]), tsel = teeSel(), tsel59 = tsel, tcc = tsel ? teeCol(tsel)[2] : '#eab308'; st.teeScreen = [tx, ty];
+  if (tsel && (h.teeSrc === 'pad' || h.teeSrc === 'pin')) {   // v59: colour-coded tee pin: filled disc, crisp white ring, soft dark edge so it reads on dark aerials
+    ctx.beginPath(); ctx.arc(tx, ty, 8.6, 0, 7); ctx.strokeStyle = 'rgba(8,12,16,.55)'; ctx.lineWidth = 1.4; ctx.stroke();
+    ctx.beginPath(); ctx.arc(tx, ty, 7.4, 0, 7); ctx.fillStyle = tcc; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.6; ctx.stroke();
+    if (tsel === 'white') { ctx.beginPath(); ctx.arc(tx, ty, 5.4, 0, 7); ctx.strokeStyle = 'rgba(15,20,25,.35)'; ctx.lineWidth = 1; ctx.stroke(); }
+  } else {
+  ctx.beginPath(); ctx.arc(tx, ty, 7, 0, 7); ctx.fillStyle = tcc; ctx.fill(); ctx.strokeStyle = '#0f1419'; ctx.lineWidth = 2.5; ctx.stroke();
+  ctx.beginPath(); ctx.arc(tx, ty, 10, 0, 7); ctx.strokeStyle = h.teeSrc === 'gps' ? '#38bdf8' : 'rgba(255,255,255,.9)'; ctx.lineWidth = 1.5; if (h.teeSrc === 'gps') ctx.setLineDash([3, 3]); ctx.stroke(); ctx.setLineDash([]); }
   const pinD = c.pinTap && st.target ? xy2s(st.target.x, st.target.y) : [px0, py0], [fx0, fy0] = pinD;   // a pin tapped in Green View is drawn where it was tapped
   ctx.beginPath(); ctx.moveTo(fx0, fy0); ctx.lineTo(fx0, fy0 - 24); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
   ctx.beginPath(); ctx.moveTo(fx0, fy0 - 24); ctx.lineTo(fx0 + 14, fy0 - 19); ctx.lineTo(fx0, fy0 - 14); ctx.fillStyle = '#ff3b30'; ctx.fill();
@@ -1239,6 +1267,13 @@ function drawVectors(h, c, F) {
     label(ctx, fmt(dU(hyp(st.cur.x - st.ball.x, st.cur.y - st.ball.y))) + dUnit(), cx + 34, cy - 14, { fg: '#6bd0ff', sz: 13, pri: 5 }); }
   // current lie
   if (hr && hr.shots.length) { ctx.beginPath(); ctx.arc(bx, by, 14, 0, 7); ctx.lineWidth = 3; ctx.strokeStyle = '#eab308'; ctx.stroke(); } else { ctx.beginPath(); ctx.arc(bx, by, 7, 0, 7); ctx.fillStyle = '#fff'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = '#eab308'; ctx.stroke(); }
+  // v59: the gold ball ring is drawn on top of the tee; repaint the colour-coded tee pin above it when the ball is still on the tee
+  if (tsel59 && (h.teeSrc === 'pad' || h.teeSrc === 'pin') && Math.hypot(c.B[0] - h.tee[0], c.B[1] - h.tee[1]) < 1.5) {
+    const tcc2 = teeCol(tsel59)[2];
+    ctx.beginPath(); ctx.arc(tx, ty, 9.0, 0, 7); ctx.strokeStyle = 'rgba(8,12,16,.6)'; ctx.lineWidth = 1.4; ctx.stroke();
+    ctx.beginPath(); ctx.arc(tx, ty, 7.6, 0, 7); ctx.fillStyle = tcc2; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.8; ctx.stroke();
+    if (tsel59 === 'white') { ctx.beginPath(); ctx.arc(tx, ty, 5.2, 0, 7); ctx.strokeStyle = 'rgba(15,20,25,.28)'; ctx.lineWidth = 1; ctx.stroke(); }
+  }
   // small north arrow (the map is rotated to play up the screen), tucked bottom-right above the caddie line. No scale bar: the 100 / 150 arcs do that job.
   const na = -h.ang; ctx.save(); ctx.translate(NA[0], NA[1]); ctx.rotate(na); ctx.beginPath(); ctx.moveTo(0, -11); ctx.lineTo(5, 5); ctx.lineTo(0, 1.5); ctx.lineTo(-5, 5); ctx.closePath(); ctx.lineWidth = 2.4; ctx.strokeStyle = 'rgba(0,0,0,.62)'; ctx.stroke(); ctx.fillStyle = 'rgba(248,250,252,.94)'; ctx.fill(); ctx.restore();
   ctx.fillStyle = 'rgba(248,250,252,.85)'; ctx.font = '700 9.5px -apple-system,BlinkMacSystemFont,Helvetica,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('N', NA[0] + Math.sin(na) * 18, NA[1] - Math.cos(na) * 18);
@@ -1259,7 +1294,7 @@ const ICON = { chevR: '<path d="M9.5 5.5 16 12l-6.5 6.5"/>', chevD: '<path d="m7
   x: '<path d="m6.5 6.5 11 11M17.5 6.5l-11 11"/>', refresh: '<path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4.5v4h-4"/>', flag: '<path d="M7 21V3.5"/><path d="M7 4h10.5l-2.8 3.7 2.8 3.7H7"/>' };
 const ico = (n, cls) => '<svg class="ico' + (cls ? ' ' + cls : '') + '" viewBox="0 0 24 24" aria-hidden="true">' + ICON[n] + '</svg>';
 
-function updateHeader() { const h = curHole(); $('hno').textContent = h.ref; $('hsub').textContent = 'Par ' + h.par + ' · ' + fmt(dU(dispLen(h))) + ' ' + dUnit(); renderWindPill();
+function updateHeader() { const h = curHole(); $('hno').textContent = h.ref; $('hsub').textContent = 'Par ' + scPar(h, teeSel()) + ' · ' + fmt(dU(dispLen(h))) + ' ' + dUnit(); renderTeeDot(); renderWindPill();
   const m = summ(), sc = $('scorechip'); sc.hidden = !m.thru; sc.innerHTML = m.thru ? '<b>' + relStr(m.d) + '</b><small>thru ' + m.thru + '</small>' : ''; }
 function breakdown(c) { const u = v => sg(dU(v / YD)), parts = [u(c.slopeAdj) + ' slope', u(c.windAdj + c.crossAdj) + ' wind'], r = v => Math.round(dU(v / YD)) !== 0;
   if (r(c.tempAdj)) parts.push(u(c.tempAdj) + (c.air.c >= 21 ? ' warm' : c.air.c <= 19 ? ' cold' : ' air')); if (r(c.lieAdj)) parts.push(u(c.lieAdj) + ' ' + c.lie); if (r(c.condAdj)) parts.push(u(c.condAdj) + ' ' + c.cond); if (r(c.lieSlAdj)) parts.push(u(c.lieSlAdj) + (c.lieSlAdj > 0 ? ' uphill' : ' downhill'));
@@ -1351,11 +1386,40 @@ function teeCardHtml() { const h = curHole(), av = teesAvail(), sel = teeSel(), 
 function renderTeePill() { const el = $('teepill'); if (!el) return; const h = curHole(), ho = hdOf(S.hole), show = !st.greenView && !st.pin && !ho.done && !ho.shots.length && !!st.ball && st.ball.src === 'tee';
   el.hidden = !show; if (!show) return; const near = st.gpsValid && st.gps && hyp(st.gps.x - h.tee0[0], st.gps.y - h.tee0[1]) < 30 && st.gps.acc <= 15;
   if (h.teeSrc === 'gps') { el.className = 'teepill set'; el.innerHTML = ico('loc') + '<span>GPS tee · tap to reset</span>'; } else { el.className = 'teepill' + (near ? ' hot' : ''); el.innerHTML = ico('loc') + '<span>Tee from my GPS</span>'; } }
-function startPin() { if (!isAdmin()) return; if (st.greenView) { st.greenView = false; $('mapwrap').classList.remove('gv'); } resetUV(); const h = curHole(), col = teeSel() || 'blue'; st.pin = { col, p: ((pinsOf()[h.ref] || {})[col] || h.tee0).slice(), drag: false }; cv.style.touchAction = 'none'; renderPinbar(); update(); }
+/* ---------- v59: tee-colour chooser, header dot, one-off smart prompt ---------- */
+function renderTeeDot() { const d = $('teedot'); if (!d) return; const all = teeColoursAll(), sel = teeSel(); d.hidden = !all.length; if (!all.length) return;
+  const h = curHole(), miss = !!sel && !colPin(h, sel), c = sel ? teeCol(sel) : null;
+  d.className = 'tdot' + (sel ? '' : ' none') + (miss ? ' miss' : ''); d.style.setProperty('--tc', c ? c[2] : 'transparent');
+  d.setAttribute('aria-label', sel ? c[1] + ' tees. Tap to change tee colour' + (miss ? '. Not mapped on this hole' : '') : 'Choose your tee colour'); }
+function teeChooserHtml(intro) { const all = teeColoursAll(), sel = teeSel(), h = curHole(), miss = !!sel && !colPin(h, sel);
+  return '<h2>Which tees do you play?</h2><div class="dim" style="font-size:13px;margin-bottom:8px">' + (intro || 'Pick your colour once and Kaddify remembers it.') + '</div><div class="tchips teebig">' +
+    all.map(k => { const t = teeCol(k); return '<button data-act="teec" data-c="' + k + '" class="tc ' + (sel === k ? 'on' : '') + '"><i style="background:' + t[2] + '"></i>' + t[1] + '</button>'; }).join('') + '</div>' +
+    (miss ? '<div class="dim" style="font-size:13px;margin:8px 0 6px">The ' + teeCol(sel)[1].toLowerCase() + ' tee is not on the map for hole ' + S.hole + ' yet. You can place it yourself.</div><button class="primary2" data-act="teec-set" data-c="' + sel + '">Set tee on map</button>' : '') +
+    '<div class="grid g2" style="margin-top:8px">' + (sel ? '<button class="sec" data-act="teec-map">Use the mapped tee</button>' : '') + '<button class="sec" data-act="close">' + (miss ? 'Not now' : 'Done') + '</button></div>'; }
+function openTeeChooser(intro) { if (!teeColoursAll().length) return; sh = { t: 'teec' }; openSheet(teeChooserHtml(intro)); }
+function pickTeeColour(col) { S.teeBy[CID] = col; setTeePref(col); saveS(); applyAllTees(); st.target = null; st.cur = curFromGps(); update(); const h = curHole();
+  if (colPin(h, col)) { closeSheet(); toast(teeCol(col)[1] + ' tees · ' + fmt(dU(dispLen(h))) + ' ' + dUnit()); } else if (sh && sh.t === 'teec') $('spanel').innerHTML = teeChooserHtml(); else openTeeChooser(); }
+const TPROMPT_KEY = 'kaddify_tee_prompt_v1';
+const teeWant = () => { const b = S.teeBy[CID]; return b ? b : teePref(); };   // explicit per-course colour, else the global preference
+function teeNeedsPrompt() { if (!teeColoursAll().length || !HOLES.length || S.teeBy[CID] === '') return false; const p = teeWant();
+  if (!p) return true; return !colHasPads(p); }
+function anyShots() { return Object.keys(R.holes || {}).some(n => (R.holes[n].shots || []).length); }
+let tpTries = 0, tpTimer = 0;
+function maybeTeePrompt() { clearTimeout(tpTimer); const cid = CID, day = new Date().toISOString().slice(0, 10), seen = LS.get(TPROMPT_KEY, {});
+  if (!booted || !teeNeedsPrompt() || seen[cid] === day || anyShots()) return;
+  const g = $('betagate'), gate = g && !document.documentElement.classList.contains('beta-ok') && getComputedStyle(g).display !== 'none', busy = gate || !$('sheet').hidden || !$('onboard').hidden || st.pin || st.courseView || !$('v-caddie').classList.contains('active') || (window.Kaddify3D && window.Kaddify3D.isOpen());
+  if (busy) { if (tpTries++ < 40) tpTimer = setTimeout(maybeTeePrompt, 2500); return; }
+  tpTries = 0; seen[cid] = day; LS.set(TPROMPT_KEY, seen); showTeePrompt(); }
+function showTeePrompt() { const el = $('teeprompt'); if (!el) return; const p = teeWant(), all = teeColoursAll();
+  el.innerHTML = '<div class="tpt"><b>' + (p ? 'Your ' + teeCol(p)[1].toLowerCase() + ' tees are not on this map yet' : 'Which tees do you play?') + '</b><button class="tpx" data-tp="x" aria-label="Dismiss">' + '&times;' + '</button></div>' +
+    '<div class="tchips teebig">' + all.map(k => { const t = teeCol(k); return '<button data-tp="' + k + '" class="tc"><i style="background:' + t[2] + '"></i>' + t[1] + '</button>'; }).join('') + '</div>';
+  el.hidden = false; clearTimeout(showTeePrompt.t); showTeePrompt.t = setTimeout(() => { el.hidden = true; }, 25000); }
+function hideTeePrompt() { const el = $('teeprompt'); if (el) el.hidden = true; }
+function startPin(col0) { if (st.greenView) { st.greenView = false; $('mapwrap').classList.remove('gv'); } resetUV(); const h = curHole(), col = col0 || teeSel() || teeColoursAll()[0] || 'blue', cp = colPin(h, col); st.pin = { col, p: (cp ? cp.p : h.tee0).slice(), drag: false }; closeSheet(); hideTeePrompt(); cv.style.touchAction = 'none'; renderPinbar(); update(); }
 function endPin() { if (!st.pin) return; st.pin = null; cv.style.touchAction = ''; renderPinbar(); update(); }
 function renderPinbar() { const b = $('pinbar'), pn = st.pin; if (!b) return; b.hidden = !pn; $('lcol').style.display = pn ? 'none' : ''; if (!pn) return;
-  b.innerHTML = '<div class="pbh"><div class="pbt"><b>PIN TEE · HOLE ' + S.hole + '</b><small>Tap or drag onto the tee pad</small></div><div class="pbb"><button data-pa="reset" class="sec">Clear</button><button data-pa="done" class="primary2">Done</button></div></div><div class="tchips">' + TEE_COLOURS.map(t => '<button data-pc="' + t[0] + '" class="tc ' + (pn.col === t[0] ? 'on' : '') + '"><i style="background:' + t[2] + '"></i>' + t[1] + '</button>').join('') + '</div>'; }
-function pinSave() { const pn = st.pin; if (!pn) return; saveTeePin(S.hole, pn.col, pn.p); renderPinbar(); update(); toast(teeCol(pn.col)[1] + ' tee saved · hole ' + S.hole + ' now ' + fmt(dU(dispLen(curHole()))) + ' ' + dUnit()); }
+  b.innerHTML = '<div class="pbh"><div class="pbt"><b>' + (isAdmin() ? 'PIN TEE' : 'SET TEE') + ' · HOLE ' + S.hole + '</b><small>Tap or drag onto the tee</small></div><div class="pbb"><button data-pa="reset" class="sec">Clear</button><button data-pa="done" class="primary2">Done</button></div></div><div class="tchips">' + (isAdmin() ? TEE_COLOURS : TEE_COLOURS.filter(t => teeColoursAll().includes(t[0]) || t[0] === pn.col)).map(t => '<button data-pc="' + t[0] + '" class="tc ' + (pn.col === t[0] ? 'on' : '') + '"><i style="background:' + t[2] + '"></i>' + t[1] + '</button>').join('') + '</div>'; }
+function pinSave() { const pn = st.pin; if (!pn) return; saveTeePin(S.hole, pn.col, pn.p); renderPinbar(); update(); const ch = curHole(); toast(isAdmin() ? teeCol(pn.col)[1] + ' tee saved · hole ' + S.hole + ' now ' + fmt(dU(Math.round(ch.len_m + (ch.len - ch.len0)))) + ' ' + dUnit() : 'Saved your ' + teeCol(pn.col)[1].toLowerCase() + ' tee for hole ' + S.hole); }
 function openTeeExport() { if (!isAdmin()) return; const j = JSON.stringify(teeExport(), null, 1); sh = { t: 'teex' };
   openSheet('<h2>Tee pins · ' + esc(curCourse().name) + '</h2><div class="dim" style="font-size:13px;margin-bottom:6px">Saved on this device only. Merge each <b>tee_pins</b> into the matching hole of course.json.</div><textarea id="teejson" class="teejson" readonly spellcheck="false">' + esc(j) + '</textarea><div class="grid g2"><button data-act="tee-copy" class="primary2">Copy JSON</button><button data-act="tee-dl" class="sec">Download</button></div><button class="sec" data-act="close" style="margin-top:8px">Close</button>'); }
 
@@ -1448,7 +1512,7 @@ function open3D() {
   const tj = c.dist >= 20 ? trajectory(clubName, c.dist) : null;
   window.Kaddify3D.open({ detailZ: DETAIL_Z, getTile, hole: h, calc: c, DEM, C, MOS, mosPaint, trees: TREES ? treesFor(h) : [], allTrees: TREES ? TREES.zones : [], getZ, inZone, frame: frame(h), xy2ll, mercXY, ballH: tj ? (s => ballH(tj, s)) : null, apex: tj ? tj.apex : 0, dU, dUnit, fmt, clubName, courseName: curCourse() ? curCourse().name : '' });
 }
-function showTab(t) { if (t !== 'caddie' && window.Kaddify3D && window.Kaddify3D.isOpen()) window.Kaddify3D.close(); $('toast').hidden = true; if (HOLES.length && st.calc) updateHeader(); document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('on', x.dataset.tab === t));
+function showTab(t) { if (t !== 'caddie') hideTeePrompt(); if (t !== 'caddie' && window.Kaddify3D && window.Kaddify3D.isOpen()) window.Kaddify3D.close(); $('toast').hidden = true; if (HOLES.length && st.calc) updateHeader(); document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('on', x.dataset.tab === t));
   ['caddie', 'score', 'setup', 'admin'].forEach(k => { const v = $('v-' + k); if (v) v.classList.toggle('active', k === t); });
   if (t === 'setup') renderSetup(); else if (t === 'score') renderScore(); else if (t === 'admin') window.dispatchEvent(new Event('kaddify:admin-open')); else { fitCanvas(); update(); } }
 function logShot(quiet) { const o = hdOf(S.hole); if (o.done) { toast('This hole is finished. Use ⋯ › Edit score'); return null; }
@@ -1519,7 +1583,10 @@ function sheetClick(e) { const pc = e.target.closest('[data-ccty]'); if (pc) { c
   else if (a === 'wx-refresh') { toast('Refreshing wind…'); fetchWind(true); }
   else if (a === 'wx-mode') { if (t.dataset.m === 'manual') { const w = windNow(); S.manual = { ms: w.ms, dir: w.from }; S.windMode = 'manual'; } else S.windMode = 'auto'; saveS(); update(); openWind(); }
   else if (a === 'wx-dir') { S.manual.dir = +t.dataset.d; S.windMode = 'manual'; saveS(); update(); openWind(); }
-  else if (a === 'tee') { S.teeBy[CID] = t.dataset.c || ''; saveS(); applyAllTees(); update(); openMore(); }
+  else if (a === 'tee') { S.teeBy[CID] = t.dataset.c || ''; if (t.dataset.c) setTeePref(t.dataset.c); saveS(); applyAllTees(); update(); openMore(); }
+  else if (a === 'teec') pickTeeColour(t.dataset.c);
+  else if (a === 'teec-set') startPin(t.dataset.c);
+  else if (a === 'teec-map') { S.teeBy[CID] = ''; saveS(); applyAllTees(); update(); closeSheet(); toast('Using the mapped tee'); }
   else if (a === 'tee-gps') { closeSheet(); teeFromGps(); }
   else if (a === 'tee-reset') { closeSheet(); resetTee(); }
   else if (a === 'pin-start') { closeSheet(); startPin(); }
@@ -1569,10 +1636,15 @@ function scoreClick(e) { const bb = e.target.closest('[data-bad]'); if (bb) { co
 
 function wire() {
   $('prev').onclick = () => setHole(S.hole - 1); $('next').onclick = () => setHole(S.hole + 1);
+  { const td = $('teedot'), stop = e => e.stopPropagation();
+    td.addEventListener('click', e => { e.stopPropagation(); e.preventDefault(); openTeeChooser(); });
+    td.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.stopPropagation(); e.preventDefault(); openTeeChooser(); } });
+    td.addEventListener('keyup', e => { if (e.key === ' ') { e.stopPropagation(); e.preventDefault(); } }); ['pointerdown', 'touchstart'].forEach(ev => td.addEventListener(ev, stop, { passive: true })); }
+  $('teeprompt').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; hideTeePrompt(); if (b.dataset.tp && b.dataset.tp !== 'x') { pickTeeColour(b.dataset.tp); } });
   $('hpick').onclick = openHoles; $('cpill').onclick = openCourses;
   $('windpill').onclick = openWind; $('teepill').onclick = () => { if (curHole().teeSrc === 'gps') resetTee(); else teeFromGps(); };
   $('pinbar').addEventListener('click', e => { const t = e.target.closest('button'); if (!t || !st.pin) return; const h = curHole();
-    if (t.dataset.pc) { st.pin.col = t.dataset.pc; st.pin.p = ((pinsOf()[h.ref] || {})[t.dataset.pc] || h.tee0).slice(); renderPinbar(); draw(); } else if (t.dataset.pa === 'done') endPin(); else if (t.dataset.pa === 'reset') { clearTeePin(S.hole, st.pin.col); st.pin.p = h.tee0.slice(); renderPinbar(); update(); toast(teeCol(st.pin.col)[1] + ' pin cleared'); } });
+    if (t.dataset.pc) { st.pin.col = t.dataset.pc; { const cp = colPin(h, t.dataset.pc); st.pin.p = (cp ? cp.p : h.tee0).slice(); } renderPinbar(); draw(); } else if (t.dataset.pa === 'done') endPin(); else if (t.dataset.pa === 'reset') { clearTeePin(S.hole, st.pin.col); { const cp = colPin(h, st.pin.col); st.pin.p = (cp ? cp.p : h.tee0).slice(); } renderPinbar(); update(); toast(teeCol(st.pin.col)[1] + ' pin cleared'); } });
   const pinXY = e => { const r = cv.getBoundingClientRect(); return s2xy(e.clientX - r.left, e.clientY - r.top); };
   cv.addEventListener('pointerdown', e => { if (!st.pin || st.anim) return; st.pin.drag = true; try { cv.setPointerCapture(e.pointerId); } catch (_) {} st.pin.p = pinXY(e); draw(); e.preventDefault(); });
   let pinRaf = 0;
@@ -1755,7 +1827,7 @@ function renderOnboard() { const el = $('onboard'); if (el.hidden) return; const
     '<h1>How it works</h1><p class="obsub">Three things. That is all.</p>' +
     card('tee', 'Tee to green', 'The big number is your Plays-Like distance and club, already adjusted for slope, wind and weather. Just aim for the gold oval.') +
     card('zoom', 'Tap &amp; zoom', 'Pinch to zoom in. Tap anywhere on the hole to check a lay-up or a hazard.') +
-    card('green', 'Read the green', 'Tap the green to see the slope arrows. Swipe up to go back to the hole.') +
+    card('green', 'Read the green', 'Tap the green to read the contours and break. Swipe up to go back to the hole.') +
     '<button class="primary obgo" data-ob="start">Start playing</button><button class="oblink obback" data-ob="back">Back</button></div>'; }
 function obApplyBag() { S.hand = OB.hand; S.shape = OB.shape; if (OB.touched) { bag = bagFrom(OB.dr, OB.i7); saveBag(); } saveS(); update(); renderSetupIfOpen(); }
 function onboardClick(e) { const t = e.target.closest('button'); if (!t) return; const d = t.dataset;
@@ -1879,14 +1951,14 @@ async function loadCourse(id) {
   if (!k) { const [cj, buf] = await fetchPack(cd);
     [LAT0, LON0] = cj.meta.origin; DEM = prepDEM(cj.meta.dem, buf); C = cj; prepCourse(cj); k = COURSE_CACHE[cd.id] = { C, DEM, HOLES, o: cj.meta.origin }; }
   if (CID !== cd.id && HOLES.length) { S.holeBy[CID] = S.hole; }                  // remember where we were on the course we're leaving
-  C = k.C; DEM = k.DEM; HOLES = k.HOLES; [LAT0, LON0] = k.o; CID = cd.id; setImagery(cd); LS.set('course', CID); TREES = k.trees || null; GHD = k.ghd || null; HOLES.forEach(applyTee); st.pin = null;
+  C = k.C; DEM = k.DEM; HOLES = k.HOLES; [LAT0, LON0] = k.o; CID = cd.id; setImagery(cd); LS.set('course', CID); TREES = k.trees || null; GHD = k.ghd || null; HOLES.forEach(applyTee); if (st.pin) { st.pin = null; if (cv) cv.style.touchAction = ''; renderPinbar(); }
   R = loadRound(CID); PAST = loadPast(CID); OTHER = [];                             // scores + shot logs: this course only
   COURSES.forEach(c => { if (c.id !== CID) { const r = loadRound(c.id); OTHER.push(r, ...loadPast(c.id)); } }); // learned club averages: all courses (same bag)
   S.hole = Math.min(HOLES.length, Math.max(1, booted ? (S.holeBy[CID] || 1) : S.hole)); S.holeBy[CID] = S.hole; booted = true; saveS();
   st.wx = LS.get(ckey('wx'), null); if (st.wx && !(st.wx.hourly && st.wx.hourly.precipitation)) { st.wx = null; S.hourIdx = null; } st.wxStatus = st.wx ? 'cached' : '';
   st.lie = 'fairway'; st.lieMan = null; st.target = null; st.club = null; st.test = false; st.bgKey = ''; st.shadeKey = ''; st.maskKey = ''; resetUV(); st.ball = lieOf(S.hole); st.cur = curFromGps(); st.calc = null;
   if (cv && W) setTimeout(() => { if (CID === cd.id) preloadCourse(); }, 60);   // v16: whole-course aerial preload, after the hole has rendered
-  window.__caddie.course = CID; if (k.trees === undefined) loadTrees(cd, k); if (k.ghd === undefined) { k.ghd = null; loadGreensHD(cd, k); } renderCourseUI(); if (cv && W) { update(); renderSetup(); if ($('v-score').classList.contains('active')) renderScore(); fetchWind(); } }
+  window.__caddie.course = CID; if (k.trees === undefined) loadTrees(cd, k); if (k.ghd === undefined) { k.ghd = null; loadGreensHD(cd, k); } hideTeePrompt(); tpTries = 0; setTimeout(maybeTeePrompt, 1800); renderCourseUI(); if (cv && W) { update(); renderSetup(); if ($('v-score').classList.contains('active')) renderScore(); fetchWind(); } }
 async function switchCourse(id, manual) { if (id === CID) return; coLeave(); if (manual) userSwitched = true; closeSheet();
   try { await loadCourse(id); toast((manual ? 'Course: ' : 'GPS: now at ') + curCourse().name); } catch (e) { console.error(e); toast('Could not load course'); } }
 const curCourse = () => COURSES.find(c => c.id === CID) || COURSES[0];
