@@ -3102,6 +3102,110 @@
     -46.5834,
     168.8029
    ]
+  },
+  {
+   "id": "toko",
+   "name": "Toko",
+   "short": "Toko",
+   "region": "Otago & Southland",
+   "holes": 9,
+   "course": "data/toko/course.json",
+   "dem": "data/toko/dem.bin",
+   "center": [
+    -46.0913,
+    170.0223
+   ]
+  },
+  {
+   "id": "tuatapere",
+   "name": "Tuatapere",
+   "short": "Tuatapere",
+   "region": "Otago & Southland",
+   "holes": 9,
+   "course": "data/tuatapere/course.json",
+   "dem": "data/tuatapere/dem.bin",
+   "center": [
+    -46.0442,
+    167.7082
+   ]
+  },
+  {
+   "id": "waikouaiti",
+   "name": "Waikouaiti",
+   "short": "Waikouaiti",
+   "region": "Otago & Southland",
+   "holes": 18,
+   "course": "data/waikouaiti/course.json",
+   "dem": "data/waikouaiti/dem.bin",
+   "center": [
+    -45.608,
+    170.6844
+   ]
+  },
+  {
+   "id": "waitoa-park",
+   "name": "Waitoa Park",
+   "short": "Waitoa Park",
+   "region": "Otago & Southland",
+   "holes": 9,
+   "course": "data/waitoa-park/course.json",
+   "dem": "data/waitoa-park/dem.bin",
+   "center": [
+    -45.1082,
+    170.9348
+   ]
+  },
+  {
+   "id": "wanaka",
+   "name": "Wanaka",
+   "short": "Wanaka",
+   "region": "Otago & Southland",
+   "holes": 18,
+   "course": "data/wanaka/course.json",
+   "dem": "data/wanaka/dem.bin",
+   "center": [
+    -44.6983,
+    169.1442
+   ]
+  },
+  {
+   "id": "winton",
+   "name": "Winton",
+   "short": "Winton",
+   "region": "Otago & Southland",
+   "holes": 18,
+   "course": "data/winton/course.json",
+   "dem": "data/winton/dem.bin",
+   "center": [
+    -46.1519,
+    168.2958
+   ]
+  },
+  {
+   "id": "wyndham",
+   "name": "Wyndham",
+   "short": "Wyndham",
+   "region": "Otago & Southland",
+   "holes": 9,
+   "course": "data/wyndham/course.json",
+   "dem": "data/wyndham/dem.bin",
+   "center": [
+    -46.32,
+    168.8497
+   ]
+  },
+  {
+   "id": "owaka",
+   "name": "Ōwaka",
+   "short": "Ōwaka",
+   "region": "Otago & Southland",
+   "holes": 9,
+   "course": "data/owaka/course.json",
+   "dem": "data/owaka/dem.bin",
+   "center": [
+    -46.4574,
+    169.6842
+   ]
   }
  ]
 }
