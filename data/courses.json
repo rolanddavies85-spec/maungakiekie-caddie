@@ -484,6 +484,32 @@
    ]
   },
   {
+   "id": "whangarei",
+   "name": "Whangarei",
+   "short": "Whangarei",
+   "region": "Northland",
+   "holes": 18,
+   "course": "data/whangarei/course.json",
+   "dem": "data/whangarei/dem.bin",
+   "center": [
+    -35.6857,
+    174.3155
+   ]
+  },
+  {
+   "id": "whangaroa",
+   "name": "Whangaroa",
+   "short": "Whangaroa",
+   "region": "Northland",
+   "holes": 18,
+   "course": "data/whangaroa/course.json",
+   "dem": "data/whangaroa/dem.bin",
+   "center": [
+    -35.0323,
+    173.6443
+   ]
+  },
+  {
    "id": "clarks-beach",
    "name": "Clarks Beach",
    "short": "Clarks Beach",
@@ -644,6 +670,19 @@
    ]
   },
   {
+   "id": "wainui",
+   "name": "Wainui",
+   "short": "Wainui",
+   "region": "Auckland",
+   "holes": 18,
+   "course": "data/wainui/course.json",
+   "dem": "data/wainui/dem.bin",
+   "center": [
+    -36.6114,
+    174.625
+   ]
+  },
+  {
    "id": "cape-turnagain",
    "name": "Cape Turnagain",
    "short": "Cape Turnagain",
@@ -792,6 +831,58 @@
    "center": [
     -37.4282,
     175.6851
+   ]
+  },
+  {
+   "id": "pirongia",
+   "name": "Pirongia",
+   "short": "Pirongia",
+   "region": "Waikato",
+   "holes": 18,
+   "course": "data/pirongia/course.json",
+   "dem": "data/pirongia/dem.bin",
+   "center": [
+    -37.9788,
+    175.1969
+   ]
+  },
+  {
+   "id": "pongaroa",
+   "name": "Pongaroa",
+   "short": "Pongaroa",
+   "region": "Waikato",
+   "holes": 9,
+   "course": "data/pongaroa/course.json",
+   "dem": "data/pongaroa/dem.bin",
+   "center": [
+    -40.5412,
+    176.1779
+   ]
+  },
+  {
+   "id": "purangi",
+   "name": "Purangi",
+   "short": "Purangi",
+   "region": "Waikato",
+   "holes": 9,
+   "course": "data/purangi/course.json",
+   "dem": "data/purangi/dem.bin",
+   "center": [
+    -36.8749,
+    175.7653
+   ]
+  },
+  {
+   "id": "putaruru",
+   "name": "Putaruru",
+   "short": "Putaruru",
+   "region": "Waikato",
+   "holes": 18,
+   "course": "data/putaruru/course.json",
+   "dem": "data/putaruru/dem.bin",
+   "center": [
+    -38.0664,
+    175.7779
    ]
   },
   {
@@ -947,6 +1038,19 @@
    "center": [
     -37.9878,
     177.1321
+   ]
+  },
+  {
+   "id": "opotiki",
+   "name": "Ōpōtiki",
+   "short": "Ōpōtiki",
+   "region": "Bay of Plenty",
+   "holes": 18,
+   "course": "data/opotiki/course.json",
+   "dem": "data/opotiki/dem.bin",
+   "center": [
+    -38.0132,
+    177.2655
    ]
   },
   {
@@ -1200,6 +1304,58 @@
    ]
   },
   {
+   "id": "marton",
+   "name": "Marton",
+   "short": "Marton",
+   "region": "Taranaki & Manawatū",
+   "holes": 18,
+   "course": "data/marton/course.json",
+   "dem": "data/marton/dem.bin",
+   "center": [
+    -40.1306,
+    175.293
+   ]
+  },
+  {
+   "id": "opunake",
+   "name": "Opunake",
+   "short": "Opunake",
+   "region": "Taranaki & Manawatū",
+   "holes": 18,
+   "course": "data/opunake/course.json",
+   "dem": "data/opunake/dem.bin",
+   "center": [
+    -39.4253,
+    173.8569
+   ]
+  },
+  {
+   "id": "pahiatua",
+   "name": "Pahiatua",
+   "short": "Pahiatua",
+   "region": "Taranaki & Manawatū",
+   "holes": 18,
+   "course": "data/pahiatua/course.json",
+   "dem": "data/pahiatua/dem.bin",
+   "center": [
+    -40.4111,
+    175.8703
+   ]
+  },
+  {
+   "id": "palmerston-north",
+   "name": "Palmerston North",
+   "short": "Palmerston North",
+   "region": "Taranaki & Manawatū",
+   "holes": 18,
+   "course": "data/palmerston-north/course.json",
+   "dem": "data/palmerston-north/dem.bin",
+   "center": [
+    -40.3522,
+    175.6435
+   ]
+  },
+  {
    "id": "berhampore-municipal",
    "name": "Berhampore Municipal",
    "short": "Berhampore Municipal",
@@ -1348,6 +1504,84 @@
    "center": [
     -41.0884,
     175.1314
+   ]
+  },
+  {
+   "id": "the-morgans",
+   "name": "The Morgans",
+   "short": "Morgans",
+   "region": "Wellington",
+   "holes": 9,
+   "course": "data/the-morgans/course.json",
+   "dem": "data/the-morgans/dem.bin",
+   "center": [
+    -41.0812,
+    174.9361
+   ]
+  },
+  {
+   "id": "titahi-bay",
+   "name": "Titahi Bay",
+   "short": "Titahi Bay",
+   "region": "Wellington",
+   "holes": 9,
+   "course": "data/titahi-bay/course.json",
+   "dem": "data/titahi-bay/dem.bin",
+   "center": [
+    -41.0986,
+    174.849
+   ]
+  },
+  {
+   "id": "trentham-camp",
+   "name": "Trentham Camp",
+   "short": "Trentham Camp",
+   "region": "Wellington",
+   "holes": 18,
+   "course": "data/trentham-camp/course.json",
+   "dem": "data/trentham-camp/dem.bin",
+   "center": [
+    -41.1469,
+    175.0436
+   ]
+  },
+  {
+   "id": "waikanae",
+   "name": "Waikanae",
+   "short": "Waikanae",
+   "region": "Wellington",
+   "holes": 18,
+   "course": "data/waikanae/course.json",
+   "dem": "data/waikanae/dem.bin",
+   "center": [
+    -40.8625,
+    175.0341
+   ]
+  },
+  {
+   "id": "wainuiomata",
+   "name": "Wainuiomata",
+   "short": "Wainuiomata",
+   "region": "Wellington",
+   "holes": 18,
+   "course": "data/wainuiomata/course.json",
+   "dem": "data/wainuiomata/dem.bin",
+   "center": [
+    -41.3033,
+    174.9358
+   ]
+  },
+  {
+   "id": "otaki",
+   "name": "Ōtaki",
+   "short": "Ōtaki",
+   "region": "Wellington",
+   "holes": 18,
+   "course": "data/otaki/course.json",
+   "dem": "data/otaki/dem.bin",
+   "center": [
+    -40.7361,
+    175.1406
    ]
   },
   {
@@ -1623,6 +1857,58 @@
    ]
   },
   {
+   "id": "geraldine",
+   "name": "Geraldine",
+   "short": "Geraldine",
+   "region": "Canterbury",
+   "holes": 18,
+   "course": "data/geraldine/course.json",
+   "dem": "data/geraldine/dem.bin",
+   "center": [
+    -44.1087,
+    171.2837
+   ]
+  },
+  {
+   "id": "greendale",
+   "name": "Greendale",
+   "short": "Greendale",
+   "region": "Canterbury",
+   "holes": 18,
+   "course": "data/greendale/course.json",
+   "dem": "data/greendale/dem.bin",
+   "center": [
+    -43.6121,
+    172.1329
+   ]
+  },
+  {
+   "id": "hanmer-springs",
+   "name": "Hanmer Springs",
+   "short": "Hanmer Springs",
+   "region": "Canterbury",
+   "holes": 18,
+   "course": "data/hanmer-springs/course.json",
+   "dem": "data/hanmer-springs/dem.bin",
+   "center": [
+    -42.5227,
+    172.8206
+   ]
+  },
+  {
+   "id": "harewood",
+   "name": "Harewood",
+   "short": "Harewood",
+   "region": "Canterbury",
+   "holes": 18,
+   "course": "data/harewood/course.json",
+   "dem": "data/harewood/dem.bin",
+   "center": [
+    -43.4788,
+    172.527
+   ]
+  },
+  {
    "id": "greymouth",
    "name": "Greymouth",
    "short": "Greymouth",
@@ -1801,6 +2087,45 @@
    "center": [
     -45.9029,
     170.3102
+   ]
+  },
+  {
+   "id": "gore",
+   "name": "Gore",
+   "short": "Gore",
+   "region": "Otago & Southland",
+   "holes": 18,
+   "course": "data/gore/course.json",
+   "dem": "data/gore/dem.bin",
+   "center": [
+    -46.0872,
+    168.9149
+   ]
+  },
+  {
+   "id": "green-acres",
+   "name": "Green Acres",
+   "short": "Green Acres",
+   "region": "Otago & Southland",
+   "holes": 18,
+   "course": "data/green-acres/course.json",
+   "dem": "data/green-acres/dem.bin",
+   "center": [
+    -46.3601,
+    168.3206
+   ]
+  },
+  {
+   "id": "invercargill",
+   "name": "Invercargill",
+   "short": "Invercargill",
+   "region": "Otago & Southland",
+   "holes": 18,
+   "course": "data/invercargill/course.json",
+   "dem": "data/invercargill/dem.bin",
+   "center": [
+    -46.4288,
+    168.2848
    ]
   }
  ]

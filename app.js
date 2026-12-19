@@ -139,7 +139,9 @@ const wxUrl = () => 'https://api.open-meteo.com/v1/forecast?latitude=' + LAT0 + 
   '&current=wind_speed_10m,wind_direction_10m,wind_gusts_10m,temperature_2m,relative_humidity_2m,surface_pressure,precipitation' +
   '&hourly=wind_speed_10m,wind_direction_10m,wind_gusts_10m,temperature_2m,relative_humidity_2m,surface_pressure,precipitation&wind_speed_unit=ms&past_days=2&forecast_days=2&timezone=Pacific%2FAuckland';
 const WX_TTL = 15 * 60 * 1000;   // live wind is cached per course for 15 minutes (memory + localStorage)
-async function fetchWind(force) { const id = CID;
+let wxBusy = null;   // v14: boot + course load both ask for weather; only ONE Open-Meteo request is ever in flight per course
+async function fetchWind(force) { if (wxBusy === CID) return; wxBusy = CID; try { await fetchWind0(force); } finally { wxBusy = null; } }
+async function fetchWind0(force) { const id = CID;
   if (!force && st.wx && Date.now() - st.wx.t < WX_TTL) { st.wxStatus = 'live'; renderWind(); renderCond(); update(); return; }
   try { st.wxStatus = 'Updating…'; const r = await fetch(wxUrl(), { cache: 'no-store' }); if (!r.ok) throw new Error('HTTP ' + r.status);
     const j = await r.json(); if (!j.current || !j.hourly || !j.hourly.precipitation) throw new Error('bad payload');
@@ -450,7 +452,7 @@ function sampleCost(h, x, y, dr, pin, w, acc) {
   if (!inG) { for (const z of hazAll(h)) { if (z.lidar && !z.nearGreen) continue; if (!bbHit(z.f.rings, x, y)) continue; if (z.kind === 'water') { wat = 1; break; } bun = Math.max(bun, bunkerCostOf(z)); }
     if (TREES && S.trees) for (const z of treesFor(h)) if (z.h >= 6 && inZone(z, x, y)) tre = Math.max(tre, 0.2 + 0.1 * Math.min(2, z.h / 12));
     for (const g of own.gr) if (bbHit(g, x, y)) { oth = 0.9; break; } if (!oth) for (const g of own.te) if (bbHit(g, x, y)) { oth = 0.9; break; } if (!oth) for (const g of own.fa) if (bbHit(g, x, y)) { oth = 0.9; break; }
-    if (STEEP && !wat) ste = 0.03 * steepInfo(x, y, dr).pen; }
+    if (STEEP && !wat && hyp(x - pin[0], y - pin[1]) > 45) ste = Math.min(0.35, 0.03 * steepInfo(x, y, dr).pen); }   // banks matter for landing zones, not for the natural slopes around a green
   const dp = hyp(x - pin[0], y - pin[1]); let es;
   if (inG) es = esGreen(dp); else { let rem = dp; if (dp > 40) { const q = project(h.line, h.cum, x, y); rem = Math.max(dp, h.len - q.s + q.d * 0.5); }
     let onF = false; for (const f of own.fair) if (bbHit(f, x, y)) { onF = true; break; } es = esFair(rem) + (wat || bun || onF ? 0 : 0.15); }
@@ -485,14 +487,14 @@ function greenFeatures(h, B) { if (typeof DEM === 'undefined' || !DEM || !DEM.z)
       const Ps = prof.map((_, i) => { let s = 0, n = 0; for (let k = -1; k <= 1; k++) if (prof[i + k] != null) { s += prof[i + k]; n++; } return s / n; });   // 3 m running mean on top of the width-wide average
       let ff = null;   // false front: the first 4-7 m of the green (from the player's side) rise >= 4 % (>= 0.25 m) toward the back, then it flattens or falls
       for (let Bl = 4; Bl <= 7; Bl++) { const i0 = 1, j0 = i0 + Bl, j1 = Math.min(N - 2, j0 + 9); if (j1 - j0 < 5) continue; const sB = (Ps[j0] - Ps[i0]) / Bl, sR = (Ps[j1] - Ps[j0]) / (j1 - j0), rel = Ps[j0] - Ps[i0];
-        if (sB >= 0.04 && rel >= 0.25 && sR <= 0.5 * sB) { const sc = rel * (sB - sR); if (!ff || sc > ff.sc) ff = { sc, x: Bl, relief: rel, slope: sB }; } }
+        if (sB >= 0.04 && rel >= 0.3 && sR <= 0.5 * sB) { const sc = rel * (sB - sR); if (!ff || sc > ff.sc) ff = { sc, x: Bl, relief: rel, slope: sB }; } }
       V.ff = ff;
       let tr = null;   // tier: an 8 m span with >= 0.45 m of relief that is >= 2.2x steeper than the rest of the green (not just a tilted green)
       for (let i = 2; i + 8 <= N - 3; i++) { const s = (Ps[i + 8] - Ps[i]) / 8; if (!tr || Math.abs(s) > Math.abs(tr.s)) tr = { i, s }; }
       if (tr) { let so = 0, n = 0; for (let i = 0; i + 1 < N; i++) if (i + 1 <= tr.i || i >= tr.i + 8) { so += Ps[i + 1] - Ps[i]; n++; } const sOut = n >= 6 ? so / n : null, rel = tr.s * 8;
         if (sOut != null && Math.abs(tr.s) >= 0.055 && Math.abs(rel) >= 0.45 && Math.abs(tr.s) >= 2.2 * Math.max(Math.abs(sOut), 0.01) && (!ff || tr.i > ff.x + 3)) V.tier = { dz: rel, up: rel > 0 }; } }
     const zb = u => { let s = 0, n = 0; for (let v = v0 / 2; v <= v1 / 2; v += 1.5) { const q = XY(u, v); if (inDEM(q[0], q[1])) { s += getZ(q[0], q[1]); n++; } } return n ? s / n : null; };   // backstop: bank rising behind the back edge
-    const zi = zb(u1 - 1), zo = zb(u1 + 9); if (zi != null && zo != null && zo - zi >= 0.7) V.back = { rise: zo - zi }; }
+    const zi = zb(u1 - 1), zo = zb(u1 + 9); if (zi != null && zo != null && zo - zi >= 1.0) V.back = { rise: zo - zi }; }
   h._gf = { key, v: V }; return V; }
 const gfText = (g, withBack) => { if (!g) return ''; const t = [];
   if (g.ff) t.push('False front — carry +' + fmt(dU(g.ff.x)) + dUnit() + ' past front');
@@ -536,20 +538,20 @@ function compute() {
     let D = maxC / YD, windLim = true; D = Math.max(30, Math.min(D, remRoute)); if (D >= remRoute) windLim = false;
     const tr_ = scan(D, windLim, [1, .93, .86, .79, .7, .6, .5], 22, false); L = [tr_.best.x, tr_.best.y];
     const full = tr_.byFk[1];   // v14 strategy cue: only when the longest advance has real trouble in its oval and a shorter spot is clearly cheaper
-    if (tr_.best.fk < 1 && full && partsSum(full.parts) >= 0.1 && full.sc < tr_.best.sc - 0.03) strat = { kind: 'lay', text: 'Lay up to ' + fmt(dU(hyp(h.gc[0] - L[0], h.gc[1] - L[1]))) + dUnit() + ' — ' + partsWhy(full.parts, false) }; }
+    if (tr_.best.fk <= (h.par >= 5 ? 0.86 : 0.79) && full && partsSum(full.parts) >= 0.1 && full.sc < tr_.best.sc - 0.03) strat = { kind: 'lay', text: 'Lay up to ' + fmt(dU(hyp(h.gc[0] - L[0], h.gc[1] - L[1]))) + dUnit() + ' — ' + partsWhy(full.parts, false) }; }
   // v14 approach / tapped pin: DECADE aim = the point whose WHOLE oval costs the fewest strokes, staying >= 5 % of the approach distance inside the nearest green edge / hazard
   if (mode === 'approach' || (mode === 'target' && pinTap)) {
     const pin = mode === 'target' ? [st.target.x, st.target.y] : pinPt, dP = hyp(pin[0] - B[0], pin[1] - B[1]) || 1, dr0 = [(pin[0] - B[0]) / dP, (pin[1] - B[1]) / dP], rr0 = [dr0[1], -dr0[0]];
     const k0 = (st.club && clubs.find(k => k.n === st.club)) || clubFor(dP), dsp0 = k0 ? dispersion(k0.n, Math.min(dP, k0.c / YD), LRN) : dispersion('', dP, null), cb = S.aimBias ? 0 : dsp0.bias;
     const inset = 0.05 * dP, win = cond === 'wet' ? 6 : 12, acc = {}; let best = null;
     for (let a = -win; a <= win; a += 2) for (let b = -win; b <= win; b += 2) { const x = pin[0] + a, y = pin[1] + b, inG = bbHit(h.gr, x, y); if ((a || b) && !inG) continue;
-      let cost = expCost(h, x + rr0[0] * cb, y + rr0[1] * cb, dr0, dsp0.sd, dsp0.depSd, 0, pin, acc) + (inG ? 0.07 * Math.max(0, inset - edgeDist(h, x, y)) : 0.5);
+      let cost = expCost(h, x + rr0[0] * cb, y + rr0[1] * cb, dr0, dsp0.sd, dsp0.depSd, 0, pin, acc) + (inG ? 0.25 * Math.max(0, inset - edgeDist(h, x, y)) : 0.5);
       if (!best || cost < best.cost) best = { cost, x, y, parts: Object.assign({}, acc) }; }
     ap = best;
-    if (mode === 'approach' && h.par >= 4 && dP > 120) {   // v14 go-for-it vs lay-up: compare expected strokes of the green attempt with the best lay-up (cheapest NEXT shot), lay up only when real trouble is inside the green-attempt oval
-      const trg = partsSum(ap.parts), lay = scan(Math.max(40, dP - 15), false, [.92, .84, .76, .68, .6, .5, .4], 14, true);
-      if (lay.best && trg >= 0.1 && -lay.best.sc < ap.cost - 0.04) { mode = 'tee'; L = [lay.best.x, lay.best.y]; ap = null; strat = { kind: 'lay', text: 'Lay up to ' + fmt(dU(hyp(h.gc[0] - L[0], h.gc[1] - L[1]))) + dUnit() + ' — ' + partsWhy(best.parts, true) }; }
-      else if (trg < 0.08 && (h.par === 5 || st.ball.src === 'tee')) strat = { kind: 'go', text: 'Green light — clear landing zone' }; } }
+    if (mode === 'approach' && dP > 150 && (h.par === 5 || (h.par === 4 && st.ball.src === 'tee'))) {   // par 5s and driveable par 4s only   // v14 go-for-it vs lay-up: compare expected strokes of the green attempt with the best lay-up (cheapest NEXT shot), lay up only when real trouble is inside the green-attempt oval
+      const trg = partsSum(ap.parts) - ap.parts.o, lay = scan(Math.max(40, dP - 30), false, [.94, .86, .78, .7, .6, .5, .4], 14, true);
+      if (lay.best && trg >= 0.12 && -lay.best.sc < ap.cost - 0.06) { mode = 'tee'; L = [lay.best.x, lay.best.y]; ap = null; strat = { kind: 'lay', text: 'Lay up to ' + fmt(dU(hyp(h.gc[0] - L[0], h.gc[1] - L[1]))) + dUnit() + ' — ' + partsWhy(best.parts, true) }; }
+      else if (trg < 0.08) strat = { kind: 'go', text: 'Green light — clear landing zone' }; } }
   if (ap) { const ref = mode === 'target' ? [st.target.x, st.target.y] : pinPt, moved = hyp(ap.x - ref[0], ap.y - ref[1]); L = [ap.x, ap.y];
     if (mode === 'target') { if (moved >= 1.5) notes.push('Fat side: aim ' + fmt(dU(moved)) + ' ' + dUnit() + ' inside the pin'); } else if (moved > 0.5) notes.push('Aim shifted away from greenside hazard');
     if (cond === 'firm') { const k = 4, dd0 = hyp(L[0] - B[0], L[1] - B[1]) || 1, bd = [(B[0] - L[0]) / dd0, (B[1] - L[1]) / dd0], Ls = [L[0] + bd[0] * k, L[1] + bd[1] * k]; if (inPoly(Ls[0], Ls[1], h.gr)) { L = Ls; notes.push('Firm: land ' + fmt(dU(k)) + ' ' + dUnit() + ' short, releases to pin'); } }
@@ -591,11 +593,11 @@ function compute() {
   const apprM = mode === 'approach' || (mode === 'target' && pinTap), gf = apprM || (mode === 'target' && hyp(B[0] - h.gc[0], B[1] - h.gc[1]) < 200) ? greenFeatures(h, B) : null; let ns = null;
   if (apprM && rec && !short && !onGreen && dist >= 40 && !st.club) {
     const tf = hyp(pp.front[0] - B[0], pp.front[1] - B[1]), tb = hyp(pp.back[0] - B[0], pp.back[1] - B[1]), adjPl = plays - distYd; let Rm = tf, why = 'front edge';
-    for (const z of hz) if (z.al < tf - 1 && z.far > tf - 40 && z.lat < 10 && z.near < tf) { const need = Math.min(z.far, tf + 4) + 1.5; if (need > Rm) { Rm = need; why = z.kind === 'water' ? 'front water' : 'front bunker'; } }
+    for (const z of hz) if (z.al < tf - 1 && z.far > tf - 40 && z.lat < 7 && z.near < tf) { const need = Math.min(z.far, tf + 4) + 1.5; if (need > Rm) { Rm = need; why = z.kind === 'water' ? 'front water' : 'front bunker'; } }
     if (gf && gf.ff) { Rm += gf.ff.x; why = 'false front'; }
     const Rp = Rm * YD + adjPl, Bp = tb * YD + adjPl + (gf && gf.back ? 5 * YD : 0), i0 = clubs.indexOf(rec); let pick = null;
     for (let i = i0; i < clubs.length && i <= i0 + 2; i++) { const k = clubs[i], dm = dispersion(k.n, Math.min(dist, k.c / YD), LRN).depSd;
-      if (k.c - 1.2816 * dm * YD >= Rp) { pick = k; break; } const nx = clubs[i + 1]; if (!nx || nx.c > Bp) break; }
+      if (k.c - (why === 'front edge' ? 1.0 : 1.2816) * dm * YD >= Rp) { pick = k; break; } /* ~84 % to clear a plain front edge, ~90 % to clear front trouble / a false front */ const nx = clubs[i + 1]; if (!nx || nx.c > Bp) break; }
     if (pick && pick !== rec) { ns = { from: rec.n, to: pick.n, why, text: 'Club up to ' + abbr(pick.n) + ' — carry ' + why }; rec = pick; }
     else if (gf && gf.ff) ns = { ff: true, text: gfText({ ff: gf.ff }) }; }
   const clubSel = (st.club && (clubs.find(k => k.n === st.club) || bag.find(k => k.n === st.club))) || rec, dsp = clubSel ? dispersion(clubSel.n, Math.min(dist, clubSel.c / YD), LRN) : dispersion('', dist, null);
