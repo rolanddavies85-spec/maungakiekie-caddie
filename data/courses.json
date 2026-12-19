@@ -1016,6 +1016,110 @@
    ]
   },
   {
+   "id": "te-kowhai",
+   "name": "Te Kowhai",
+   "short": "Te Kowhai",
+   "region": "Waikato",
+   "holes": 9,
+   "course": "data/te-kowhai/course.json",
+   "dem": "data/te-kowhai/dem.bin",
+   "center": [
+    -37.7952,
+    175.1577
+   ]
+  },
+  {
+   "id": "the-kinloch-club",
+   "name": "The Kinloch Club",
+   "short": "Kinloch Club",
+   "region": "Waikato",
+   "holes": 18,
+   "course": "data/the-kinloch-club/course.json",
+   "dem": "data/the-kinloch-club/dem.bin",
+   "center": [
+    -38.6533,
+    175.9348
+   ]
+  },
+  {
+   "id": "tirau",
+   "name": "Tirau",
+   "short": "Tirau",
+   "region": "Waikato",
+   "holes": 18,
+   "course": "data/tirau/course.json",
+   "dem": "data/tirau/dem.bin",
+   "center": [
+    -37.9714,
+    175.7495
+   ]
+  },
+  {
+   "id": "tokoroa",
+   "name": "Tokoroa",
+   "short": "Tokoroa",
+   "region": "Waikato",
+   "holes": 18,
+   "course": "data/tokoroa/course.json",
+   "dem": "data/tokoroa/dem.bin",
+   "center": [
+    -38.2871,
+    175.9115
+   ]
+  },
+  {
+   "id": "waihi",
+   "name": "Waihi",
+   "short": "Waihi",
+   "region": "Waikato",
+   "holes": 18,
+   "course": "data/waihi/course.json",
+   "dem": "data/waihi/dem.bin",
+   "center": [
+    -37.4477,
+    175.8637
+   ]
+  },
+  {
+   "id": "waikare",
+   "name": "Waikare",
+   "short": "Waikare",
+   "region": "Waikato",
+   "holes": 18,
+   "course": "data/waikare/course.json",
+   "dem": "data/waikare/dem.bin",
+   "center": [
+    -37.3967,
+    175.1533
+   ]
+  },
+  {
+   "id": "wairakei-9-hole",
+   "name": "Wairakei 9-hole",
+   "short": "Wairakei 9-hole",
+   "region": "Waikato",
+   "holes": 18,
+   "course": "data/wairakei-9-hole/course.json",
+   "dem": "data/wairakei-9-hole/dem.bin",
+   "center": [
+    -38.6359,
+    176.0821
+   ]
+  },
+  {
+   "id": "wairakei-international",
+   "name": "Wairakei International",
+   "short": "Wairakei International",
+   "region": "Waikato",
+   "holes": 18,
+   "course": "data/wairakei-international/course.json",
+   "dem": "data/wairakei-international/dem.bin",
+   "center": [
+    -38.637,
+    176.0816
+   ]
+  },
+  {
    "id": "arikikapakapa",
    "name": "Arikikapakapa",
    "short": "Arikikapakapa",
@@ -1574,6 +1678,58 @@
    "center": [
     -39.0097,
     175.8006
+   ]
+  },
+  {
+   "id": "waimarino",
+   "name": "Waimarino",
+   "short": "Waimarino",
+   "region": "Taranaki & Manawatū",
+   "holes": 18,
+   "course": "data/waimarino/course.json",
+   "dem": "data/waimarino/dem.bin",
+   "center": [
+    -39.4256,
+    175.3483
+   ]
+  },
+  {
+   "id": "wanganui",
+   "name": "Wanganui",
+   "short": "Wanganui",
+   "region": "Taranaki & Manawatū",
+   "holes": 18,
+   "course": "data/wanganui/course.json",
+   "dem": "data/wanganui/dem.bin",
+   "center": [
+    -39.9211,
+    175.0003
+   ]
+  },
+  {
+   "id": "waverley",
+   "name": "Waverley",
+   "short": "Waverley",
+   "region": "Taranaki & Manawatū",
+   "holes": 18,
+   "course": "data/waverley/course.json",
+   "dem": "data/waverley/dem.bin",
+   "center": [
+    -39.7824,
+    174.6128
+   ]
+  },
+  {
+   "id": "westown",
+   "name": "Westown",
+   "short": "Westown",
+   "region": "Taranaki & Manawatū",
+   "holes": 18,
+   "course": "data/westown/course.json",
+   "dem": "data/westown/dem.bin",
+   "center": [
+    -39.1307,
+    174.0853
    ]
   },
   {
@@ -2182,6 +2338,97 @@
    ]
   },
   {
+   "id": "mackenzie",
+   "name": "Mackenzie",
+   "short": "Mackenzie",
+   "region": "Canterbury",
+   "holes": 9,
+   "course": "data/mackenzie/course.json",
+   "dem": "data/mackenzie/dem.bin",
+   "center": [
+    -44.0081,
+    170.4117
+   ]
+  },
+  {
+   "id": "maungati",
+   "name": "Maungati",
+   "short": "Maungati",
+   "region": "Canterbury",
+   "holes": 18,
+   "course": "data/maungati/course.json",
+   "dem": "data/maungati/dem.bin",
+   "center": [
+    -44.4526,
+    170.9848
+   ]
+  },
+  {
+   "id": "methven",
+   "name": "Methven",
+   "short": "Methven",
+   "region": "Canterbury",
+   "holes": 18,
+   "course": "data/methven/course.json",
+   "dem": "data/methven/dem.bin",
+   "center": [
+    -43.6327,
+    171.6252
+   ]
+  },
+  {
+   "id": "pleasant-point",
+   "name": "Pleasant Point",
+   "short": "Pleasant Point",
+   "region": "Canterbury",
+   "holes": 18,
+   "course": "data/pleasant-point/course.json",
+   "dem": "data/pleasant-point/dem.bin",
+   "center": [
+    -44.2625,
+    171.1524
+   ]
+  },
+  {
+   "id": "rakaia",
+   "name": "Rakaia",
+   "short": "Rakaia",
+   "region": "Canterbury",
+   "holes": 18,
+   "course": "data/rakaia/course.json",
+   "dem": "data/rakaia/dem.bin",
+   "center": [
+    -43.7891,
+    172.0718
+   ]
+  },
+  {
+   "id": "rangiora",
+   "name": "Rangiora",
+   "short": "Rangiora",
+   "region": "Canterbury",
+   "holes": 18,
+   "course": "data/rangiora/course.json",
+   "dem": "data/rangiora/dem.bin",
+   "center": [
+    -43.2924,
+    172.6149
+   ]
+  },
+  {
+   "id": "rawhiti",
+   "name": "Rawhiti",
+   "short": "Rawhiti",
+   "region": "Canterbury",
+   "holes": 18,
+   "course": "data/rawhiti/course.json",
+   "dem": "data/rawhiti/dem.bin",
+   "center": [
+    -43.4995,
+    172.7225
+   ]
+  },
+  {
    "id": "greymouth",
    "name": "Greymouth",
    "short": "Greymouth",
@@ -2451,6 +2698,84 @@
    "center": [
     -44.9893,
     171.0664
+   ]
+  },
+  {
+   "id": "lumsden",
+   "name": "Lumsden",
+   "short": "Lumsden",
+   "region": "Otago & Southland",
+   "holes": 9,
+   "course": "data/lumsden/course.json",
+   "dem": "data/lumsden/dem.bin",
+   "center": [
+    -45.7776,
+    168.455
+   ]
+  },
+  {
+   "id": "mataura",
+   "name": "Mataura",
+   "short": "Mataura",
+   "region": "Otago & Southland",
+   "holes": 9,
+   "course": "data/mataura/course.json",
+   "dem": "data/mataura/dem.bin",
+   "center": [
+    -46.2135,
+    168.8118
+   ]
+  },
+  {
+   "id": "middlemarch",
+   "name": "Middlemarch",
+   "short": "Middlemarch",
+   "region": "Otago & Southland",
+   "holes": 9,
+   "course": "data/middlemarch/course.json",
+   "dem": "data/middlemarch/dem.bin",
+   "center": [
+    -45.5118,
+    170.1291
+   ]
+  },
+  {
+   "id": "millbrook-coronet-18-course",
+   "name": "Millbrook - Coronet 18 Course",
+   "short": "Millbrook - Coronet 18 Course",
+   "region": "Otago & Southland",
+   "holes": 18,
+   "course": "data/millbrook-coronet-18-course/course.json",
+   "dem": "data/millbrook-coronet-18-course/dem.bin",
+   "center": [
+    -44.9482,
+    168.8107
+   ]
+  },
+  {
+   "id": "nightcaps",
+   "name": "Nightcaps",
+   "short": "Nightcaps",
+   "region": "Otago & Southland",
+   "holes": 18,
+   "course": "data/nightcaps/course.json",
+   "dem": "data/nightcaps/dem.bin",
+   "center": [
+    -45.9792,
+    168.0315
+   ]
+  },
+  {
+   "id": "omakau",
+   "name": "Omakau",
+   "short": "Omakau",
+   "region": "Otago & Southland",
+   "holes": 9,
+   "course": "data/omakau/course.json",
+   "dem": "data/omakau/dem.bin",
+   "center": [
+    -45.1007,
+    169.5885
    ]
   }
  ]
