@@ -58,6 +58,7 @@ const saveS = () => LS.set('settings2', S), saveBag = () => LS.set('bag2', bag);
 const st = { ball: null, cur: null, club: null, target: null, test: false, place: 'ball', zoom: 'hole', gps: null, gpsValid: false, wx: null, wxStatus: '', calc: null, bgKey: '', lie: 'fairway', arrows: 0, greenView: false };
 S.gpsOn = true;
 let C = null, DEM = null, HOLES = [], cv, ctx, W = 0, H = 0, DPR = 1, MAP_DPR = 1, bg = null, shade = null, view = null;
+try { if (window.navigator.standalone === true) document.documentElement.classList.add('sa'); } catch (e) {}   // iOS Home Screen app: CSS uses 100vh here (see style.css)
 let ov = null, octx = null, baseCtx = null;   // v16: crisp Retina overlay canvas (#ovl) that carries every vector / label and is never CSS-scaled
 window.__caddie = { get coHits() { return CO.hits; }, learned,  S, st, get round() { return R; }, get calc() { return st.calc; }, get bag() { return bag; } };
 
@@ -811,7 +812,9 @@ function computeView() {
   const w = u1 - u0, hh = v1 - v0, sc = Math.min(W / w, (H - TOPPAD() - BOTPAD()) / hh), base = { sc, cu: (u0 + u1) / 2, cv: (v0 + v1) / 2 }, z = st.uv || resetUV();
   view = { sc: sc * z.z, cu: base.cu + z.du, cv: base.cv + z.dv, f, yc: YC(), base }; }   // v14b: st.uv = the golfer's pinch zoom / drag pan on top of the fitted view
 const resetUV = () => (st.uv = { z: 1, du: 0, dv: 0 });
-const TOPPAD = () => st.courseView ? 14 : st.greenView ? 16 : 54, BOTPAD = () => st.courseView ? 62 : st.greenView ? 78 : 34, YC = () => TOPPAD() + (H - TOPPAD() - BOTPAD()) / 2;
+/* hole view: bottom padding follows the real caddie-tip height (notes strip + its offset + margin) so the tee never sits under it */
+function holeBotPad() { const n = $('notes'); if (!n || n.style.display === 'none') return 34; const h = n.offsetHeight; return h ? Math.max(34, Math.round(h + 18 + 10)) : 34; }
+const TOPPAD = () => st.courseView ? 14 : st.greenView ? 16 : 54, BOTPAD = () => st.courseView ? 62 : st.greenView ? 78 : holeBotPad(), YC = () => TOPPAD() + (H - TOPPAD() - BOTPAD()) / 2;
 /* v14b: screen boxes of the HTML overlays on the map (HUD stack, credit, Reset View, caddie notes, pin bar, green callout) so canvas labels never land underneath them */
 function ovRects() { if (st.gxLive && G.ovR) return G.ovR; const w = $('mapwrap'), m = w.getBoundingClientRect(), o = [];
   for (const id of ['lcol', 'mapcredit', 'resetview', 'btn-3d', 'notes', 'pinbar', 'gcall']) { const e = $(id); if (!e || e.hidden) continue; const r = e.getBoundingClientRect(); if (!r.width || !r.height || getComputedStyle(e).display === 'none') continue; o.push([r.left - m.left, r.top - m.top, r.right - m.left, r.bottom - m.top, id]); }
@@ -930,7 +933,7 @@ function drawTiles(gs, need, z, RS, off) {
   gs.setTransform(1, 0, 0, 1, 0, 0); }
 function renderBg() {
   const RS = Math.min(DPR, 1.5), bw = Math.round(W * RS), bh = Math.round(H * RS), drag = !!st.dragging;
-  const vkey = [S.hole, W, H, view.sc.toFixed(2), view.cu.toFixed(1), view.cv.toFixed(1)].join('|');
+  const vkey = [S.hole, W, H, view.sc.toFixed(2), view.cu.toFixed(1), view.cv.toFixed(1), YC().toFixed(1)].join('|');
   if (!drag && !st.greenView && (vkey !== st.shadeKey || !shade)) { renderShade(); st.shadeKey = vkey; st.maskKey = ''; }
   // needed aerial tiles + 1-tile preload ring around the viewport so dragging never hits black edges
   const cs = [[0, 0], [W, 0], [0, H], [W, H]].map(([x, y]) => { const [px, py] = s2xy(x, y), [la, lo] = xy2ll(px, py); return mercXY(la, lo); });
@@ -955,7 +958,13 @@ function chaikin(r, it = 2) { let p = r.length > 1 && r[0][0] === r[r.length - 1
   for (let k = 0; k < it; k++) { const q = []; for (let i = 0; i < p.length; i++) { const a = p[i], b = p[(i + 1) % p.length]; q.push([.75 * a[0] + .25 * b[0], .75 * a[1] + .25 * b[1]], [.25 * a[0] + .75 * b[0], .25 * a[1] + .75 * b[1]]); } p = q; } return p; }
 const smoothRings = f => f._sm || (f._sm = f.rings.map(r => chaikin(r)));
 function polyPath(c, rings) { c.beginPath(); for (const r of rings) { r.forEach((p, i) => { const [x, y] = xy2s(p[0], p[1]); i ? c.lineTo(x, y) : c.moveTo(x, y); }); c.closePath(); } }
-function label(c, txt, x, y, o = {}) { c.font = (o.w || '800') + ' ' + (o.sz || 13) + 'px -apple-system,BlinkMacSystemFont,"SF Pro Text",Helvetica,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+/* screen-space collision pass for hole-view pills: labels queue up (LQ) and flush by priority; lower-priority ones that touch a higher one / a marker are dropped */
+let LQ = null;
+function lblBox(c, txt, x, y, o) { c.font = (o.w || '800') + ' ' + (o.sz || 13) + 'px -apple-system,BlinkMacSystemFont,"SF Pro Text",Helvetica,sans-serif'; const w = c.measureText(txt).width + 10; return [x - w / 2, y - 10, x + w / 2, y + 10]; }
+function flushLabels(obst) { const q = LQ; LQ = null; if (!q || !q.length) return; const placed = obst.slice();
+  q.map((e, i) => [e, i]).sort((a, b) => (b[0].o.pri || 1) - (a[0].o.pri || 1) || a[1] - b[1]).forEach(([e]) => { if (placed.some(r => rHit(r, e.box, 3))) return; placed.push(e.box); e.draw(); }); }
+function label(c, txt, x, y, o = {}) { if (LQ) { const box = lblBox(c, txt, x, y, o); LQ.push({ o, box, draw: () => label(c, txt, x, y, Object.assign({}, o, { now: 1 })) }); return box; }
+  c.font = (o.w || '800') + ' ' + (o.sz || 13) + 'px -apple-system,BlinkMacSystemFont,"SF Pro Text",Helvetica,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
   const w = c.measureText(txt).width + 10; c.save(); c.beginPath(); c.roundRect ? c.roundRect(x - w / 2, y - 10, w, 20, 10) : c.rect(x - w / 2, y - 10, w, 20); c.lineWidth = 2.5; c.strokeStyle = 'rgba(0,0,0,.52)'; c.stroke(); c.fillStyle = o.bg || 'rgba(12,17,22,.90)'; c.fill(); c.lineWidth = 1; c.strokeStyle = 'rgba(255,255,255,.16)'; c.stroke(); c.restore();
   c.fillStyle = o.fg || '#f8fafc'; c.fillText(txt, x, y + 1); return [x - w / 2, y - 10, x + w / 2, y + 10]; }
 /* ---------- v47 Green View: Tour greens-book read on the crisp overlay ----------
@@ -1086,7 +1095,7 @@ function drawGreenView(h) { const c = st.calc, G = gvGrid(h), gs = gvSlope(h) ||
       ctx.fillStyle = 'rgba(248,250,252,.92)'; ctx.fillText(it[0], x + 10, cy + .5); x += iw[k] + 10 + 9; });
     ctx.restore(); }
   st.gvDbg = { hd: !!G.hd, step, chev: n, legend: lp.map(Math.round), legendCost: lc, slope: gs ? +gs.pct.toFixed(2) : null }; }
-function treeBadge(x, y, h) { ctx.save(); ctx.font = '800 11px -apple-system,Helvetica,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; const t = h + 'm', w = ctx.measureText(t).width + 10;
+function treeBadge(x, y, h) { if (LQ) { const q = { o: { pri: 1 }, box: [x - 18, y - 9, x + 18, y + 9], draw: null }; q.draw = () => treeBadge(x, y, h); LQ.push(q); return; } ctx.save(); ctx.font = '800 11px -apple-system,Helvetica,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; const t = h + 'm', w = ctx.measureText(t).width + 10;
   ctx.fillStyle = 'rgba(15,20,25,.84)'; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x - w / 2, y - 9, w, 18, 9) : ctx.rect(x - w / 2, y - 9, w, 18); ctx.fill(); ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(212,168,75,.8)'; ctx.stroke(); ctx.fillStyle = '#f8fafc'; ctx.fillText(t, x, y + .5); ctx.restore(); }
 /* Hole View only: soft canopy shading + dashed outlines for the LiDAR tree clusters along this hole, with compact height badges on the tallest / most relevant ones */
 function drawTrees(h) { st.treeBadges = []; st.treePts = []; if (!TREES || !S.trees || !S.treeVis || st.greenView) return; const Z = treesFor(h); if (!Z.length) return;
@@ -1107,8 +1116,9 @@ function draw() {
   if (!C || !DEM || !st.ball || !st.calc || !W || st.anim || st.gx) return; computeView(); renderBg();
   const h = curHole(), c = st.calc, F = C.features; ctx.setTransform(MAP_DPR, 0, 0, MAP_DPR, 0, 0); ctx.clearRect(0, 0, W, H); ctx.drawImage(bg, 0, 0, W, H);
   if (octx) { ctx = octx; ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.clearRect(0, 0, W, H); ov.classList.remove('anim'); }   // v16: vectors + labels go on the crisp overlay layer
-  try { if (st.courseView) drawCourseOverview(); else drawVectors(h, c, F); } finally { ctx = baseCtx || ctx; } }
+  try { if (st.courseView) drawCourseOverview(); else drawVectors(h, c, F); } finally { LQ = null; ctx = baseCtx || ctx; } }
 function drawVectors(h, c, F) {
+  LQ = st.greenView ? null : [];
   const fill = (rings, col, stroke, lw) => { polyPath(ctx, rings); ctx.fillStyle = col; ctx.fill('evenodd'); if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw || 1; ctx.stroke(); } };
   const AE = !!st.aerial, GV = !!st.greenView, own = featOwn(h), it = intelFor(h); st.depthPills = 0; st.gvPills = [];
   const onScr = (x, y) => x > 24 && x < W - 24 && y > 14 && y < H - 14;
@@ -1151,7 +1161,7 @@ function drawVectors(h, c, F) {
       ctx.beginPath(); ctx.moveTo(x1_, y1_); ctx.lineTo(x2, y2); ctx.moveTo(x2 - hx * Math.cos(a1 - .6), y2 - hx * Math.sin(a1 - .6)); ctx.lineTo(x2, y2); ctx.lineTo(x2 - hx * Math.cos(a1 + .6), y2 - hx * Math.sin(a1 + .6)); ctx.stroke(); } ctx.globalAlpha = 1; ctx.lineCap = 'butt'; };
   draw.arrowAt = arrowAt; draw.BRK = BRK; st.treeBadges = []; st.arcs = 0; st.arcPts = []; st.arcDs = []; if (GV) { st.oval = null; st.aimLabel = null; drawGreenView(h); return; }
   drawTrees(h);
-  const ov = ovRects(), noteH = (() => { const n = $('notes'); return n && n.style.display !== 'none' ? n.offsetHeight : 0; })(), NA = [W - 22, H - noteH - 26];   // north arrow spot: bottom-right, above the caddie line
+  const ov = ovRects(), noteH = (() => { const n = $('notes'); return n && n.style.display !== 'none' ? n.offsetHeight : 0; })(), NA = [W - 22, H - noteH - (noteH ? 46 : 26)];   // north arrow spot: bottom-right, above the caddie line
   // hole routing line
   ctx.setLineDash([5, 7]); ctx.strokeStyle = 'rgba(255,255,255,.42)'; ctx.lineWidth = 1.25; ctx.beginPath(); h.line.forEach((p, i) => { const [x, y] = xy2s(p[0], p[1]); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }); ctx.stroke(); ctx.setLineDash([]);
   // v14b: just two short dotted 100 / 150 yardage arcs around the pin (the 200 arc is gone), parked beside the fairway, never on the aim line / target / HUD / notes
@@ -1171,8 +1181,9 @@ function drawVectors(h, c, F) {
       for (const off of [34, 50, 70, 92]) { for (const sd_ of [pref, -pref]) { const th = th0 + sd_ * (off * view.sc) / rs, pts = [-1, -.5, 0, .5, 1].map(k => [px0 + rs * Math.cos(th + k * hs), py0 + rs * Math.sin(th + k * hs)]);
           if (pts.every(p => ok(p[0], p[1], 14)) && [-28, 28].every(dx => ok(pts[2][0] + dx, pts[2][1], 8)) && !placed.some(q => hyp(q[0] - pts[2][0], q[1] - pts[2][1]) < 28)) { best = { th, sd_ }; break; } } if (best) break; }
       if (!best) continue; pref = best.sd_; const cx = px0 + rs * Math.cos(best.th), cy = py0 + rs * Math.sin(best.th); placed.push([cx, cy]); st.arcDs.push(d);
-      ctx.beginPath(); ctx.arc(px0, py0, rs, best.th - hs, best.th + hs); ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.setLineDash([1.5, 5]); ctx.lineWidth = 2; ctx.lineCap = 'round'; ctx.stroke(); ctx.setLineDash([]); ctx.lineCap = 'butt';
-      label(ctx, String(d), cx, cy, { sz: 11, w: '700', bg: 'rgba(15,20,25,.72)' }); }
+      const arcStroke = () => { ctx.beginPath(); ctx.arc(px0, py0, rs, best.th - hs, best.th + hs); ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.setLineDash([1.5, 5]); ctx.lineWidth = 2; ctx.lineCap = 'round'; ctx.stroke(); ctx.setLineDash([]); ctx.lineCap = 'butt'; };
+      if (LQ) { const q = { o: { pri: 2 }, box: [cx - 16, cy - 10, cx + 16, cy + 10], draw: null }; q.draw = () => { arcStroke(); label(ctx, String(d), cx, cy, { sz: 11, w: '700', bg: 'rgba(15,20,25,.72)', now: 1 }); }; LQ.push(q); }
+      else { arcStroke(); label(ctx, String(d), cx, cy, { sz: 11, w: '700', bg: 'rgba(15,20,25,.72)', pri: 2 }); } }
     st.arcs = placed.length; st.arcPts = placed; }
   // flag + tee
   const [tx, ty] = xy2s(h.tee[0], h.tee[1]), tcc = teeSel() ? teeCol(teeSel())[2] : '#eab308'; st.teeScreen = [tx, ty]; ctx.beginPath(); ctx.arc(tx, ty, 7, 0, 7); ctx.fillStyle = tcc; ctx.fill(); ctx.strokeStyle = '#0f1419'; ctx.lineWidth = 2.5; ctx.stroke();
@@ -1206,18 +1217,18 @@ function drawVectors(h, c, F) {
     ctx.font = '800 11px -apple-system,BlinkMacSystemFont,Helvetica,sans-serif'; const hw = ctx.measureText(at).width / 2 + 6;
     const cand = [[ax + away * (hw + 12), ay], [ax + away * (hw + 10), ay - 22], [ax + away * (hw + 10), ay + 22], [ax, ay - 34], [ax, ay + 36], [ax - away * (hw + 30), ay - 30], [ax - away * (hw + 30), ay + 30]];
     const avoid = ov.map(r => r.slice(0, 4)).concat([[lx, ly, 25], [ax, ay, 9], [bx, by, 16]], dl ? [dl.r] : [], (st.treePts || []).map(q => [q[0] - 24, q[1] - 11, q[0] + 24, q[1] + 11]), (st.arcPts || []).map(q => [q[0], q[1], 22])), fl = fitLabel(at, 11, cand, avoid);
-    if (fl) { label(ctx, at, fl.x, fl.y, { sz: 11, fg: '#eab308' }); st.aimLabel = { r: fl.r, cross: [lx, ly, 19] }; } }
+    if (fl) { label(ctx, at, fl.x, fl.y, { sz: 11, fg: '#eab308', pri: 4 }); st.aimLabel = { r: fl.r, cross: [lx, ly, 19] }; } }
   // target marker
   ctx.save(); ctx.lineWidth = 5.5; ctx.strokeStyle = 'rgba(0,0,0,.68)'; ctx.beginPath(); ctx.arc(lx, ly, 12, 0, 7); ctx.stroke(); [[-19, 0, -9, 0], [9, 0, 19, 0], [0, -19, 0, -9], [0, 9, 0, 19]].forEach(([a, b, cc, d]) => { ctx.beginPath(); ctx.moveTo(lx + a, ly + b); ctx.lineTo(lx + cc, ly + d); ctx.stroke(); }); ctx.restore();   // v49 crisp halo
   ctx.lineWidth = 3; ctx.strokeStyle = '#ff9f0a'; ctx.beginPath(); ctx.arc(lx, ly, 12, 0, 7); ctx.stroke(); ctx.beginPath(); ctx.arc(lx, ly, 3, 0, 7); ctx.fillStyle = '#ff9f0a'; ctx.fill();
   [[-19, 0, -9, 0], [9, 0, 19, 0], [0, -19, 0, -9], [0, 9, 0, 19]].forEach(([a, b, cc, d]) => { ctx.beginPath(); ctx.moveTo(lx + a, ly + b); ctx.lineTo(lx + cc, ly + d); ctx.stroke(); });
   st.cross = [lx, ly, 19];
-  if (dl) label(ctx, dTxt, dl.x, dl.y, { fg: '#eab308', sz: 14 });
+  if (dl) label(ctx, dTxt, dl.x, dl.y, { fg: '#eab308', sz: 14, pri: 3 });
   // logged shot trail
   const hr = R.holes[S.hole];
   if (hr) hr.shots.forEach((sh, i) => { const [x1, y1] = xy2s(sh.fx, sh.fy), [x2, y2] = xy2s(sh.tx, sh.ty), last = i === hr.shots.length - 1;
     ctx.save(); ctx.lineCap = 'round'; ctx.setLineDash(last ? [] : [8, 5]); ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.lineWidth = 5.5; ctx.strokeStyle = 'rgba(0,0,0,.68)'; ctx.stroke(); ctx.lineWidth = 3; ctx.strokeStyle = '#fff'; ctx.stroke(); ctx.restore(); ctx.setLineDash([]);
-    label(ctx, fmt(dU(sh.m)) + dUnit(), (x1 + x2) / 2 - 24, (y1 + y2) / 2, { sz: 12, fg: '#fff' }); });
+    label(ctx, fmt(dU(sh.m)) + dUnit(), (x1 + x2) / 2 - 24, (y1 + y2) / 2, { sz: 12, fg: '#fff', pri: 3.5 }); });
   if (hr) hr.shots.forEach((sh, i) => { const [x2, y2] = xy2s(sh.tx, sh.ty); ctx.beginPath(); ctx.arc(x2, y2, 10, 0, 7); ctx.fillStyle = '#e8412f'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#fff'; ctx.stroke();
     ctx.fillStyle = '#fff'; ctx.font = '800 12px -apple-system,BlinkMacSystemFont,Helvetica,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(String(i + 1), x2, y2 + 1); });
   // pending ball position (GPS / tapped) before it is marked
@@ -1225,7 +1236,7 @@ function drawVectors(h, c, F) {
     ctx.save(); ctx.setLineDash([4, 5]); ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(cx, cy); ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(0,0,0,.6)'; ctx.stroke(); ctx.lineWidth = 2.5; ctx.strokeStyle = '#6bd0ff'; ctx.stroke(); ctx.restore(); ctx.setLineDash([]);
     if (st.cur.acc && gps) { ctx.beginPath(); ctx.arc(cx, cy, Math.max(8, st.cur.acc * view.sc), 0, 7); ctx.fillStyle = 'rgba(80,160,255,.22)'; ctx.fill(); }
     ctx.beginPath(); ctx.arc(cx, cy, 9, 0, 7); ctx.fillStyle = gps ? '#2f8cff' : '#fff'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = gps ? '#fff' : '#2f8cff'; ctx.stroke();
-    label(ctx, fmt(dU(hyp(st.cur.x - st.ball.x, st.cur.y - st.ball.y))) + dUnit(), cx + 34, cy - 14, { fg: '#6bd0ff', sz: 13 }); }
+    label(ctx, fmt(dU(hyp(st.cur.x - st.ball.x, st.cur.y - st.ball.y))) + dUnit(), cx + 34, cy - 14, { fg: '#6bd0ff', sz: 13, pri: 5 }); }
   // current lie
   if (hr && hr.shots.length) { ctx.beginPath(); ctx.arc(bx, by, 14, 0, 7); ctx.lineWidth = 3; ctx.strokeStyle = '#eab308'; ctx.stroke(); } else { ctx.beginPath(); ctx.arc(bx, by, 7, 0, 7); ctx.fillStyle = '#fff'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = '#eab308'; ctx.stroke(); }
   // small north arrow (the map is rotated to play up the screen), tucked bottom-right above the caddie line. No scale bar: the 100 / 150 arcs do that job.
@@ -1233,6 +1244,12 @@ function drawVectors(h, c, F) {
   ctx.fillStyle = 'rgba(248,250,252,.85)'; ctx.font = '700 9.5px -apple-system,BlinkMacSystemFont,Helvetica,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('N', NA[0] + Math.sin(na) * 18, NA[1] - Math.cos(na) * 18);
   if (st.pin && st.pin.p) { const [qx, qy] = xy2s(st.pin.p[0], st.pin.p[1]); st.pinScreen = [qx, qy]; ctx.save(); ctx.beginPath(); ctx.arc(qx, qy, 17, 0, 7); ctx.fillStyle = 'rgba(15,20,25,.5)'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = '#eab308'; ctx.stroke();
     ctx.beginPath(); ctx.arc(qx, qy, 8, 0, 7); ctx.fillStyle = teeCol(st.pin.col)[2]; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#fff'; ctx.stroke(); ctx.restore(); }
+  // collision pass: markers / target / flag / tee / HUD boxes are fixed obstacles; labels fight for the rest by priority
+  { const cr = (x, y, r) => [x - r, y - r, x + r, y + r], OB = ov.map(r => r.slice(0, 4)).concat([cr(lx, ly, 20), cr(bx, by, 15), cr(tx, ty, 12), [fx0 - 6, fy0 - 27, fx0 + 17, fy0 + 6]]);
+    if (hr) hr.shots.forEach(sh => { const [x2, y2] = xy2s(sh.tx, sh.ty); OB.push(cr(x2, y2, 11)); });
+    if (st.cur && hyp(st.cur.x - st.ball.x, st.cur.y - st.ball.y) > 3) { const [cx, cy] = xy2s(st.cur.x, st.cur.y); OB.push(cr(cx, cy, 10)); }
+    if (st.pin && st.pin.p) OB.push(cr(st.pinScreen[0], st.pinScreen[1], 18));
+    flushLabels(OB); }
 }
 
 /* ---------- UI render ---------- */
@@ -1472,7 +1489,7 @@ function openMore() { const o = hdOf(S.hole), s = o.shots[o.shots.length - 1]; s
     '</div>' +
     teeCardHtml() + '<details class="adv"><summary>Shot details</summary>' + detailsHTML() + '</details>' + '<button class="sec" data-act="close" style="margin-top:10px">Close</button>'); }
 function openHoles() { sh = { t: 'holes' };
-  openSheet('<h2>Pick hole</h2><button class="crsrow" data-act="courses" aria-label="Switch course"><span>Course</span><b>' + esc(curCourse().name) + ico('chevR') + '</b></button><div class="grid g6">' + HOLES.map(h => '<button data-act="hole" data-n="' + h.ref + '" class="' + (h.ref === S.hole ? 'on ' : '') + (hdOf(h.ref).done ? 'done' : '') + '">' + h.ref + '<br><small>' + (hdOf(h.ref).done ? hdOf(h.ref).strokes : 'P' + h.par) + '</small></button>').join('') + '</div><button class="sec" data-act="course">Course map</button><button class="sec" data-act="close">Close</button>'); }
+  openSheet('<div class="sh-head"><h2>Pick hole</h2><button class="sh-done" data-act="close">Done</button></div><button class="crsrow" data-act="courses" aria-label="Switch course"><span>Course</span><b>' + esc(curCourse().name) + ico('chevR') + '</b></button><div class="grid g6">' + HOLES.map(h => '<button data-act="hole" data-n="' + h.ref + '" class="' + (h.ref === S.hole ? 'on ' : '') + (hdOf(h.ref).done ? 'done' : '') + '">' + h.ref + '<br><small>' + (hdOf(h.ref).done ? hdOf(h.ref).strokes : 'P' + h.par) + '</small></button>').join('') + '</div><button class="sec" data-act="course">Course map</button>'); }
 function openFinish(n) { const o = hdOf(n), h = HOLES[n - 1], putts = o.done ? (o.putts || 0) : 2, base = o.done ? o.strokes - (o.putts || 0) : o.shots.length + o.pen;
   sh = { t: 'fin', n, putts, base, edit: o.done }; renderFinish(); }
 function renderFinish() { const h = HOLES[sh.n - 1], o = hdOf(sh.n), tot = sh.base + sh.putts;
@@ -1638,7 +1655,7 @@ function drawLive() {   // v49: direct GPU mosaic blit on #map + cached vectors/
     if (swY) ctx.translate(0, swY);
     if (st.courseView) drawCourseOverview(); else drawVectors(h, st.calc, C.features); G.liveN = (G.liveN || 0) + 1; }
   catch (e) { console.warn('live overlay', e); }
-  finally { st.gxLive = false; ctx = baseCtx || ctx; view = saved; } }
+  finally { LQ = null; st.gxLive = false; ctx = baseCtx || ctx; view = saved; } }
 const swipeLive = () => G.mode === 'swipe' && !G.on;
 function gxSet() { cv.style.transform = ''; if (G.gl) G.gl.style.transform = '';   // v47: no CSS transforms during gestures
   if (G.on || swipeLive()) { if (swipeLive() && !G.v0 && view) G.v0 = { sc: view.sc, cu: view.cu, cv: view.cv, base: view.base }; drawLive(); } }
@@ -1897,7 +1914,7 @@ function crsListHtml() {
   return L.length ? L.slice(0, 200).map(x => crsRow(x.c, lastLL ? x.km : null)).join('') + (L.length > 200 ? '<div class="dim crsmore">Showing 200 of ' + L.length + ' · refine search</div>' : '') : '<div class="dim crsmore">No courses match</div>'; }
 function refreshCourses() { const l = $('crsl'); if (l) l.innerHTML = crsListHtml(); const p = $('crspills'); if (p) p.innerHTML = crsPills(); const k = $('crscty'); if (k) k.innerHTML = ctyPills(); }
 function openCourses() { sh = { t: 'course' }; if (cReg === 'Nearby' && !lastLL) cReg = 'All';
-  openSheet('<h2>Courses <small class="dim">' + COURSES.length + '</small></h2><input id="crsq" class="crsq" type="search" placeholder="Search courses..." autocomplete="off" autocapitalize="off" spellcheck="false" value="' + esc(cq) + '">' + (countriesPresent().length > 1 ? '<div class="crspills" id="crscty">' + ctyPills() + '</div>' : '') + '<div class="crspills" id="crspills">' + crsPills() + '</div><div class="crslist crsscroll" id="crsl">' + crsListHtml() + '</div><div class="ctl" id="offpick">' + offBtn() + '</div><details class="helps helps-sheet"><summary>How Kaddify helps</summary><div class="helps-body"><h3 class="helps-title">Your caddie on every shot</h3><p class="helps-intro">Kaddify reads the slopes, greens, trees, and wind on every hole and gives you one clear play.</p><ul class="helps-list"><li><b>Plays-like distance.</b> <span>Accounts for uphill and downhill slopes, live wind, and tree shelter.</span></li><li><b>Club and aim line.</b> <span>Uses your club distances and shot shape to pick the right club, target, and safe miss.</span></li><li><b>Green reads.</b> <span>Shows how the green breaks and where to land your approach for an uphill putt.</span></li><li><b>Adapts to your game.</b> <span>Learns how far and how straight you hit each club. On tight holes it clubs you down or shifts your aim to keep big misses out of trouble, then shows where you saved or lost strokes after the round.</span></li></ul><p class="helps-close"><i>One distance, one club, one target.</i></p></div></details><button class="sec crsclose" data-act="close">Close</button>');
+  openSheet('<div class="sh-head"><h2>Courses <small class="dim">' + COURSES.length + '</small></h2><button class="sh-done" data-act="close">Done</button></div><input id="crsq" class="crsq" type="search" placeholder="Search courses..." autocomplete="off" autocapitalize="off" spellcheck="false" value="' + esc(cq) + '">' + (countriesPresent().length > 1 ? '<div class="crspills" id="crscty">' + ctyPills() + '</div>' : '') + '<div class="crspills" id="crspills">' + crsPills() + '</div><div class="crslist crsscroll" id="crsl">' + crsListHtml() + '</div><div class="crsfoot"><div class="ctl" id="offpick">' + offBtn() + '</div><details class="helps helps-sheet"><summary>How Kaddify helps</summary><div class="helps-body"><h3 class="helps-title">Your caddie on every shot</h3><p class="helps-intro">Kaddify reads the slopes, greens, trees, and wind on every hole and gives you one clear play.</p><ul class="helps-list"><li><b>Plays-like distance.</b> <span>Accounts for uphill and downhill slopes, live wind, and tree shelter.</span></li><li><b>Club and aim line.</b> <span>Uses your club distances and shot shape to pick the right club, target, and safe miss.</span></li><li><b>Green reads.</b> <span>Shows how the green breaks and where to land your approach for an uphill putt.</span></li><li><b>Adapts to your game.</b> <span>Learns how far and how straight you hit each club. On tight holes it clubs you down or shifts your aim to keep big misses out of trouble, then shows where you saved or lost strokes after the round.</span></li></ul><p class="helps-close"><i>One distance, one club, one target.</i></p></div></details></div>');
   $('spanel').classList.add('crspanel'); }
 function renderCourseUI() { const cp = $('cpill'); if (cp && COURSES.length) cp.innerHTML = esc(curCourse().name) + (COURSES.length > 1 ? ico('chevD', 'chev') : ''); const cc = $('coursecard'); if (cc) { const o = offlineStatus();
   cc.innerHTML = '<button class="crsrow" data-act="courses" aria-label="Switch course"><span>' + COURSES.length + ' courses</span><b>' + esc(curCourse().name) + ico('chevR') + '</b></button>' +

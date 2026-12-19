@@ -828,3 +828,36 @@ button.v3pill:active{transform:scale(.95)}
 .dual{display:flex;gap:10px;font-size:13px;margin:2px 0 6px}.dual span{flex:1}.dual b{display:block;font-size:17px}
 .recap{padding:2px 0}.recap .big{font-size:22px;font-weight:700;color:var(--gold)}
 .offbtn{width:100%}.offbtn.done{opacity:.85}.offprog{height:4px;border-radius:2px;background:rgba(255,255,255,.15);margin-top:6px;overflow:hidden}.offprog i{display:block;height:100%;width:0;background:var(--gold);transition:width .2s}
+
+/* ===== v57 layout pass: no dead bottom band, tight dock, caddie-tip scrim, compact sheets ===== */
+/* iOS Home Screen app (black-translucent + viewport-fit=cover): the layout viewport is screen minus the status bar, so 100dvh leaves a dead band at the bottom. 100vh fixes it in the installed app only; browser tabs keep 100dvh. */
+@media (display-mode:standalone),(display-mode:fullscreen){html,body{height:100vh}html{overflow:hidden}body{overflow:hidden}.sheet,.onboard,.betagate,.view3d{bottom:auto;height:100vh}.spanel.crspanel{height:calc(100vh - var(--sat,0px) - 24px)}}
+html.sa,html.sa body{height:100vh}html.sa,html.sa body{overflow:hidden}html.sa .sheet,html.sa .onboard,html.sa .betagate,html.sa .view3d{bottom:auto;height:100vh}html.sa .spanel.crspanel{height:calc(100vh - var(--sat,0px) - 24px)}
+/* bottom dock: safe-area inset applied ONCE (nav#tabs) */
+.lastshot{margin:4px 8px 0;min-height:38px;padding:2px 5px 2px 10px}
+.lastshot button,.badbtn{min-height:36px}
+.ctrl{padding:5px 10px}
+nav#tabs{padding:2px 8px calc(var(--sab,0px))}
+nav#tabs button{min-height:44px;padding:2px 0}
+@media (max-height:700px){nav#tabs button{min-height:42px}}
+/* caddie tip: compact frosted strip anchored above the credit line */
+.notes{left:8px;right:8px;bottom:20px;padding:6px 10px!important;border-radius:12px;background:rgba(10,14,19,.80);border:1px solid rgba(255,255,255,.08);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);font-size:13px;line-height:1.3}
+.mapcredit{bottom:3px;right:8px}
+/* bottom sheets */
+.spanel{padding-bottom:calc(10px + var(--sab,0px))}
+.sh-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 8px}
+.sh-head h2,.spanel .sh-head h2{margin:2px 2px 0}
+.spanel .sh-done,.sh-done{flex:none;min-height:40px;padding:0 16px;border-radius:18px;font-size:15px;font-weight:600;color:var(--gold);background:rgba(212,168,75,.14);border:1px solid rgba(212,168,75,.35)}
+.spanel.crspanel{height:calc(100dvh - var(--sat,0px) - 24px);max-height:none;padding-bottom:calc(8px + var(--sab,0px))}
+.crspanel .crslist.crsscroll{flex:1 1 auto;min-height:0;max-height:none;padding-top:2px;padding-bottom:2px;scroll-padding-top:4px}
+.crs{min-height:56px}
+.crsfoot{flex:none;display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;align-items:stretch}
+.crsfoot #offpick{flex:1 1 0;min-width:0;margin:0;display:block}
+.crsfoot .offbtn{width:100%;min-height:44px;padding:0 8px;font-size:15px;gap:6px;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap}
+.crsfoot .helps-sheet{flex:1 1 0;min-width:0;margin:0}
+.crsfoot .helps-sheet[open]{flex:1 1 100%}
+.crsfoot .helps-sheet>summary{min-height:44px;padding:0 10px;font-size:14.5px;white-space:nowrap}
+.crsfoot .helps-sheet .helps-body{max-height:30dvh}
+.crsq{margin-bottom:6px}
+@media (max-width:360px){.crsfoot .helps-sheet>summary{font-size:13px;padding:0 6px}}
+.mapwrap.gv .mapcredit{top:8px;bottom:auto;right:8px}
