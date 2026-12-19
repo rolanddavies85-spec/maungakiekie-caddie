@@ -376,6 +376,19 @@
    ]
   },
   {
+   "id": "okaihau",
+   "name": "Okaihau",
+   "short": "Okaihau",
+   "region": "Northland",
+   "holes": 9,
+   "course": "data/okaihau/course.json",
+   "dem": "data/okaihau/dem.bin",
+   "center": [
+    -35.2831,
+    173.8315
+   ]
+  },
+  {
    "id": "clarks-beach",
    "name": "Clarks Beach",
    "short": "Clarks Beach",
@@ -708,6 +721,19 @@
    "center": [
     -39.9192,
     176.4014
+   ]
+  },
+  {
+   "id": "patutahi",
+   "name": "Patutahi",
+   "short": "Patutahi",
+   "region": "Gisborne & Hawke's Bay",
+   "holes": 9,
+   "course": "data/patutahi/course.json",
+   "dem": "data/patutahi/dem.bin",
+   "center": [
+    -38.6395,
+    177.9106
    ]
   },
   {
