@@ -161,6 +161,61 @@
       gl_FragColor = vec4(col, vCol.a);
     }`;
 
+  // Canopy domes drape the real aerial foliage: sun + sky light, vertical AO, luma-gradient bump
+  const CANOPY_VS = `
+    attribute vec3 aPos;
+    attribute vec3 aNorm;
+    attribute vec2 aUv;
+    attribute float aAo;
+    uniform mat4 uMVP;
+    uniform vec3 uCamPos;
+    varying vec2 vUv;
+    varying vec3 vNorm;
+    varying float vAo;
+    varying float vDist;
+    void main() {
+      vUv = aUv;
+      vNorm = aNorm;
+      vAo = aAo;
+      vDist = length(aPos - uCamPos);
+      gl_Position = uMVP * vec4(aPos, 1.0);
+    }`;
+  const CANOPY_FS = `
+    #ifdef GL_FRAGMENT_PRECISION_HIGH
+    precision highp float;
+    #else
+    precision mediump float;
+    #endif
+    uniform sampler2D uTex;
+    uniform vec2 uTexel;
+    uniform vec3 uSunDir;
+    uniform vec3 uFogCol;
+    uniform float uFogStart;
+    uniform float uFogEnd;
+    varying vec2 vUv;
+    varying vec3 vNorm;
+    varying float vAo;
+    varying float vDist;
+    const vec3 LUMA = vec3(0.299, 0.587, 0.114);
+    void main() {
+      vec3 tex = texture2D(uTex, vUv).rgb;
+      float lC = dot(tex, LUMA);
+      float lX = dot(texture2D(uTex, vUv + vec2(uTexel.x, 0.0)).rgb, LUMA);
+      float lY = dot(texture2D(uTex, vUv + vec2(0.0, uTexel.y)).rgb, LUMA);
+      // Organic leaf-clump normal variation from the aerial's own foliage texture (u -> +x, v -> -z)
+      vec3 n = normalize(vNorm + vec3(lC - lX, 0.0, lY - lC) * 3.0);
+      float ndl = clamp(dot(n, uSunDir), 0.0, 1.0);
+      vec3 light = vec3(0.70, 0.80, 0.92) * (0.40 + 0.20 * n.y) + vec3(1.08, 1.02, 0.90) * (0.64 * ndl);
+      float ao = mix(0.50, 1.0, vAo);
+      vec3 col = mix(tex, tex * vec3(0.84, 1.06, 0.80), 0.3) * light * ao * 1.1;
+      float fog = clamp((vDist - uFogStart) / (uFogEnd - uFogStart), 0.0, 1.0);
+      col = mix(col, uFogCol, fog * fog * 0.65);
+      gl_FragColor = vec4(col, 1.0);
+    }`;
+
+  const PITCH_MIN = 0.16, PITCH_MAX = 1.32;
+  const SUN_DIR = (() => { const d = [0.46, 0.74, 0.49], l = Math.hypot(d[0], d[1], d[2]); return d.map(c => c / l); })();
+
   function compileShader(gl, type, src) {
     const s = gl.createShader(type);
     gl.shaderSource(s, src);
@@ -304,16 +359,16 @@
           '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5.5v13l11-6.5z"/></svg><span>Flyover</span>' +
         '</button>' +
       '</div>' +
-      '<div class="v3hint" id="v3-hint">Drag to orbit · Pinch to zoom</div>';
+      '<div class="v3hint" id="v3-hint">Drag to pan · Pinch, twist & tilt</div>';
     document.body.appendChild(root);
     return root;
   }
 
   /* ---------- Texture builder: crops hole corridor from MOS.cv + procedural fallback underneath ---------- */
-  function buildAerialTextureCanvas(ctxData, bounds, skipAerial) {
+  function buildAerialTextureCanvas(ctxData, bounds, skipAerial, maxTex) {
     const { C, MOS, frame, xy2ll, mercXY } = ctxData;
     const { u0, u1, v0, v1 } = bounds;
-    const SIZE = (window.innerWidth <= 500 || window.innerHeight <= 500) ? 1024 : 1536;
+    const SIZE = Math.min(2048, maxTex || 2048);
     const cv = document.createElement('canvas');
     cv.width = SIZE;
     cv.height = SIZE;
@@ -400,7 +455,7 @@
                 gl.getExtension('WEBKIT_EXT_texture_filter_anisotropic');
     if (ext) {
       const maxAniso = gl.getParameter(ext.MAX_TEXTURE_MAX_ANISOTROPY_EXT) || 4;
-      gl.texParameterf(gl.TEXTURE_2D, ext.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(8, maxAniso));
+      gl.texParameterf(gl.TEXTURE_2D, ext.TEXTURE_MAX_ANISOTROPY_EXT, maxAniso);
     }
   }
 
@@ -535,47 +590,84 @@
 
     if (!placements.length) return null;
 
-    const mb = makeMeshBuilder();
-    const shadowMb = makeMeshBuilder();
-    const palettes = [
-      [[0.11, 0.24, 0.13], [0.22, 0.40, 0.20]], // deep NZ pine
-      [[0.13, 0.28, 0.14], [0.26, 0.46, 0.21]], // sunlit cypress
-      [[0.15, 0.26, 0.13], [0.29, 0.43, 0.19]], // warm olive canopy
-      [[0.10, 0.22, 0.14], [0.19, 0.36, 0.22]]  // cool coastal evergreen
-    ];
+    // Canopy: interleaved pos(3) norm(3) uv(2) ao(1); trunks + soft shadows share one solid batch
+    const spanU = u1 - u0, spanV = v1 - v0;
+    const cVerts = [], cIdx = [];
+    const SEG = 7, RING = 5, LOBE_VERTS = (SEG + 1) * (RING + 1);
+    const addLobe = (cx, cy, cz, a, b, yBot, yTop, tcx, tcz, ph) => {
+      const start = cVerts.length / 9;
+      for (let j = 0; j <= RING; j++) {
+        const lat = -PI / 2 + (j / RING) * PI;
+        const cl = Math.cos(lat), sl = Math.sin(lat);
+        const be = sl < 0 ? b * 0.5 : b; // flattened underside
+        for (let i = 0; i <= SEG; i++) {
+          const ang = (i / SEG) * PI * 2 + ph;
+          const ca = Math.cos(ang), sa = Math.sin(ang);
+          // Seam-safe, pole-safe organic wobble
+          const wob = 1 + 0.12 * cl * Math.sin(ang * 3 + ph * 5) * Math.cos(lat * 2 + ph);
+          const x = cx + a * wob * cl * ca, y = cy + be * wob * sl, z = cz + a * wob * cl * sa;
+          let nx = cl * ca / a, ny = sl / be, nz = cl * sa / a;
+          const nl = Math.hypot(nx, ny, nz) || 1;
+          // Sample aerial pulled toward the trunk so lobe edges pick foliage, not surrounding turf
+          const su = tcx + (x - tcx) * 0.7, sv = -(tcz + (z - tcz) * 0.7);
+          cVerts.push(x, y, z, nx / nl, ny / nl, nz / nl, (su - u0) / spanU, (sv - v0) / spanV,
+            clamp((y - yBot) / (yTop - yBot), 0, 1));
+        }
+      }
+      for (let j = 0; j < RING; j++) {
+        for (let i = 0; i < SEG; i++) {
+          const p = start + j * (SEG + 1) + i, q = p + 1, s = p + SEG + 1, t = s + 1;
+          cIdx.push(p, s, q, q, s, t); // CCW from outside
+        }
+      }
+    };
+
+    const baseMb = makeMeshBuilder();
+    const trunks = [];
+    const sxz = Math.hypot(SUN_DIR[0], SUN_DIR[2]) || 1;
+    const shX = -SUN_DIR[0] / sxz, shZ = -SUN_DIR[2] / sxz;
 
     for (const t of placements) {
-      if (mb.count() > 56000) break;
+      const r = clamp(t.r * 1.2, 3.0, 7.0);
+      const nLobes = r > 4.2 ? 4 : 3;
+      if (cVerts.length / 9 + nLobes * LOBE_VERTS > 65000) break;
       const [u, v] = frame.toUV(t.x, t.y);
       const baseY = (getZ(t.x, t.y) - zRef) * VERT_EXAG;
-      const h = t.h * 1.25;
-      const r = clamp(t.r * 1.28, 3.2, 7.2);
-      const pal = palettes[Math.floor(t.seed * palettes.length) % palettes.length];
-      const dark = pal[0], light = pal[1];
-      const trunkH = Math.min(h * 0.24, 4.5);
+      const h = Math.max(t.h * 1.15, r * 1.3);
+      const trunkH = h * 0.3, H = h - trunkH;
+      const yBot = baseY + trunkH, yTop = baseY + h;
+      const cx = u, cz = -v, ph = t.seed * PI * 2;
+      const rr = mulberry32(Math.floor(t.seed * 1e9));
 
-      // Soft ground shadow disc (separate alpha pass)
-      shadowMb.addDisc(u + r * 0.22, baseY + 0.14, -v - r * 0.15, 0, r * 1.12, 8, [0.03, 0.06, 0.04], [0.03, 0.06, 0.04], 0.32, 0.0);
-
-      // Trunk
-      mb.addCone(u, baseY - 0.5, -v, r * 0.13, r * 0.08, trunkH + 0.6, 5, [0.24, 0.17, 0.11], [0.30, 0.21, 0.14]);
-
-      // Stylised organic canopy (fuller natural NZ pine & broadleaf proportions)
-      const isConifer = t.seed > 0.52;
-      if (isConifer) {
-        mb.addCone(u, baseY + trunkH * 0.85, -v, r * 1.05, r * 0.30, h * 0.44, 7, dark, light);
-        mb.addCone(u, baseY + trunkH * 0.85 + h * 0.30, -v, r * 0.78, 0.08, h * 0.46, 7, dark, [light[0] * 1.12, light[1] * 1.12, light[2] * 1.05]);
-      } else {
-        // Broadleaf / deciduous lush rounded crown
-        mb.addCone(u, baseY + trunkH * 0.75, -v, r * 0.72, r * 1.12, h * 0.34, 8, dark, light);
-        mb.addCone(u, baseY + trunkH * 0.75 + h * 0.34, -v, r * 1.12, r * 0.45, h * 0.36, 8, light, [light[0] * 1.14, light[1] * 1.14, light[2] * 1.06]);
-        mb.addCone(u, baseY + trunkH * 0.75 + h * 0.70, -v, r * 0.45, 0.08, h * 0.14, 8, light, [light[0] * 1.18, light[1] * 1.18, light[2] * 1.08]);
+      addLobe(cx, yBot + H * 0.5, cz, r * 0.78, H * 0.5, yBot, yTop, cx, cz, ph);
+      for (let k = 1; k < nLobes; k++) {
+        const ang = ph + (k / (nLobes - 1)) * PI * 2 + (rr() - 0.5) * 0.9;
+        const d = r * (0.38 + rr() * 0.17);
+        addLobe(cx + Math.cos(ang) * d, yBot + H * (0.3 + rr() * 0.2), cz + Math.sin(ang) * d,
+          r * (0.5 + rr() * 0.16), H * (0.32 + rr() * 0.1), yBot, yTop, cx, cz, ph + k * 1.7);
       }
+
+      const off = Math.min(h * 0.3, r);
+      baseMb.addDisc(cx + shX * off, baseY + 0.14, cz + shZ * off, 0, r * 1.15, 10,
+        [0.03, 0.06, 0.04], [0.03, 0.06, 0.04], 0.34, 0.0);
+      trunks.push([cx, baseY, cz, r, trunkH + H * 0.3]);
+    }
+    // Trunks after all shadows so shadow fringes never clip a trunk
+    for (const [x, y, z, r, th] of trunks) {
+      baseMb.addCone(x, y - 0.4, z, r * 0.11, r * 0.07, th + 0.4, 5, [0.15, 0.10, 0.07], [0.22, 0.15, 0.10]);
     }
 
+    if (!cIdx.length) return null;
+    const vbo = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(cVerts), gl.STATIC_DRAW);
+    const ibo = gl.createBuffer();
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo);
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(cIdx), gl.STATIC_DRAW);
+
     return {
-      solid: uploadSolidMesh(gl, mb),
-      shadows: uploadSolidMesh(gl, shadowMb)
+      canopy: { vbo, ibo, count: cIdx.length },
+      base: uploadSolidMesh(gl, baseMb)
     };
   }
 
@@ -772,7 +864,8 @@
     const skyProg = createProgram(gl, SKY_VS, SKY_FS);
     const terProg = createProgram(gl, TERRAIN_VS, TERRAIN_FS);
     const solProg = createProgram(gl, SOLID_VS, SOLID_FS);
-    if (!skyProg || !terProg || !solProg) {
+    const canProg = createProgram(gl, CANOPY_VS, CANOPY_FS);
+    if (!skyProg || !terProg || !solProg || !canProg) {
       root.hidden = true;
       return false;
     }
@@ -803,8 +896,10 @@
     const overlays = buildOverlayMeshes(gl, ctxData, zRef);
 
     const tex = gl.createTexture();
-    const texCanvas = buildAerialTextureCanvas(ctxData, bounds);
-    uploadTexture(gl, tex, texCanvas, () => buildAerialTextureCanvas(ctxData, bounds, true));
+    const maxTex = gl.getParameter(gl.MAX_TEXTURE_SIZE) || 2048;
+    const texCanvas = buildAerialTextureCanvas(ctxData, bounds, false, maxTex);
+    const texel = [1.5 / texCanvas.width, 1.5 / texCanvas.height];
+    uploadTexture(gl, tex, texCanvas, () => buildAerialTextureCanvas(ctxData, bounds, true, maxTex));
     let lastMosN = ctxData.MOS ? ctxData.MOS.n : 0;
 
     // Camera state (target + spherical orbit)
@@ -855,7 +950,7 @@
       hintTimer = setTimeout(() => {
         if (!S3) return;
         if (hintEl) {
-          hintEl.textContent = 'Drag to orbit · Pinch to zoom';
+          hintEl.textContent = 'Drag to pan · Pinch, twist & tilt';
           setTimeout(() => { if (hintEl) hintEl.classList.add('fade'); }, 2200);
         }
       }, FLY_DUR + 150);
@@ -867,21 +962,29 @@
       Object.assign(goal, cam);
       clearTimeout(hintTimer);
       if (hintEl) {
-        hintEl.textContent = 'Drag to orbit · Pinch to zoom';
+        hintEl.textContent = 'Drag to pan · Pinch, twist & tilt';
         hintTimer = setTimeout(() => { if (hintEl) hintEl.classList.add('fade'); }, 1800);
       }
     }
 
     // Resize handling
-    let W = 1, H = 1;
-    function resize() {
+    // Full crisp retina when still; slight step-down only during active touch drags on dense screens
+    let W = 1, H = 1, curDpr = 0, dprDrag = false;
+    function targetDpr() {
+      const full = Math.min(window.devicePixelRatio || 1, 2.5);
+      return dprDrag && full > 1.5 ? Math.max(1.5, full * 0.8) : full;
+    }
+    function applySize() {
       const r = root.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      W = Math.max(1, Math.round(r.width * dpr));
-      H = Math.max(1, Math.round(r.height * dpr));
+      curDpr = targetDpr();
+      W = Math.max(1, Math.round(r.width * curDpr));
+      H = Math.max(1, Math.round(r.height * curDpr));
       cv.width = W;
       cv.height = H;
       gl.viewport(0, 0, W, H);
+    }
+    function resize() {
+      applySize();
       requestRender();
     }
     let rafId = 0, texTimer = 0;
@@ -892,9 +995,11 @@
     }
     resize();
 
-    /* ---------- Touch & Mouse Orbit / Pinch / Pan controls ---------- */
+    /* ---------- Apple Maps-style touch + desktop mouse controls ----------
+       Touch: 1 finger pan · pinch zoom · twist rotate · 2-finger vertical drag tilt
+       Mouse: left-drag pan · right/shift-drag orbit & tilt · wheel zoom */
     const ptrs = new Map();
-    let prevDist = 0, prevMid = null, prevOne = null, panMode = false;
+    let prevOne = null, prevPair = null, orbitMode = false;
 
     function panBy(dxPx, dyPx) {
       const scale = goal.dist * 0.0018;
@@ -905,20 +1010,40 @@
       goal.tx = clamp(goal.tx, bounds.u0 + 25, bounds.u1 - 25);
       goal.tz = clamp(goal.tz, -bounds.v1 + 25, -bounds.v0 - 25);
     }
+    function pairSnapshot() {
+      const it = ptrs.values(), a = it.next().value, b = it.next().value;
+      return { ax: a.x, ay: a.y, bx: b.x, by: b.y };
+    }
+    function resetGesture() {
+      prevOne = ptrs.size === 1 ? { ...ptrs.values().next().value } : null;
+      prevPair = ptrs.size >= 2 ? pairSnapshot() : null;
+    }
+    // Two-finger gesture is coalesced once per frame so both fingers' motion is seen together
+    function applyTwoFinger() {
+      if (ptrs.size < 2 || !prevPair) return;
+      const p = pairSnapshot(), q = prevPair;
+      prevPair = p;
+      const vx = p.bx - p.ax, vy = p.by - p.ay, ux = q.bx - q.ax, uy = q.by - q.ay;
+      const d = Math.hypot(vx, vy), d0 = Math.hypot(ux, uy);
+      if (d > 10 && d0 > 10) {
+        goal.dist = clamp(goal.dist * (d0 / d), 30, 480);
+        let da = Math.atan2(vy, vx) - Math.atan2(uy, ux);
+        if (da > PI) da -= 2 * PI; else if (da < -PI) da += 2 * PI;
+        goal.yaw += da;
+      }
+      // Tilt only when both fingers move vertically together (pinch/twist move them oppositely)
+      const dyA = p.ay - q.ay, dyB = p.by - q.by;
+      if (dyA * dyB > 0) goal.pitch = clamp(goal.pitch + (dyA + dyB) * 0.5 * 0.006, PITCH_MIN, PITCH_MAX);
+    }
 
     function onPointerDown(e) {
       if (e.target !== cv) return;
       cancelFlyover();
       cv.setPointerCapture && cv.setPointerCapture(e.pointerId);
       ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
-      panMode = e.button === 2 || e.shiftKey;
-      if (ptrs.size === 1) {
-        prevOne = { x: e.clientX, y: e.clientY };
-      } else if (ptrs.size === 2) {
-        const [a, b] = [...ptrs.values()];
-        prevDist = Math.hypot(b.x - a.x, b.y - a.y);
-        prevMid = { x: (a.x + b.x) * 0.5, y: (a.y + b.y) * 0.5 };
-      }
+      orbitMode = e.pointerType === 'mouse' && (e.button === 2 || e.shiftKey);
+      if (e.pointerType === 'touch') dprDrag = true;
+      resetGesture();
       requestRender();
     }
     function onPointerMove(e) {
@@ -927,36 +1052,18 @@
       if (ptrs.size === 1 && prevOne) {
         const dx = e.clientX - prevOne.x, dy = e.clientY - prevOne.y;
         prevOne = { x: e.clientX, y: e.clientY };
-        if (panMode) {
-          panBy(dx, dy);
-        } else {
+        if (orbitMode) {
           goal.yaw -= dx * 0.0065;
-          goal.pitch = clamp(goal.pitch + dy * 0.0055, 0.14, 1.36);
+          goal.pitch = clamp(goal.pitch + dy * 0.0055, PITCH_MIN, PITCH_MAX);
+        } else {
+          panBy(dx, dy);
         }
-      } else if (ptrs.size >= 2) {
-        const [a, b] = [...ptrs.values()];
-        const d = Math.hypot(b.x - a.x, b.y - a.y);
-        const mid = { x: (a.x + b.x) * 0.5, y: (a.y + b.y) * 0.5 };
-        if (prevDist > 10 && d > 10) {
-          goal.dist = clamp(goal.dist * (prevDist / d), 30, 480);
-        }
-        if (prevMid) {
-          panBy(mid.x - prevMid.x, mid.y - prevMid.y);
-        }
-        prevDist = d;
-        prevMid = mid;
       }
       requestRender();
     }
     function onPointerUp(e) {
       ptrs.delete(e.pointerId);
-      if (ptrs.size === 1) {
-        const [p] = [...ptrs.values()];
-        prevOne = { x: p.x, y: p.y };
-        prevDist = 0; prevMid = null;
-      } else if (ptrs.size === 0) {
-        prevOne = null; prevDist = 0; prevMid = null;
-      }
+      resetGesture();
     }
     function onWheel(e) {
       e.preventDefault();
@@ -1015,8 +1122,22 @@
       uUnlit: gl.getUniformLocation(solProg, 'uUnlit')
     };
 
-    const sunDir = [0.46, 0.74, 0.49];
-    const sl = Math.hypot(...sunDir); sunDir[0] /= sl; sunDir[1] /= sl; sunDir[2] /= sl;
+    const locCan = {
+      aPos: gl.getAttribLocation(canProg, 'aPos'),
+      aNorm: gl.getAttribLocation(canProg, 'aNorm'),
+      aUv: gl.getAttribLocation(canProg, 'aUv'),
+      aAo: gl.getAttribLocation(canProg, 'aAo'),
+      uMVP: gl.getUniformLocation(canProg, 'uMVP'),
+      uCamPos: gl.getUniformLocation(canProg, 'uCamPos'),
+      uTex: gl.getUniformLocation(canProg, 'uTex'),
+      uTexel: gl.getUniformLocation(canProg, 'uTexel'),
+      uSunDir: gl.getUniformLocation(canProg, 'uSunDir'),
+      uFogCol: gl.getUniformLocation(canProg, 'uFogCol'),
+      uFogStart: gl.getUniformLocation(canProg, 'uFogStart'),
+      uFogEnd: gl.getUniformLocation(canProg, 'uFogEnd')
+    };
+
+    const sunDir = SUN_DIR;
     const fogCol = [0.78, 0.87, 0.94];
 
     function drawSolid(mesh, mvp, eye, unlit, blend, depthWrite) {
@@ -1052,6 +1173,41 @@
       gl.depthMask(true);
     }
 
+    function drawCanopy(mesh, mvp, eye) {
+      gl.useProgram(canProg);
+      gl.uniformMatrix4fv(locCan.uMVP, false, mvp);
+      gl.uniform3fv(locCan.uCamPos, eye);
+      gl.uniform3fv(locCan.uSunDir, sunDir);
+      gl.uniform3fv(locCan.uFogCol, fogCol);
+      gl.uniform1f(locCan.uFogStart, 180.0);
+      gl.uniform1f(locCan.uFogEnd, 620.0);
+      gl.uniform2fv(locCan.uTexel, texel);
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.uniform1i(locCan.uTex, 0);
+      gl.disable(gl.BLEND);
+      gl.depthMask(true);
+      gl.enable(gl.CULL_FACE);
+      gl.cullFace(gl.BACK);
+      gl.bindBuffer(gl.ARRAY_BUFFER, mesh.vbo);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, mesh.ibo);
+      const stride = 36;
+      gl.enableVertexAttribArray(locCan.aPos);
+      gl.vertexAttribPointer(locCan.aPos, 3, gl.FLOAT, false, stride, 0);
+      gl.enableVertexAttribArray(locCan.aNorm);
+      gl.vertexAttribPointer(locCan.aNorm, 3, gl.FLOAT, false, stride, 12);
+      gl.enableVertexAttribArray(locCan.aUv);
+      gl.vertexAttribPointer(locCan.aUv, 2, gl.FLOAT, false, stride, 24);
+      gl.enableVertexAttribArray(locCan.aAo);
+      gl.vertexAttribPointer(locCan.aAo, 1, gl.FLOAT, false, stride, 32);
+      gl.drawElements(gl.TRIANGLES, mesh.count, gl.UNSIGNED_SHORT, 0);
+      gl.disableVertexAttribArray(locCan.aPos);
+      gl.disableVertexAttribArray(locCan.aNorm);
+      gl.disableVertexAttribArray(locCan.aUv);
+      gl.disableVertexAttribArray(locCan.aAo);
+      gl.disable(gl.CULL_FACE);
+    }
+
     let lastTime = performance.now();
 
     // Lightweight background check for newly-loaded aerial tiles (stops once mosaic is complete)
@@ -1061,8 +1217,8 @@
         ctxData.mosPaint();
         if (ctxData.MOS.n > lastMosN) {
           lastMosN = ctxData.MOS.n;
-          const updated = buildAerialTextureCanvas(ctxData, bounds);
-          uploadTexture(gl, tex, updated, () => buildAerialTextureCanvas(ctxData, bounds, true));
+          const updated = buildAerialTextureCanvas(ctxData, bounds, false, maxTex);
+          uploadTexture(gl, tex, updated, () => buildAerialTextureCanvas(ctxData, bounds, true, maxTex));
           requestRender();
         }
         if (ctxData.MOS.list && ctxData.MOS.n >= ctxData.MOS.list.length) {
@@ -1076,6 +1232,9 @@
       if (!S3) return;
       const dt = Math.min(0.05, (now - lastTime) * 0.001);
       lastTime = now;
+      // Resize at frame start (never after drawing) so DPR switches never flash a cleared canvas
+      if (targetDpr() !== curDpr) applySize();
+      applyTwoFinger();
 
       if (flyActive) {
         const raw = (now - flyT0) / FLY_DUR;
@@ -1171,11 +1330,11 @@
       gl.disableVertexAttribArray(locTer.aEdge);
       gl.disable(gl.CULL_FACE);
 
-      // 3. Soft tree ground shadows
-      if (trees && trees.shadows) drawSolid(trees.shadows, mvp, eye, true, true, false);
+      // 3. Soft tree ground shadows + dark trunks (one batched draw)
+      if (trees && trees.base) drawSolid(trees.base, mvp, eye, false, true, true);
 
-      // 4. Batched 3D LiDAR trees
-      if (trees && trees.solid) drawSolid(trees.solid, mvp, eye, false, false, true);
+      // 4. Aerial-draped canopy domes (one batched draw)
+      if (trees && trees.canopy) drawCanopy(trees.canopy, mvp, eye);
 
       // 5. Solid markers (tee ball, flagstick)
       if (overlays && overlays.solid) drawSolid(overlays.solid, mvp, eye, false, false, true);
@@ -1191,6 +1350,8 @@
         rafId = requestAnimationFrame(frameStep);
       } else {
         Object.assign(cam, goal);
+        // Idle: snap straight back to full retina resolution with one more frame
+        if (dprDrag) { dprDrag = false; rafId = requestAnimationFrame(frameStep); }
       }
     }
 
@@ -1221,14 +1382,15 @@
         try {
           gl.deleteBuffer(skyVbo);
           gl.deleteBuffer(terrain.vbo); gl.deleteBuffer(terrain.ibo);
-          if (trees && trees.solid) { gl.deleteBuffer(trees.solid.vbo); gl.deleteBuffer(trees.solid.ibo); }
-          if (trees && trees.shadows) { gl.deleteBuffer(trees.shadows.vbo); gl.deleteBuffer(trees.shadows.ibo); }
+          if (trees && trees.canopy) { gl.deleteBuffer(trees.canopy.vbo); gl.deleteBuffer(trees.canopy.ibo); }
+          if (trees && trees.base) { gl.deleteBuffer(trees.base.vbo); gl.deleteBuffer(trees.base.ibo); }
           if (overlays && overlays.solid) { gl.deleteBuffer(overlays.solid.vbo); gl.deleteBuffer(overlays.solid.ibo); }
           if (overlays && overlays.unlit) { gl.deleteBuffer(overlays.unlit.vbo); gl.deleteBuffer(overlays.unlit.ibo); }
           gl.deleteTexture(tex);
           gl.deleteProgram(skyProg);
           gl.deleteProgram(terProg);
           gl.deleteProgram(solProg);
+          gl.deleteProgram(canProg);
           const lose = gl.getExtension('WEBGL_lose_context');
           if (lose) lose.loseContext();
         } catch (e) {}

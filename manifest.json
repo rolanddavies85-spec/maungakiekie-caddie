@@ -1,7 +1,7 @@
 {
   "name": "Kaddify",
   "short_name": "Kaddify",
-  "description": "Kaddify: LiDAR-powered golf caddie for New Zealand courses. Slope, wind, plays-like distance, bunker depth and club advice.",
+  "description": "Kaddify: your golf caddie for New Zealand courses. Plays-like distances, slope, wind, bunker depth, and the best place to land.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

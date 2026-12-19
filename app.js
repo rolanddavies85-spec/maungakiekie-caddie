@@ -49,7 +49,7 @@ if (!S.shapeV) { S.shapeV = 2; if (S.shape === 'fade') S.shape = 'slight'; if (S
 if (!['draw', 'straight', 'slight', 'fade'].includes(S.shape)) S.shape = 'slight'; if (S.aimBias == null) S.aimBias = true; if (!S.lrReset) S.lrReset = {}; if (!S.teeBy) S.teeBy = {}; if (S.trees == null) S.trees = true;
 /* v14b declutter: tree canopy + bunker depth ALWAYS feed the caddie math; only their map drawing is opt-in (⋯ menu, remembered, default off).
    Weather / wind / temperature / turf firmness are automatic: any old manual override (the map's old turf pill used to set one) is reset once. */
-if (S.treeVis == null) S.treeVis = false; if (S.bunkerVis == null) S.bunkerVis = false; if (S.arcVis == null) S.arcVis = false; if (S.hand !== 'L') S.hand = 'R';
+S.treeVis = true; S.bunkerVis = true; S.arcVis = true; S.lidarBunkers = true; if (S.hand !== 'L') S.hand = 'R';
 if (!S.v14b) { S.v14b = 1; S.trees = true; S.cond = 'auto'; S.windMode = 'auto'; S.tempMode = 'auto'; S.hourIdx = null; }
 const HS = () => S.hand === 'L' ? -1 : 1;   // handedness: a left-hander's fade / draw curves the other way
 let bag = LS.get('bag2', null); if (!Array.isArray(bag) || !bag.length) bag = JSON.parse(JSON.stringify(DEFAULT_BAG));
@@ -348,7 +348,7 @@ function bunkerProfile(f, h) { const core = bunkerCore(f); if (!core.ok) return 
   const lip = m[h.ref]; return { ok: true, depth: core.depth, cls: core.cls, floor: core.floor, rim: core.rim, lip, steep: lip >= STEEP_LIP }; }
 function bunkerWeight(bi) { if (!bi || !bi.ok) return 1; let w = 0.6 + 0.9 * bi.depth + (bi.steep ? 0.35 : 0); if (bi.lidar) w *= 0.7; return Math.max(0.7, Math.min(2.4, w)); }
 const bunkerTxt = (bi, lead = 'Bunker') => !bi || !bi.ok ? lead : lead + ' · ' + bi.depth.toFixed(1) + 'm deep' + (bi.steep ? ' · steep lip' : '');
-const lidarTxt = bi => 'LiDAR dip · ~' + bi.depth.toFixed(1) + 'm deep (unmapped bunker?)';
+const lidarTxt = bi => 'Possible bunker · ~' + bi.depth.toFixed(1) + 'm deep (unmapped)';
 
 /* unmapped bunkers = compact LiDAR depressions: depression = box-mean(~11 m) - DEM, found near the green (<=40 m) and along the tee->green line (<=35 m) */
 function ensureII() { if (DEM._ii) return DEM._ii; const nx = DEM.nx, ny = DEM.ny, w = nx + 1, I = new Float64Array(w * (ny + 1)), z = DEM.z;
@@ -411,10 +411,10 @@ function greenAdvice(h, B, gHD) { const g = gHD || h.slope; if (!g) return null;
     const sc = -hyp(u - at, v - lt) - 3 * Math.max(0, 5 - distToHaz(h, q[0], q[1])) - 2 * Math.max(0, 3 - edgeDist(h, q[0], q[1])); if (!best || sc > best.sc) best = { sc, q }; }
   const pt = best ? best.q : t, away = useA && along > 0, toward = useA && along < 0;
   const pos = (toward ? 'front' : away ? 'front' : '') + (toward || away ? (side ? '-' : '') : '') + side || 'centre';
-  const gr1 = v => v.toFixed(1) + '%', latLab = lat > 0 ? 'L→R' : 'R→L', alLab = along > 0 ? 'front→back' : 'back→front';
+  const gr1 = v => v.toFixed(1) + '%', latLab = lat > 0 ? 'left to right' : 'right to left', alLab = along > 0 ? 'front to back' : 'back to front';
   let text, hint;
   if (!steep) { text = 'Flat green (' + gr1(g.pct) + ') · land centre'; hint = ''; }
-  else if (toward) { text = 'Land ' + pos + ' · uphill putt (' + gr1(aA) + ' back→front' + ')' + (hazSide ? ' · hazard ' + hazSide + ', stay central' : useL ? '' : ' · don\'t go long'); hint = 'Land ' + pos + ' · uphill putt'; }
+  else if (toward) { text = 'Land ' + pos + ' · uphill putt (' + gr1(aA) + ' back to front' + ')' + (hazSide ? ' · hazard ' + hazSide + ', stay central' : useL ? '' : ' · don\'t go long'); hint = 'Land ' + pos + ' · uphill putt'; }
   else if (away) { const ro = Math.round(1 + aA * 1.5); text = 'Slopes away (' + gr1(aA) + ') · land ' + pos + (side ? '' : ' edge') + ', will run out ~' + ro + ' m' + (useL ? ' (' + gr1(aL) + ' ' + latLab + ')' : '') + (hazSide ? ' · hazard ' + hazSide : ''); hint = 'Slopes away · land ' + pos; }
   else { text = 'Land ' + side + ' (low side) · uphill putt into the break (' + gr1(aL) + ' ' + latLab + ')' + (hazSide ? ' · hazard ' + hazSide + ', stay central' : ''); hint = 'Land ' + (hazSide ? 'centre' : side) + ' · uphill putt'; }
   if (useL && hazSide && !useA) text = 'Land centre · ' + hazSide + ' side has a hazard (' + gr1(aL) + ' ' + latLab + ')';
@@ -463,7 +463,7 @@ function treeCheck(h, B, d, dist, zB, dz, club) { if (!TREES || !S.trees || dist
   let side = '';
   for (const o of [5, 8, 12, 16, 22, 30]) { const okR = probe(rot(o)).every(x => x.mar >= 1 || x.h < 6), okL = probe(rot(-o)).every(x => x.mar >= 1 || x.h < 6);
     if (okR || okL) { const Lp = o2 => { const v = rot(o2); return [B[0] + v[0] * dist, B[1] + v[1] * dist]; }; side = okR && okL ? (onFairway(h, ...Lp(o)) >= onFairway(h, ...Lp(-o)) ? 'right' : 'left') : okR ? 'right' : 'left'; break; } }
-  return { kind: 'tough', h: w.h, s: w.s0, mar: w.mar, side, text: w.h + 'm trees at ' + at + u + ' — tough carry' + (side ? ', play ' + side : ', lay up') }; }
+  return { kind: 'tough', h: w.h, s: w.s0, mar: w.mar, side, text: w.h + 'm trees at ' + at + u + '. Tough carry' + (side ? ', play ' + side : ', lay up') }; }
 
 /* ---------- v13: tee accuracy: live-GPS tee snap + admin tee pins (client-side only, never edits course files) ---------- */
 const TEE_COLOURS = [['black', 'Black', '#1f2937'], ['blue', 'Blue', '#3b82f6'], ['white', 'White', '#f8fafc'], ['yellow', 'Yellow', '#facc15'], ['red', 'Red', '#ef4444']];
@@ -553,8 +553,8 @@ function greenFeatures(h, B) { if (typeof DEM === 'undefined' || !DEM || !DEM.z)
     const zi = zb(u1 - 1), zo = zb(u1 + 9); if (zi != null && zo != null && zo - zi >= 1.5) V.back = { rise: zo - zi }; }
   h._gf = { key, v: V }; return V; }
 const gfText = (g, withBack) => { if (!g) return ''; const t = [];
-  if (g.ff) t.push('False front — carry +' + fmt(dU(g.ff.x)) + dUnit() + ' past front');
-  if (g.tier) t.push('Tiered green — back ' + fmt(Math.abs(g.tier.dz), 1) + 'm ' + (g.tier.up ? 'higher, don\'t be short' : 'lower, don\'t go long'));
+  if (g.ff) t.push('False front. Carry +' + fmt(dU(g.ff.x)) + dUnit() + ' past front');
+  if (g.tier) t.push('Tiered green. Back ' + fmt(Math.abs(g.tier.dz), 1) + 'm ' + (g.tier.up ? 'higher, don\'t be short' : 'lower, don\'t go long'));
   if (withBack && g.back) t.push('Backstop behind green');
   return t.join(' · '); };
 
@@ -594,7 +594,7 @@ function compute() {
     let D = maxC / YD, windLim = true; D = Math.max(30, Math.min(D, remRoute)); if (D >= remRoute) windLim = false;
     const tr_ = scan(D, windLim, [1, .93, .86, .79, .7, .6, .5], 22, false); L = [tr_.best.x, tr_.best.y];
     const full = tr_.byFk[1];   // v14 strategy cue: only when the longest advance has real trouble in its oval and a shorter spot is clearly cheaper
-    if (tr_.best.fk <= (h.par >= 5 ? 0.86 : 0.79) && full && partsSum(full.parts) >= 0.1 && full.sc < tr_.best.sc - 0.03) strat = { kind: 'lay', text: 'Lay up to ' + fmt(dU(hyp(h.gc[0] - L[0], h.gc[1] - L[1]))) + dUnit() + ' — ' + partsWhy(full.parts, false) }; }
+    if (tr_.best.fk <= (h.par >= 5 ? 0.86 : 0.79) && full && partsSum(full.parts) >= 0.1 && full.sc < tr_.best.sc - 0.03) strat = { kind: 'lay', text: 'Lay up to ' + fmt(dU(hyp(h.gc[0] - L[0], h.gc[1] - L[1]))) + dUnit() + '. ' + partsWhy(full.parts, false) }; }
   // v14 approach / tapped pin: DECADE aim = the point whose WHOLE oval costs the fewest strokes, staying >= 5 % of the approach distance inside the nearest green edge / hazard
   if (mode === 'approach' || (mode === 'target' && pinTap)) {
     const pin = mode === 'target' ? [st.target.x, st.target.y] : pinPt, dP = hyp(pin[0] - B[0], pin[1] - B[1]) || 1, dr0 = [(pin[0] - B[0]) / dP, (pin[1] - B[1]) / dP], rr0 = [dr0[1], -dr0[0]];
@@ -606,8 +606,8 @@ function compute() {
     ap = best;
     if (mode === 'approach' && dP > 150 && (h.par === 5 || (h.par === 4 && st.ball.src === 'tee'))) {   // par 5s and driveable par 4s only   // v14 go-for-it vs lay-up: compare expected strokes of the green attempt with the best lay-up (cheapest NEXT shot), lay up only when real trouble is inside the green-attempt oval
       const trg = partsSum(ap.parts) - ap.parts.o, lay = scan(Math.max(40, dP - 30), false, [.94, .86, .78, .7, .6, .5, .4], 14, true);
-      if (lay.best && trg >= 0.12 && -lay.best.sc < ap.cost - 0.06) { mode = 'tee'; L = [lay.best.x, lay.best.y]; ap = null; strat = { kind: 'lay', text: 'Lay up to ' + fmt(dU(hyp(h.gc[0] - L[0], h.gc[1] - L[1]))) + dUnit() + ' — ' + partsWhy(best.parts, true) }; }
-      else if (trg < 0.08) strat = { kind: 'go', text: 'Green light — clear landing zone' }; } }
+      if (lay.best && trg >= 0.12 && -lay.best.sc < ap.cost - 0.06) { mode = 'tee'; L = [lay.best.x, lay.best.y]; ap = null; strat = { kind: 'lay', text: 'Lay up to ' + fmt(dU(hyp(h.gc[0] - L[0], h.gc[1] - L[1]))) + dUnit() + '. ' + partsWhy(best.parts, true) }; }
+      else if (trg < 0.08) strat = { kind: 'go', text: 'Green light. Clear landing zone' }; } }
   if (ap) { const ref = mode === 'target' ? [st.target.x, st.target.y] : pinPt, moved = hyp(ap.x - ref[0], ap.y - ref[1]); L = [ap.x, ap.y];
     if (mode === 'target') { if (moved >= 1.5) notes.push('Fat side: aim ' + fmt(dU(moved)) + ' ' + dUnit() + ' inside the pin'); } else if (moved > 0.5) notes.push('Aim shifted away from greenside hazard');
     if (cond === 'firm') { const k = 4, dd0 = hyp(L[0] - B[0], L[1] - B[1]) || 1, bd = [(B[0] - L[0]) / dd0, (B[1] - L[1]) / dd0], Ls = [L[0] + bd[0] * k, L[1] + bd[1] * k]; if (inPoly(Ls[0], Ls[1], h.gr)) { L = Ls; notes.push('Firm: land ' + fmt(dU(k)) + ' ' + dUnit() + ' short, releases to pin'); } }
@@ -616,15 +616,15 @@ function compute() {
   let dist = hyp(L[0] - B[0], L[1] - B[1]) || 1, d = [(L[0] - B[0]) / dist, (L[1] - B[1]) / dist];
   const greenside = pr0(h, B) < 45, onGreen = inPoly(B[0], B[1], h.gr);
   let bank = null; if (mode === 'tee') { const si = steepInfo(L[0], L[1], d), bl = si.L >= 2.5 || si.riseL >= 2.5 && si.riseL > si.L, br = si.R >= 2.5 || si.riseR >= 2.5 && si.riseR > si.R;   // steep bank / gully guarding a side of the landing zone
-    if (bl || br) { const side = bl && br ? 'both' : br ? 'right' : 'left'; bank = { side, dropL: si.L, dropR: si.R, text: side === 'both' ? 'Steep banks both sides — stay centre' : 'Steep bank ' + side + ' — aim ' + (side === 'right' ? 'left' : 'right') + '-centre' }; notes.push(bank.text); } }
+    if (bl || br) { const side = bl && br ? 'both' : br ? 'right' : 'left'; bank = { side, dropL: si.L, dropR: si.R, text: side === 'both' ? 'Steep banks both sides. Stay centre' : 'Steep bank ' + side + '. Aim ' + (side === 'right' ? 'left' : 'right') + '-centre' }; notes.push(bank.text); } }
   const distYd = dist * YD;
   /* v14 lie slope: plane fitted over ~6 m under the BALL (not on the tee box / green). Cross-slope shifts the start line (ball above feet pulls left, below pushes right); >= 4 deg up/downhill changes the distance. Flat lies: nothing at all. */
   let lieS = null; { const ls = st.ball.src !== 'tee' && !onGreen ? lieSlope(B, d) : null;
     if (ls) { const kn = clubFor(dist), lk = 0.18 + 0.009 * flightFor(st.club || (kn ? kn.n : '')).la, cs = Math.abs(ls.cross) >= LIE_MIN_CROSS ? Math.min(LIE_CAP, Math.abs(ls.cross)) * Math.sign(ls.cross) : 0, al = Math.abs(ls.along) >= LIE_MIN_ALONG ? Math.min(LIE_CAP, Math.abs(ls.along)) * Math.sign(ls.along) : 0;
       if (cs || al) { const lat = cs ? -Math.tan(lk * cs * Math.PI / 180) * dist : 0, pct = al > 0 ? 0.006 * al : al < 0 ? 0.0015 * al : 0;   // lat: + = ball finishes right of the line. uphill ~+3 % per 5 deg, downhill a little shorter + more run
         const both = cs && al, adjM = distYd * pct / YD, bits = [], abv = cs * HS() > 0;   // the ball curves the same way for both hands; only above / below the feet flips
-        if (cs) bits.push((both ? (abv ? 'Above' : 'Below') + ' feet ' : 'Ball ' + (abv ? 'above' : 'below') + ' feet (') + Math.round(Math.abs(cs)) + (both ? '° — aim ' : '°) — aim ') + (cs > 0 ? 'right' : 'left'));
-        if (al) bits.push(both ? (al > 0 ? 'Uphill ' : 'Downhill ') + Math.round(Math.abs(al)) + '° ' + sg(dU(adjM)) + dUnit() : (al > 0 ? 'Uphill' : 'Downhill') + ' lie ' + Math.round(Math.abs(al)) + '°' + (al > 0 ? ' — plays ' + sg(dU(adjM)) + dUnit() : ' — flies low, runs out'));   // one line, never wider than the HUD note box
+        if (cs) bits.push((both ? (abv ? 'Above' : 'Below') + ' feet ' : 'Ball ' + (abv ? 'above' : 'below') + ' feet (') + Math.round(Math.abs(cs)) + (both ? '°. Aim ' : '°). Aim ') + (cs > 0 ? 'right' : 'left'));
+        if (al) bits.push(both ? (al > 0 ? 'Uphill ' : 'Downhill ') + Math.round(Math.abs(al)) + '° ' + sg(dU(adjM)) + dUnit() : (al > 0 ? 'Uphill' : 'Downhill') + ' lie ' + Math.round(Math.abs(al)) + '°' + (al > 0 ? '. Plays ' + sg(dU(adjM)) + dUnit() : '. Flies low, runs out'));   // one line, never wider than the HUD note box
         lieS = { cross: cs, along: al, lat, pct, adj: distYd * pct, text: bits.join(' · '), k: lk }; } } }
   const lieLat = lieS ? lieS.lat : 0, drift = driftOf(d, dist), rv = [d[1], -d[0]], A = [L[0] - rv[0] * (drift + lieLat), L[1] - rv[1] * (drift + lieLat)];
   const bear = bearing(B, L);
@@ -632,7 +632,7 @@ function compute() {
   const dz = getZ(L[0], L[1]) - zB, slopeAdj = dz, windAdj = distYd * (head >= 0 ? 0.01 : 0.005) * head;
   const lieF = lie === 'rough' ? (cond === 'wet' ? 0.10 : 0.07) : lie === 'bunker' && !greenside ? 0.10 : 0, wetF = cond === 'wet' && mode !== 'tee' ? 0.02 : 0;
   const tempAdj = distYd * airF, lieAdj = distYd * lieF, condAdj = distYd * wetF, lieSlAdj = lieS ? lieS.adj : 0;
-  if (lie === 'rough') notes.push('Rough: ~1 club extra / watch flyer'); else if (lie === 'bunker') notes.push(greenside ? 'Greenside bunker: splash, commit through the sand' : 'Fairway bunker: +10%, clean strike, extra club');
+  if (lie === 'rough') notes.push('Rough: take one more club'); else if (lie === 'bunker') notes.push(greenside ? 'Greenside bunker: splash, commit through the sand' : 'Fairway bunker: +10%, clean strike, extra club');
   const crossAdj = distYd * 0.0015 * Math.abs(cross) + (Math.hypot(distYd, (drift + lieLat) * YD) - distYd);   // crosswind: slightly shorter carry (~0.15 %/mph) + the longer, drifted flight path
   const plays = distYd + slopeAdj + windAdj + crossAdj + tempAdj + lieAdj + condAdj + lieSlAdj;
   let roll = 0, rollWarn = ''; if (mode === 'tee') { roll = rollFor(dist, cond); if (roll > 0) { const e = [L[0] + d[0] * roll, L[1] + d[1] * roll], q = project(h.line, h.cum, e[0], e[1]);
@@ -656,7 +656,7 @@ function compute() {
     const Rp = Rm * YD + adjPl, Bp = tb * YD + adjPl + (gf && gf.back ? 5 * YD : 0), i0 = clubs.indexOf(rec); let pick = null;
     for (let i = i0; i < clubs.length && i <= i0 + 2; i++) { const k = clubs[i], dm = dispersion(k.n, Math.min(dist, k.c / YD), LRN).depSd;
       if (k.c - (why === 'front edge' ? 1.0 : 1.2816) * dm * YD >= Rp) { pick = k; break; } /* ~84 % to clear a plain front edge, ~90 % to clear front trouble / a false front */ const nx = clubs[i + 1]; if (!nx || nx.c > Bp) break; }
-    if (pick && pick !== rec) { ns = { from: rec.n, to: pick.n, why, text: 'Club up to ' + abbr(pick.n) + ' — carry ' + why }; rec = pick; }
+    if (pick && pick !== rec) { ns = { from: rec.n, to: pick.n, why, text: 'Club up to ' + abbr(pick.n) + '. Carry ' + why }; rec = pick; }
     else if (gf && gf.ff) ns = { ff: true, text: gfText({ ff: gf.ff }) }; }
   const clubSel = (st.club && (clubs.find(k => k.n === st.club) || bag.find(k => k.n === st.club))) || rec, dsp = clubSel ? dispersion(clubSel.n, Math.min(dist, clubSel.c / YD), LRN) : dispersion('', dist, null);
   const biasAim = S.aimBias ? dsp.bias : 0, A2 = [A[0] - rv[0] * biasAim, A[1] - rv[1] * biasAim];   // start line: aim opposite the curve (fade -> aim left)
@@ -679,9 +679,9 @@ function coFit() { const b = coBounds() || [-500, -500, 500, 500], pad = 34; con
 const coPtAt = (h, s) => { const L = h.line; for (let i = 1; i < L.length; i++) if (h.cum[i] >= s || i === L.length - 1) { const t = Math.max(0, Math.min(1, (s - h.cum[i - 1]) / ((h.cum[i] - h.cum[i - 1]) || 1))); return [L[i - 1][0] + (L[i][0] - L[i - 1][0]) * t, L[i - 1][1] + (L[i][1] - L[i - 1][1]) * t]; } return L[0]; };
 const coMid = h => coPtAt(h, h.cum[h.cum.length - 1] / 2);
 function coSyncBtn() { const b = $('btn-course'); if (!b) return; const on = !!st.courseView;
-  b.hidden = !!st.greenView || !!st.pin || !!st.anim || !HOLES.length || !st.calc;
+  b.hidden = !on;
   const rb = $('resetview'); b.classList.toggle('below-reset', !!rb && !rb.hidden && !on); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
-  b.setAttribute('aria-label', on ? 'Back to hole ' + S.hole : 'Show the whole course with hole numbers'); b.querySelector('.btxt').textContent = on ? 'Hole ' + S.hole : 'Course';
+  b.setAttribute('aria-label', 'Back to hole ' + S.hole); b.querySelector('.btxt').textContent = 'Back to hole';
   const hint = $('cohint'); if (hint) hint.hidden = !on; $('mapwrap').classList.toggle('co', on); }
 function coLeave() { if (!st.courseView) return; st.courseView = false; cancelAnimationFrame(CO.pulse); CO.pulse = 0;
   st.uv = CO.savedUV ? Object.assign({}, CO.savedUV) : { z: 1, du: 0, dv: 0 }; CO.savedUV = null; st.bgKey = ''; }
@@ -1002,8 +1002,8 @@ function drawGreenView(h) { const c = st.calc, G = gvGrid(h), gs = gvSlope(h) ||
   const sbm = sc * 10 > 150 ? 5 : 10; let sbY = gTop - 14; while (sbY > gTop - 120 && (st.gvPills || []).some(r => rHit(r, [8, sbY - 18, 22 + sbm * sc, sbY + 8], 3))) sbY -= 8;   // lift the scale bar clear of a bunker depth pill
   boxes.push([8, sbY - 18, 22 + sbm * sc, sbY + 8]);
   // legend pill: top-left unless the green is there; then top-right under the credit, then lower left, then bottom-left above the scale bar
-  const HDon = !!G.hd, items = [['<1.5', 0], ['1.5–3', 1], ['>3%', 2]]; ctx.save(); ctx.font = '600 11px -apple-system,BlinkMacSystemFont,"SF Pro Text",Helvetica,sans-serif';
-  const iw = items.map(i => ctx.measureText(i[0]).width), hdW = HDon ? ctx.measureText('0.5 m HD').width + 14 : 0, pw = 11 + iw.reduce((s, w) => s + w + 10, 0) + 2 * 9 + (HDon ? 8 + hdW + 4 : 11), ph = 24;
+  const items = [['<1.5', 0], ['1.5–3', 1], ['>3%', 2]]; ctx.save(); ctx.font = '600 11px -apple-system,BlinkMacSystemFont,"SF Pro Text",Helvetica,sans-serif';
+  const iw = items.map(i => ctx.measureText(i[0]).width), pw = 11 + iw.reduce((s, w) => s + w + 10, 0) + 2 * 9 + 11, ph = 24;
   const sRing = h.gr.map(r => r.map(p => xy2s(p[0], p[1]))), inGreen = (x, y) => { let k = false; for (const r of sRing) if (inRing(x, y, r)) k = !k; return k; };
   const credit = ovR.find(r => r[4] === 'mapcredit'), cB = credit ? credit[3] : 30;
   const cands = [[10, 10], [10, cB + 8], [W - pw - 10, cB + 8], [10, sbY - 28 - ph]], cost = ([x, y]) => { let n = 0; for (let a = 0; a <= 6; a++) for (let b = 0; b <= 2; b++) if (inGreen(x - 6 + (pw + 12) * a / 6, y - 6 + (ph + 12) * b / 2)) n++;
@@ -1044,10 +1044,8 @@ function drawGreenView(h) { const c = st.calc, G = gvGrid(h), gs = gvSlope(h) ||
     ctx.fillStyle = 'rgba(18,22,28,.62)'; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(lx, ly, pw, ph, ph / 2) : ctx.rect(lx, ly, pw, ph); ctx.fill(); ctx.lineWidth = .75; ctx.strokeStyle = 'rgba(255,255,255,.16)'; ctx.stroke();
     let x = lx + 11; const cy = ly + ph / 2; items.forEach((it, k) => { const b = GV_BANDS[it[1]][1]; ctx.fillStyle = 'rgb(' + b.join(',') + ')'; ctx.beginPath(); ctx.arc(x + 3, cy, 3.5, 0, 7); ctx.fill();
       ctx.fillStyle = 'rgba(248,250,252,.92)'; ctx.fillText(it[0], x + 10, cy + .5); x += iw[k] + 10 + 9; });
-    if (HDon) { const bx = lx + pw - hdW - 4, by = ly + 4; ctx.fillStyle = 'rgba(255,255,255,.14)'; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(bx, by, hdW, ph - 8, (ph - 8) / 2) : ctx.rect(bx, by, hdW, ph - 8); ctx.fill();
-      ctx.fillStyle = 'rgba(248,250,252,.95)'; ctx.font = '700 10px -apple-system,BlinkMacSystemFont,"SF Pro Text",Helvetica,sans-serif'; ctx.textAlign = 'center'; ctx.fillText('0.5 m HD', bx + hdW / 2, cy + .5); }
     ctx.restore(); }
-  st.gvDbg = { hd: HDon, step, chev: n, legend: lp.map(Math.round), legendCost: lc, slope: gs ? +gs.pct.toFixed(2) : null }; }
+  st.gvDbg = { hd: !!G.hd, step, chev: n, legend: lp.map(Math.round), legendCost: lc, slope: gs ? +gs.pct.toFixed(2) : null }; }
 function treeBadge(x, y, h) { ctx.save(); ctx.font = '800 11px -apple-system,Helvetica,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; const t = h + 'm', w = ctx.measureText(t).width + 10;
   ctx.fillStyle = 'rgba(15,20,25,.84)'; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x - w / 2, y - 9, w, 18, 9) : ctx.rect(x - w / 2, y - 9, w, 18); ctx.fill(); ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(212,168,75,.8)'; ctx.stroke(); ctx.fillStyle = '#f8fafc'; ctx.fillText(t, x, y + .5); ctx.restore(); }
 /* Hole View only: soft canopy shading + dashed outlines for the LiDAR tree clusters along this hole, with compact height badges on the tallest / most relevant ones */
@@ -1222,8 +1220,8 @@ function detailsHTML() {
     '<div class="row"><span>Bearing</span><b>' + fmt(c.bear) + '°</b></div>' +
     '<div class="row"><span>Ball ' + fmt(c.zB, 1) + ' m → target ' + fmt(c.zB + c.dz, 1) + ' m</span><b class="dim">' + (st.ball.src === 'mark' ? 'last mark' : 'tee') + '</b></div>' +
     (c.notes.length ? '<div class="row"><span class="dim">' + c.notes.join('; ') + '</span></div>' : '') + '</div>';
-  html += '<div class="card" style="margin:0"><h3>HAZARDS · carry / clear (' + dUnit() + ' from ball)</h3>';
-  html += c.hz.length ? c.hz.map(z => '<div class="haz"><span class="' + (z.kind === 'water' ? 'w' : 'b') + '">' + (z.kind === 'water' ? 'Water' : z.lidar ? 'LiDAR dip ~' + z.bi.depth.toFixed(1) + 'm' : bunkerTxt(z.bi)) + ' · ' + (z.inline ? 'on line' : z.side === 'L' ? 'left' : 'right') + '</span><b>' + fmt(dU(z.near)) + ' / ' + fmt(dU(z.far)) + '</b></div>').join('') : '<div class="dim">None mapped near the shot line</div>';
+  html += '<div class="card" style="margin:0"><h3>Hazards from ball (' + dUnit() + ')</h3>';
+  html += c.hz.length ? c.hz.map(z => '<div class="haz"><span class="' + (z.kind === 'water' ? 'w' : 'b') + '">' + (z.kind === 'water' ? 'Water' : z.lidar ? 'Possible bunker ~' + z.bi.depth.toFixed(1) + 'm' : bunkerTxt(z.bi)) + ' · ' + (z.inline ? 'on line' : z.side === 'L' ? 'left' : 'right') + '</span><b>' + fmt(dU(z.near)) + ' / ' + fmt(dU(z.far)) + '</b></div>').join('') : '<div class="dim">None mapped near the shot line</div>';
   return html + '</div>'; }
 const SHAPES = { draw: 'Draw', straight: 'Straight', slight: 'Slight fade', fade: 'Fade' };
 const abbr = n => n === 'Driver' ? 'Dr' : n.replace(/^(\d) Wood$/, '$1W').replace(/^(\d) Iron$/, '$1i');
@@ -1240,7 +1238,7 @@ function updatePanel() {
   const ln = c.notes.find(x => /^(Rough|Greenside|Fairway bunker)/.test(x)); if (ln) lines.push('<div class="nt lie">' + ln + '</div>');
   if (c.mode === 'tee') { if (c.roll) lines.push('<div class="' + (c.rollWarn ? 'warn' : 'nt') + '">' + (c.roll > 0 ? 'Firm: +' : 'Wet: −') + fmt(Math.abs(dU(c.roll))) + ' ' + dUnit() + ' rollout' + (c.rollWarn ? ' · ' + c.rollWarn.replace(/^Firm: /, '').replace(/^rollout /, '') : '') + '</div>'); }
   else { const a = c.notes.find(x => /^(Firm: land|Wet:)/.test(x)); if (a) lines.push('<div class="nt">' + a + '</div>'); }
-  const wl = Math.abs(c.drift) >= 1.5 ? '<div class="nt wnd">Wind ' + (c.cross >= 0 ? 'L→R ' : 'R→L ') + fmt(wU(Math.abs(c.cross) / MPH)) + ' ' + wUnit() + ' · aim ' + fmt(dU(Math.abs(c.drift))) + ' ' + dUnit() + (c.drift > 0 ? ' left' : ' right') + '</div>' : '';
+  const wl = Math.abs(c.drift) >= 1.5 ? '<div class="nt wnd">Wind ' + (c.cross >= 0 ? 'left to right ' : 'right to left ') + fmt(wU(Math.abs(c.cross) / MPH)) + ' ' + wUnit() + ' · aim ' + fmt(dU(Math.abs(c.drift))) + ' ' + dUnit() + (c.drift > 0 ? ' left' : ' right') + '</div>' : '';
   const nb = $('notes'); const pri = lines.find(l => /class="(tip|warn|nt lie)"/.test(l)) || lines[0], out = [];
   if (c.tree && S.treeVis) out.push('<div class="tr ' + c.tree.kind + '">' + c.tree.text + '</div>');   // tree-height notes only when the golfer turns Tree heights on (the clearance maths always runs)
   if (c.bank && !/class="warn"/.test(pri || '')) out.push('<div class="tr bank">' + c.bank.text + '</div>');
@@ -1264,7 +1262,7 @@ function renderLast() { const ho = hdOf(S.hole), el = $('lastshot'), pb = $('put
   pb.hidden = !showPutt; if (showPutt) pb.innerHTML = '<b>Putts</b>' + [0, 1, 2, 3, 4].map(v => '<button class="pb" data-putt="' + v + '">' + (v === 4 ? '4+' : v) + '</button>').join('');
   el.hidden = showPutt || !n; if (el.hidden) return;
   el.className = 'strip lastshot' + (s.bad ? ' isbad' : '');
-  el.innerHTML = '<span><b>Shot ' + s.n + '</b> · ' + abbr(s.club) + ' · ' + fmt(dU(s.m)) + ' ' + dUnit() + (typeof s.lat === 'number' && Math.abs(s.lat) >= 1 ? ' · ' + fmt(dU(Math.abs(s.lat))) + ' ' + dUnit() + (s.lat > 0 ? ' R' : ' L') : '') + '</span><button id="btn-bad" class="' + (s.bad ? 'on' : '') + '" aria-pressed="' + !!s.bad + '">Bad shot</button><button id="btn-undo" class="sec">Undo</button>'; }
+  el.innerHTML = '<span><b>Shot ' + s.n + '</b> · ' + abbr(s.club) + ' · ' + fmt(dU(s.m)) + ' ' + dUnit() + (typeof s.lat === 'number' && Math.abs(s.lat) >= 1 ? ' · ' + fmt(dU(Math.abs(s.lat))) + ' ' + dUnit() + (s.lat > 0 ? ' R' : ' L') : '') + '</span><button id="btn-undo" class="sec">Undo</button>'; }
 function toggleBad(hole, i) { const s = hdOf(hole).shots[i]; if (!s) return; s.bad = !s.bad; if (!s.bad) delete s.bad; saveR(); update(); renderSetupIfOpen(); toast(s.bad ? 'Bad shot: counts for score, not club average' : 'Shot counted in club average again'); }
 const renderSetupIfOpen = () => { if ($('v-setup').classList.contains('active')) renderSetup(); };
 const compass = d => ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'][Math.round(d / 45) % 8] + ' ' + Math.round(d) + '°';
@@ -1280,7 +1278,7 @@ function openWind() { sh = { t: 'wind' }; const w = windNow(), c = st.calc, h = 
   const status = man ? 'Manual override' : st.wxStatus === 'live' ? 'Automatic · updated ' + (age < 1 ? 'just now' : age + ' min ago') : st.wxStatus === 'Updating…' ? 'Updating…' : st.wx ? 'Automatic · cached' : 'Automatic · waiting for data', rel = ((w.from + 180) - holeBearing(h) + 360) % 360;
   const a = airNow(), r = rain48(), cond = condNow(), k = c && Math.round(dU(c.tempAdj / YD)) !== 0 ? ' · ' + sg(dU(c.tempAdj / YD)) + ' ' + dUnit() : '';
   openSheet('<h2>Weather</h2><div class="wsub">' + esc(status) + '</div><div class="wbig"><span class="warr big" style="transform:rotate(' + rel.toFixed(0) + 'deg)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19.5V5"/><path d="m6.5 10.5 5.5-5.5 5.5 5.5"/></svg></span><div><b id="wbigv">' + fmt(wU(w.ms)) + ' ' + wUnit() + '</b><small>' + (w.gust != null && !man ? 'gusts ' + fmt(wU(w.gust)) + ' ' + wUnit() + ' · ' : '') + 'from ' + compass(w.from) + '</small></div></div>' +
-    '<div class="group">' + (c ? '<div class="row"><span>This shot</span><b>' + (c.head >= 0 ? 'Into ' : 'Helping ') + fmt(wU(Math.abs(c.head) / MPH)) + ' · ' + (c.cross >= 0 ? 'L→R ' : 'R→L ') + fmt(wU(Math.abs(c.cross) / MPH)) + '</b></div>' +
+    '<div class="group">' + (c ? '<div class="row"><span>This shot</span><b>' + (c.head >= 0 ? 'Into ' : 'Helping ') + fmt(wU(Math.abs(c.head) / MPH)) + ' · ' + (c.cross >= 0 ? 'left to right ' : 'right to left ') + fmt(wU(Math.abs(c.cross) / MPH)) + '</b></div>' +
       '<div class="row"><span>Aim for wind</span><b>' + (Math.abs(c.drift) < 0.5 ? 'at target' : fmt(dU(Math.abs(c.drift))) + ' ' + dUnit() + (c.drift > 0 ? ' left' : ' right')) + '</b></div>' : '') +
     '<div class="row"><span>Air temperature</span><b>' + (a.known ? Math.round(a.c) + '°C' + k : '–') + '</b></div>' +
     '<div class="row"><span>Course</span><b>' + cap(cond) + (r.mm != null ? ' · ' + fmt(r.mm, r.mm < 10 ? 1 : 0) + ' mm rain (48 h)' : '') + '</b></div></div>' +
@@ -1322,16 +1320,16 @@ function learnedList() { const L = learned(), rows = bag.filter(k => L[k.n] && (
 function renderBag() { const rc = st.calc && st.calc.rec;
   $('bagcard').innerHTML = '<div class="ctl"><label>Hand</label><div class="seg" id="seg-hand"><button data-hand="R" class="' + (S.hand !== 'L' ? 'on' : '') + '">Right</button><button data-hand="L" class="' + (S.hand === 'L' ? 'on' : '') + '">Left</button></div></div>' +
     '<div class="ctl stack"><label>Shot shape</label><div class="seg" id="seg-shape">' + Object.keys(SHAPES).map(s => '<button data-shape="' + s + '" class="' + (S.shape === s ? 'on' : '') + '">' + SHAPES[s] + '</button>').join('') + '</div></div>' +
-    learnCtl() + '<div class="ctl"><label>Aim off curve</label><div class="seg"><button data-aim="1" class="' + (S.aimBias ? 'on' : '') + '">On</button><button data-aim="0" class="' + (!S.aimBias ? 'on' : '') + '">Off</button></div></div>' +
+    learnCtl() + '<div class="ctl"><label>Aim for your shot shape</label><div class="seg"><button data-aim="1" class="' + (S.aimBias ? 'on' : '') + '">On</button><button data-aim="0" class="' + (!S.aimBias ? 'on' : '') + '">Off</button></div></div>' +
     '<div class="baghd"><span>Carry (' + dUnit() + ')</span><button class="linkbtn" id="btn-quickbag">Quick setup</button></div>' +
     bag.map((k, i) => '<div class="bagrow' + (rc && rc.n === k.n ? ' rec' : '') + '" data-i="' + i + '"><input type="checkbox" data-on="' + i + '"' + (k.on ? ' checked' : '') + ' aria-label="' + k.n + ' in bag"><span class="n">' + k.n + '<small class="rng">' + Math.round(cU(k.mn)) + '–' + Math.round(cU(k.mx)) + '</small></span><input type="number" inputmode="decimal" data-c="' + i + '" value="' + Math.round(cU(k.c)) + '" aria-label="' + k.n + ' carry"></div>').join('') +
     '<details class="adv"><summary>Learned from your rounds</summary>' + learnedList() + '</details>' +
-    '<div class="ctl"><button id="btn-bagreset" class="sec linkbtn">Reset default bag</button></div>'; }
+    '<div class="ctl"><button id="btn-bagreset" class="sec linkbtn">Reset bag</button></div>'; }
 function renderOpts() { $('optcard').innerHTML = '<div class="ctl"><label>Units</label><div class="seg"><button data-u="m" class="' + (!isYd() ? 'on' : '') + '">Metres</button><button data-u="yd" class="' + (isYd() ? 'on' : '') + '">Yards</button></div></div>' +
   '<div class="ctl"><label>Hole</label><div class="seg"><button data-ah="1" class="' + (S.autoHole ? 'on' : '') + '">GPS picks</button><button data-ah="0" class="' + (!S.autoHole ? 'on' : '') + '">Manual</button></div></div>' +
   '<div class="ctl"><label>Hidden bunkers</label><div class="seg"><button data-lid="1" class="' + (S.lidarBunkers ? 'on' : '') + '">Detect</button><button data-lid="0" class="' + (!S.lidarBunkers ? 'on' : '') + '">Off</button></div></div>' +
-  '<div class="ctl"><button id="btn-tour" class="sec">' + ico('flag') + 'Replay Quick Tour</button></div>' +
-  '<details class="adv"><summary>How Plays-Like is worked out</summary><div class="dim small">Plays like = distance + 1 yd per m of rise + wind (1%/mph headwind, 0.5%/mph tailwind) + air (≈0.18%/°C vs 20°C, small pressure term) + lie (rough 7%/10% wet, fairway bunker 10%) + wet approach 2%. Crosswind drift ≈ 0.6% of distance per mph (a left-to-right wind amplifies a fade and holds a draw; right-to-left does the reverse), plus ~0.15%/mph carry loss; gusts add 20% of the excess. Not field-verified.</div></details>'; }
+  '<div class="ctl"><button id="btn-tour" class="sec">' + ico('flag') + 'Replay quick tour</button></div>' +
+  '<details class="adv"><summary>How Plays-Like is worked out</summary><div class="dim small">Plays like = distance + 1 m per metre of rise + wind (about 0.6% per km/h of headwind, 0.3% per km/h of tailwind) + air (about 0.18% per °C vs 20°C, small pressure term) + lie (rough 7%, or 10% when wet; fairway bunker 10%) + wet approach 2%. Crosswind drift is about 0.4% of distance per km/h, plus about 0.1% per km/h carry loss; gusts add 20% of the excess. Not field-verified.</div></details>'; }
 function renderWxSum() { const el = $('wxsum'); if (!el) return; const w = windNow(), a = airNow(), r = rain48(), auto = S.windMode !== 'manual' && S.tempMode !== 'manual' && (S.cond === 'auto' || !S.cond);
   el.innerHTML = '<div class="row"><span>Mode</span><b class="' + (auto ? 'gold' : '') + '">' + (auto ? 'Automatic' : 'Manual override') + '</b></div>' +
     '<div class="row"><span>Wind</span><b>' + (w.src === 'none' ? '–' : fmt(wU(w.ms)) + ' ' + wUnit() + ' from ' + compass(w.from).split(' ')[0]) + '</b></div>' +
@@ -1343,7 +1341,7 @@ function renderSetup() { renderWxSum(); renderCond(); renderWind(); renderBag();
 /* ---------- green view (smooth zoom: the old frame is scaled/translated toward the new view, then the sharp render replaces it) ---------- */
 function setGreenView(on) { on = !!on; if (on === !!st.greenView || st.anim || !st.calc || !W) return; const sg_ = st.greenView; computeView(); const o = Object.assign({}, view);
   const snap = document.createElement('canvas'); snap.width = cv.width; snap.height = cv.height; snap.getContext('2d').drawImage(cv, 0, 0); if (ov) { snap.getContext('2d').drawImage(ov, 0, 0); ov.classList.add('anim'); }
-  st.greenView = on; st.gvKey = CID + ':' + S.hole; $('mapwrap').classList.toggle('gv', on); resetUV(); if (typeof renderResetBtn === 'function') renderResetBtn(); computeView(); const n = Object.assign({}, view); st.anim = true; const t0 = performance.now(), D = 340;
+  st.greenView = on; st.gvKey = CID + ':' + S.hole; $('mapwrap').classList.toggle('gv', on); if (on) { st.hvUV = st.uv ? Object.assign({}, st.uv) : { z: 1, du: 0, dv: 0 }; st.hvKey = CID + ':' + S.hole; resetUV(); } else { st.uv = st.hvUV && st.hvKey === CID + ':' + S.hole ? Object.assign({}, st.hvUV) : { z: 1, du: 0, dv: 0 }; st.hvUV = null; } if (typeof renderResetBtn === 'function') renderResetBtn(); computeView(); const n = Object.assign({}, view); st.anim = true; const t0 = performance.now(), D = 340;
   const done = () => { st.anim = false; st.bgKey = ''; update(); };
   const step = now => { let t = Math.min(1, (now - t0) / D); const e = t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2, sc = o.sc * Math.pow(n.sc / o.sc, e), cu = o.cu + (n.cu - o.cu) * e, cvv = o.cv + (n.cv - o.cv) * e, yc = o.yc + (n.yc - o.yc) * e, k = sc / o.sc;
     ctx.setTransform(MAP_DPR, 0, 0, MAP_DPR, 0, 0); ctx.fillStyle = '#0f1419'; ctx.fillRect(0, 0, W, H); ctx.save(); ctx.setTransform(MAP_DPR * k, 0, 0, MAP_DPR * k, MAP_DPR * (W / 2 - k * W / 2 + (o.cu - cu) * sc), MAP_DPR * (yc - k * o.yc - (o.cv - cvv) * sc)); ctx.drawImage(snap, 0, 0, W, H); ctx.restore();
@@ -1377,12 +1375,12 @@ function open3D() {
   mosEnsure(); mosPaint();
   const clubName = (st.club || (c.rec && c.rec.n) || '');
   const tj = c.dist >= 20 ? trajectory(clubName, c.dist) : null;
-  window.Kaddify3D.open({ hole: h, calc: c, DEM, C, MOS, mosPaint, trees: TREES ? treesFor(h) : [], allTrees: TREES ? TREES.zones : [], getZ, inZone, frame: frame(h), xy2ll, mercXY, ballH: tj ? (s => ballH(tj, s)) : null, apex: tj ? tj.apex : 0, dU, dUnit, fmt, clubName, courseName: curCourse() ? curCourse().name : '' });
+  window.Kaddify3D.open({ detailZ: DETAIL_Z, getTile, hole: h, calc: c, DEM, C, MOS, mosPaint, trees: TREES ? treesFor(h) : [], allTrees: TREES ? TREES.zones : [], getZ, inZone, frame: frame(h), xy2ll, mercXY, ballH: tj ? (s => ballH(tj, s)) : null, apex: tj ? tj.apex : 0, dU, dUnit, fmt, clubName, courseName: curCourse() ? curCourse().name : '' });
 }
 function showTab(t) { if (t !== 'caddie' && window.Kaddify3D && window.Kaddify3D.isOpen()) window.Kaddify3D.close(); $('toast').hidden = true; if (HOLES.length && st.calc) updateHeader(); document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('on', x.dataset.tab === t));
   ['caddie', 'score', 'setup', 'admin'].forEach(k => { const v = $('v-' + k); if (v) v.classList.toggle('active', k === t); });
   if (t === 'setup') renderSetup(); else if (t === 'score') renderScore(); else if (t === 'admin') window.dispatchEvent(new Event('kaddify:admin-open')); else { fitCanvas(); update(); } }
-function logShot(quiet) { const o = hdOf(S.hole); if (o.done) { toast('Hole finished – use ⋯ › Edit Score'); return null; }
+function logShot(quiet) { const o = hdOf(S.hole); if (o.done) { toast('This hole is finished. Use ⋯ › Edit score'); return null; }
   if (!st.cur) { toast('Walk to your ball, then tap the map (or wait for GPS)'); return null; }
   const m = hyp(st.cur.x - st.ball.x, st.cur.y - st.ball.y); if (m < 3) { toast('Ball has not moved from the last mark'); return null; }
   const w = hdW(), club = st.club || (st.calc.rec ? st.calc.rec.n : '?'), src = st.cur.src;
@@ -1397,8 +1395,8 @@ function quickFinish(putts) { const n = S.hole, o = hdOf(n); if (o.done) return;
   const w = hdW(n), par = HOLES[n - 1].par; w.putts = putts; w.strokes = w.shots.length + w.pen + putts; w.done = true; saveR();
   const msg = 'Hole ' + n + ' · ' + w.strokes + ' (' + parName(w.strokes - par) + ')';
   if (n < HOLES.length) { setHole(n + 1); toast(msg); } else { update(); showTab('score'); toast(msg + ' · round complete'); } }
-function addPen() { const o = hdOf(S.hole); if (o.done) return toast('Hole finished – tap Edit Score'); const w = hdW(); w.pen++; w.act.push('p'); saveR(); update(); toast('Penalty added'); }
-function undo(quiet) { const o = hdOf(S.hole); if (o.done) return toast('Hole finished – tap Edit Score'); const w = hdW(), a = w.act.pop();
+function addPen() { const o = hdOf(S.hole); if (o.done) return toast('This hole is finished. Use ⋯ › Edit score'); const w = hdW(); w.pen++; w.act.push('p'); saveR(); update(); toast('Penalty added'); }
+function undo(quiet) { const o = hdOf(S.hole); if (o.done) return toast('This hole is finished. Use ⋯ › Edit score'); const w = hdW(), a = w.act.pop();
   if (!a) return toast('Nothing to undo'); if (a === 's') { w.shots.pop(); st.ball = lieOf(S.hole); st.target = null; st.lie = 'fairway'; st.lieMan = null; if (w.shots.length) { const l = w.shots[w.shots.length - 1].landed; st.lie = l === 'rough' || l === 'bunker' ? l : 'fairway'; } } else w.pen = Math.max(0, w.pen - 1); saveR(); update(); if (!quiet) toast('Undone'); }
 let sh = null;
 function openSheet(html) { $('spanel').classList.remove('crspanel'); $('spanel').innerHTML = html; $('sheet').hidden = false; }
@@ -1416,13 +1414,11 @@ function openMore() { const o = hdOf(S.hole), s = o.shots[o.shots.length - 1]; s
       '<div class="ctl"><label>Lie</label>' + seg('lie', st.lie || 'fairway', LIES.map(l => [l, cap(l)])) + '</div>' +
       '<div class="ctl"><label>Zoom</label>' + seg('zoom', S.zoom, [['hole', 'Hole'], ['shot', 'Shot']]) + '</div>' +
       '<div class="grid g2"><button data-act="clrc" class="sec">' + ico('loc') + 'Ball to GPS</button><button data-act="clrt" class="sec">' + ico('x') + 'Clear target</button>' +
-      '<button data-act="green" class="sec">Green view</button>' + (s ? '<button data-act="bad" class="sec' + (s.bad ? ' on' : '') + '">' + (s.bad ? 'Last shot: bad' : 'Mark last shot bad') + '</button>' : '<button data-act="wind" class="sec">Weather</button>') + '</div>' +
+      '<button data-act="green" class="sec">Green view</button><button data-act="course" class="sec">Course map</button>' + (s ? '<button data-act="bad" class="sec' + (s.bad ? ' on' : '') + '">' + (s.bad ? 'Last shot: bad' : 'Mark last shot bad') + '</button>' : '<button data-act="wind" class="sec">Weather</button>') + '</div>' +
     '</div>' +
-    '<h3 class="gh3">Map layers</h3><div class="group">' + (TREES ? sw('treevis', !!S.treeVis, 'Tree heights', 'sw-trees') : '') + sw('bunkvis', !!S.bunkerVis, 'Bunker depths', 'sw-bunk') + sw('arcvis', !!S.arcVis, '100 / 150 arcs', 'sw-arcs') +
-      '<div class="dim small">Off keeps the map clean. Trees and bunker depth still count in every caddie call.</div></div>' +
     teeCardHtml() + '<details class="adv"><summary>Shot details</summary>' + detailsHTML() + '</details>' + '<button class="sec" data-act="close" style="margin-top:10px">Close</button>'); }
 function openHoles() { sh = { t: 'holes' };
-  openSheet('<h2>Pick hole</h2><button class="crsrow" data-act="courses" aria-label="Switch course"><span>Course</span><b>' + esc(curCourse().name) + ico('chevR') + '</b></button><div class="grid g6">' + HOLES.map(h => '<button data-act="hole" data-n="' + h.ref + '" class="' + (h.ref === S.hole ? 'on ' : '') + (hdOf(h.ref).done ? 'done' : '') + '">' + h.ref + '<br><small>' + (hdOf(h.ref).done ? hdOf(h.ref).strokes : 'P' + h.par) + '</small></button>').join('') + '</div><button class="sec" data-act="close">Close</button>'); }
+  openSheet('<h2>Pick hole</h2><button class="crsrow" data-act="courses" aria-label="Switch course"><span>Course</span><b>' + esc(curCourse().name) + ico('chevR') + '</b></button><div class="grid g6">' + HOLES.map(h => '<button data-act="hole" data-n="' + h.ref + '" class="' + (h.ref === S.hole ? 'on ' : '') + (hdOf(h.ref).done ? 'done' : '') + '">' + h.ref + '<br><small>' + (hdOf(h.ref).done ? hdOf(h.ref).strokes : 'P' + h.par) + '</small></button>').join('') + '</div><button class="sec" data-act="course">Course map</button><button class="sec" data-act="close">Close</button>'); }
 function openFinish(n) { const o = hdOf(n), h = HOLES[n - 1], putts = o.done ? (o.putts || 0) : 2, base = o.done ? o.strokes - (o.putts || 0) : o.shots.length + o.pen;
   sh = { t: 'fin', n, putts, base, edit: o.done }; renderFinish(); }
 function renderFinish() { const h = HOLES[sh.n - 1], o = hdOf(sh.n), tot = sh.base + sh.putts;
@@ -1444,11 +1440,9 @@ function sheetClick(e) { const pc = e.target.closest('[data-ccty]'); if (pc) { c
   else if (a === 'fin') { closeSheet(); openFinish(S.hole); }
   else if (a === 'place') { st.place = t.dataset.v || (st.place === 'ball' ? 'target' : 'ball'); update(); openMore(); }
   else if (a === 'lie') { st.lie = t.dataset.v; st.lieMan = st.cur ? { x: st.cur.x, y: st.cur.y } : { x: st.ball.x, y: st.ball.y }; update(); openMore(); }
-  else if (a === 'treevis') { S.treeVis = !S.treeVis; saveS(); update(); openMore(); }
-  else if (a === 'bunkvis') { S.bunkerVis = !S.bunkerVis; saveS(); update(); openMore(); }
-  else if (a === 'arcvis') { S.arcVis = !S.arcVis; saveS(); update(); openMore(); }
   else if (a === 'green') { closeSheet(); setGreenView(true); }
-  else if (a === 'lidar') { S.lidarBunkers = !S.lidarBunkers; saveS(); HOLES.forEach(h => { delete h._adv; delete h._advHD; }); closeSheet(); update(); toast('LiDAR bunkers ' + (S.lidarBunkers ? 'on' : 'off')); }
+  else if (a === 'course') { closeSheet(); setCourseView(true); }
+  else if (a === 'lidar') { S.lidarBunkers = !S.lidarBunkers; saveS(); HOLES.forEach(h => { delete h._adv; delete h._advHD; }); closeSheet(); update(); toast('Hidden bunkers ' + (S.lidarBunkers ? 'on' : 'off')); }
   else if (a === 'trees') { S.treeVis = !S.treeVis; saveS(); closeSheet(); update(); toast('Tree heights ' + (S.treeVis ? 'shown' : 'hidden')); }
   else if (a === 'wind') openWind();
   else if (a === 'wx-refresh') { toast('Refreshing wind…'); fetchWind(true); }
@@ -1484,7 +1478,7 @@ function renderScore() { const el = $('v-score'); if (!el || !HOLES.length) retu
   const f = HOLES.filter(h => h.ref <= 9).map(rowFor).join(''), b = HOLES.filter(h => h.ref > 9).map(rowFor).join('');
   const ss = []; Object.keys(R.holes).forEach(n => R.holes[n].shots.forEach(x => ss.push(Object.assign({ hole: +n }, x))));
   const tees = ss.filter(x => x.n === 1 && HOLES[x.hole - 1].par >= 4), fir = tees.filter(x => x.landed === 'fairway' || x.landed === 'green').length, pt = summ().putts;
-  let html = '<div class="statstrip" id="rstats"><div><b>' + (tees.length ? fir + '/' + tees.length : '–') + '</b><span>FIR</span></div><div><b>' + ss.filter(x => x.landed === 'rough').length + '</b><span>Rough</span></div><div><b>' + ss.filter(x => x.landed === 'bunker').length + '</b><span>Bunkers</span></div><div><b>' + pt + '</b><span>Putts</span></div></div><h2>Scorecard</h2><div class="card"><table class="sc" id="sctable"><tr><th>Hole</th><th>Par</th><th>Score</th><th>Putts</th><th>+/−</th></tr>' + f + (b ? sumRow('Front 9', summ(1, 9)) + b + sumRow('Back 9', summ(10, 99)) : '') + sumRow('Total', summ()) + '</table><div class="dim" style="font-size:12px;margin-top:4px">Tap a hole to edit its score / putts or jump to it.</div></div>';
+  let html = '<div class="statstrip" id="rstats"><div><b>' + (tees.length ? fir + '/' + tees.length : '–') + '</b><span>Fairways</span></div><div><b>' + ss.filter(x => x.landed === 'rough').length + '</b><span>Rough</span></div><div><b>' + ss.filter(x => x.landed === 'bunker').length + '</b><span>Bunkers</span></div><div><b>' + pt + '</b><span>Putts</span></div></div><h2>Scorecard</h2><div class="card"><table class="sc" id="sctable"><tr><th>Hole</th><th>Par</th><th>Score</th><th>Putts</th><th>+/−</th></tr>' + f + (b ? sumRow('Front 9', summ(1, 9)) + b + sumRow('Back 9', summ(10, 99)) : '') + sumRow('Total', summ()) + '</table><div class="dim" style="font-size:12px;margin-top:4px">Tap a hole to edit its score / putts or jump to it.</div></div>';
   const cur = Object.keys(R.holes).map(Number).sort((a, b) => a - b), rows = [];
   cur.forEach(n => R.holes[n].shots.forEach((s, i) => rows.push('<tr class="' + (s.bad ? 'badrow' : n === S.hole ? 'act' : '') + '"><td>' + n + '</td><td>' + s.n + '</td><td>' + s.club + '</td><td>' + (s.lie ? cap(s.lie) : '–') + '</td><td>' + fmt(dU(s.m)) + ' ' + dUnit() + (typeof s.lat === 'number' && Math.abs(s.lat) >= 1 ? ' <span class="dim">' + fmt(dU(Math.abs(s.lat))) + (s.lat > 0 ? 'R' : 'L') + '</span>' : '') + '</td><td><button class="badbtn' + (s.bad ? ' on' : '') + '" data-bad="' + n + ':' + i + '" aria-pressed="' + !!s.bad + '">' + (s.bad ? 'Bad' : 'Bad shot') + '</button></td></tr>')));
   html += '<h2>Shot log</h2><div class="card" id="shotlog">' + (rows.length ? '<table class="slog"><tr><th>Hole</th><th>Shot</th><th>Club</th><th>Lie</th><th>Dist</th><th></th></tr>' + rows.join('') + '</table><div class="dim" style="font-size:12px;margin-top:4px">Bad shots still count on the scorecard but are left out of club averages.</div>' : '<div class="dim">No shots logged yet. Tap Mark Ball after each shot.</div>') + '</div>';
@@ -1492,7 +1486,7 @@ function renderScore() { const el = $('v-score'); if (!el || !HOLES.length) retu
     return '<tr><td>' + k.n + '</td><td><b>' + (g ? fmt(dU(a.avg)) : '–') + '</b> <span class="dim">' + dUnit() + '</span></td><td>' + g + ' good' + (a.bad ? ', ' + a.bad + ' bad' : '') + (a.rec ? ', ' + a.rec + ' rough/bunker' : '') + (a.bad || a.rec ? ' excl.' : '') + '</td><td>' + (eff ? '<span class="lrn">in use</span>' : fmt(dU(k.c / YD))) + '</td></tr>' + (a.lat.length >= MIN_LEARN ? '<tr><td></td><td colspan="3" class="dim">miss ' + latTxt(a) + '</td></tr>' : ''); });
   html += '<h2>Club averages</h2><div class="card" id="clubavg">' + learnCtl() + (ar.length ? '<table class="slog"><tr><th>Club</th><th>Learned avg</th><th>From</th><th>Bag</th></tr>' + ar.join('') + '</table><div class="dim" style="font-size:12px;margin-top:4px">Shots from rough/bunker and bad shots are excluded. A club needs ' + MIN_LEARN + ' good shots before the caddie uses its average.</div>' : '<div class="dim">Averages appear once shots are logged.</div>') + '</div>';
   html += '<h2>Past rounds</h2><div class="card" id="past">' + (PAST.length ? PAST.map(r => '<div class="row"><span>' + new Date(r.start).toLocaleDateString('en-NZ', { day: 'numeric', month: 'short' }) + ' · ' + r.thru + (r.thru === 1 ? ' hole' : ' holes') + '</span><b>' + r.sc + ' (' + (r.thru ? relStr(r.sc - r.par) : '–') + ')</b></div>').join('') : '<div class="dim">No past rounds yet.</div>') + '</div>' +
-    '<div style="padding:0 8px"><button id="btn-newround" style="width:100%">New Round</button></div>';
+    '<div style="padding:0 8px"><button id="btn-newround" style="width:100%">New round</button></div>';
   el.innerHTML = html; }
 function scoreClick(e) { const bb = e.target.closest('[data-bad]'); if (bb) { const [n, i] = bb.dataset.bad.split(':').map(Number); return toggleBad(n, i); }
   const lb = e.target.closest('[data-learn]'); if (lb) { S.learn = lb.dataset.learn === '1'; saveS(); update(); return; }
@@ -1514,10 +1508,10 @@ function wire() {
   document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => showTab(b.dataset.tab));
   $('resetview').onclick = resetView;
   if ($('btn-3d')) $('btn-3d').onclick = open3D;
-  if ($('btn-course')) $('btn-course').onclick = () => setCourseView(!st.courseView);
+  if ($('btn-course')) $('btn-course').onclick = () => setCourseView(false);
   wireGestures();
   cv.addEventListener('click', e => { if (performance.now() - G.lastTap < 800 || G.pts.size) return; mapTap(e.clientX, e.clientY); });   // synthetic / mouse clicks that did not come through the pointer gesture path
-  $('lastshot').onclick = e => { if (e.target.closest('#btn-bad')) { const n = hdOf(S.hole).shots.length; if (n) toggleBad(S.hole, n - 1); } else if (e.target.closest('#btn-undo')) undo(); };
+  $('lastshot').onclick = e => { if (e.target.closest('#btn-undo')) undo(); };
   $('puttbar').onclick = e => { const b = e.target.closest('[data-putt]'); if (b) quickFinish(+b.dataset.putt); };
   $('btn-mark').onclick = markBall;
   $('btn-club').onclick = openClubs;
@@ -1689,7 +1683,7 @@ function renderOnboard() { const el = $('onboard'); if (el.hidden) return; const
     card('tee', 'Tee to green', 'The big number is your Plays-Like distance and club, already adjusted for slope, wind and weather. Just aim for the gold oval.') +
     card('zoom', 'Tap &amp; zoom', 'Pinch to zoom in. Tap anywhere on the hole to check a lay-up or a hazard.') +
     card('green', 'Read the green', 'Tap the green to see the slope arrows. Swipe up to go back to the hole.') +
-    '<button class="primary obgo" data-ob="start">Start Playing</button><button class="oblink obback" data-ob="back">Back</button></div>'; }
+    '<button class="primary obgo" data-ob="start">Start playing</button><button class="oblink obback" data-ob="back">Back</button></div>'; }
 function obApplyBag() { S.hand = OB.hand; S.shape = OB.shape; if (OB.touched) { bag = bagFrom(OB.dr, OB.i7); saveBag(); } saveS(); update(); renderSetupIfOpen(); }
 function onboardClick(e) { const t = e.target.closest('button'); if (!t) return; const d = t.dataset;
   if (d.obHand) OB.hand = d.obHand; else if (d.obShape) OB.shape = d.obShape;
@@ -1770,7 +1764,12 @@ async function preloadCourse() { if (!C || !HOLES.length) return; const id = CID
   stt.ms = Math.round(performance.now() - t0); stt.done = true; stt.inMemory = keys.filter(k => { const t = TILES.get(k); return t && t.ok; }).length; preIndicator(false);
   st.bgKey = ''; if (!st.gx && !st.anim) update(); }
 /* switching holes: spend any spare detail budget on the sharp tiles around the new hole (RAM stays <= PRE_CAP + small slack) */
-function preloadHoleDetail() { const s = PRE.stats; if (!s || !s.done || s.course !== CID || !s.detailZ || s.detailWhole) return;
+/* zoom-19 aerial tiles around this green and the next, fetched quietly so Green View opens sharp; shared with the 3D view through open3D() */
+const DETAIL_Z = 19;
+function greenDetailTiles(h) { if (!h || !h.gc) return []; return tilesInBounds([h.gc[0] - 45, h.gc[1] - 45, h.gc[0] + 45, h.gc[1] + 45], DETAIL_Z); }
+function preloadGreenDetail() { if (!HOLES.length || !curHole()) return; try { const n = HOLES[S.hole % HOLES.length], list = greenDetailTiles(curHole()).concat(n && n !== curHole() ? greenDetailTiles(n) : []);
+  const want = list.filter(t => { const e = TILES.get(t.join('/')); return !(e && (e.ok || e.bad)); }); if (want.length) pool(want, 4, ([z, x, y]) => loadTileP(z, x, y)); } catch (e) {} }
+function preloadHoleDetail() { preloadGreenDetail(); const s = PRE.stats; if (!s || !s.done || s.course !== CID || !s.detailZ || s.detailWhole) return;
   try { const b = courseBoundsM(PRE_MARGIN), all = tilesInBounds(b, s.detailZ).filter(t => { const e = TILES.get(t.join('/')); return !(e && e.ok); });
     const room = Math.max(0, PRE_CAP + 12 - TILES.size); const want = nearestTiles(all, Math.min(12, room)); if (!want.length) return;
     pool(want, 4, ([z, x, y]) => loadTileP(z, x, y)); } catch (e) {} }
