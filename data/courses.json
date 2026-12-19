@@ -4674,6 +4674,216 @@
    "schemaVersion": 1,
    "rev": "93048eb1bd",
    "bytes": 2296840
+  },
+  {
+   "id": "diablo-grande-golf-country-club-ca",
+   "name": "Diablo Grande Golf & Country Club",
+   "short": "Diablo Grande Golf & Country Club",
+   "holes": 18,
+   "course": "data/us/diablo-grande-golf-country-club-ca/course.json",
+   "dem": "data/us/diablo-grande-golf-country-club-ca/dem.bin",
+   "center": [
+    37.3981,
+    -121.2606
+   ],
+   "region": "California",
+   "country": "United States",
+   "state": "CA"
+  },
+  {
+   "id": "diablo-grande-resort-ca",
+   "name": "Diablo Grande Resort",
+   "short": "Diablo Grande Resort",
+   "holes": 18,
+   "course": "data/us/diablo-grande-resort-ca/course.json",
+   "dem": "data/us/diablo-grande-resort-ca/dem.bin",
+   "center": [
+    37.3981,
+    -121.2606
+   ],
+   "region": "California",
+   "country": "United States",
+   "state": "CA"
+  },
+  {
+   "id": "weston-hills-golf-course-fl",
+   "name": "Weston Hills Golf Course",
+   "short": "Weston Hills Golf Course",
+   "holes": 18,
+   "course": "data/us/weston-hills-golf-course-fl/course.json",
+   "dem": "data/us/weston-hills-golf-course-fl/dem.bin",
+   "center": [
+    26.0932,
+    -80.3955
+   ],
+   "region": "Florida",
+   "country": "United States",
+   "state": "FL"
+  },
+  {
+   "id": "long-marsh-fl",
+   "name": "Long Marsh",
+   "short": "Long Marsh",
+   "holes": 9,
+   "course": "data/us/long-marsh-fl/course.json",
+   "dem": "data/us/long-marsh-fl/dem.bin",
+   "center": [
+    26.889,
+    -82.2594
+   ],
+   "region": "Florida",
+   "country": "United States",
+   "state": "FL"
+  },
+  {
+   "id": "haig-point-sc",
+   "name": "Haig Point",
+   "short": "Haig Point",
+   "holes": 18,
+   "course": "data/us/haig-point-sc/course.json",
+   "dem": "data/us/haig-point-sc/dem.bin",
+   "center": [
+    32.1328,
+    -80.8459
+   ],
+   "region": "South Carolina",
+   "country": "United States",
+   "state": "SC"
+  },
+  {
+   "id": "sand-valley-golf-resort-wi-79379",
+   "name": "Sand Valley Golf Resort",
+   "short": "Sand Valley Golf Resort",
+   "holes": 18,
+   "course": "data/us/sand-valley-golf-resort-wi-79379/course.json",
+   "dem": "data/us/sand-valley-golf-resort-wi-79379/dem.bin",
+   "center": [
+    44.1729,
+    -89.856
+   ],
+   "region": "Wisconsin",
+   "country": "United States",
+   "state": "WI"
+  },
+  {
+   "id": "orange-county-national-golf-center-lodge-fl",
+   "name": "Orange County National Golf Center & Lodge",
+   "short": "Orange County National Golf Center & Lodge",
+   "holes": 18,
+   "course": "data/us/orange-county-national-golf-center-lodge-fl/course.json",
+   "dem": "data/us/orange-county-national-golf-center-lodge-fl/dem.bin",
+   "center": [
+    28.4417,
+    -81.6248
+   ],
+   "region": "Florida",
+   "country": "United States",
+   "state": "FL"
+  },
+  {
+   "id": "running-y-ranch-golf-course-or",
+   "name": "Running Y Ranch Golf Course",
+   "short": "Running Y Ranch Golf Course",
+   "holes": 18,
+   "course": "data/us/running-y-ranch-golf-course-or/course.json",
+   "dem": "data/us/running-y-ranch-golf-course-or/dem.bin",
+   "center": [
+    42.2837,
+    -121.8826
+   ],
+   "region": "Oregon",
+   "country": "United States",
+   "state": "OR"
+  },
+  {
+   "id": "tara-golf-club-sc",
+   "name": "Tara Golf Club",
+   "short": "Tara Golf Club",
+   "holes": 18,
+   "course": "data/us/tara-golf-club-sc/course.json",
+   "dem": "data/us/tara-golf-club-sc/dem.bin",
+   "center": [
+    33.8893,
+    -82.3946
+   ],
+   "region": "South Carolina",
+   "country": "United States",
+   "state": "SC"
+  },
+  {
+   "id": "north-ranch-country-club-ca",
+   "name": "North Ranch Country Club",
+   "short": "North Ranch Country Club",
+   "holes": 18,
+   "course": "data/us/north-ranch-country-club-ca/course.json",
+   "dem": "data/us/north-ranch-country-club-ca/dem.bin",
+   "center": [
+    34.186,
+    -118.8047
+   ],
+   "region": "California",
+   "country": "United States",
+   "state": "CA"
+  },
+  {
+   "id": "grandfather-golf-country-club-nc",
+   "name": "Grandfather Golf & Country Club",
+   "short": "Grandfather Golf & Country Club",
+   "holes": 18,
+   "course": "data/us/grandfather-golf-country-club-nc/course.json",
+   "dem": "data/us/grandfather-golf-country-club-nc/dem.bin",
+   "center": [
+    36.1009,
+    -81.8489
+   ],
+   "region": "North Carolina",
+   "country": "United States",
+   "state": "NC"
+  },
+  {
+   "id": "mount-vintage-golf-course-sc",
+   "name": "Mount Vintage Golf Course",
+   "short": "Mount Vintage Golf Course",
+   "holes": 18,
+   "course": "data/us/mount-vintage-golf-course-sc/course.json",
+   "dem": "data/us/mount-vintage-golf-course-sc/dem.bin",
+   "center": [
+    33.6739,
+    -81.9663
+   ],
+   "region": "South Carolina",
+   "country": "United States",
+   "state": "SC"
+  },
+  {
+   "id": "herons-glen-golf-and-country-club-fl",
+   "name": "Herons Glen Golf and Country Club",
+   "short": "Herons Glen Golf and Country Club",
+   "holes": 18,
+   "course": "data/us/herons-glen-golf-and-country-club-fl/course.json",
+   "dem": "data/us/herons-glen-golf-and-country-club-fl/dem.bin",
+   "center": [
+    26.7664,
+    -81.9118
+   ],
+   "region": "Florida",
+   "country": "United States",
+   "state": "FL"
+  },
+  {
+   "id": "great-waters-ga",
+   "name": "Great Waters",
+   "short": "Great Waters",
+   "holes": 18,
+   "course": "data/us/great-waters-ga/course.json",
+   "dem": "data/us/great-waters-ga/dem.bin",
+   "center": [
+    33.393,
+    -83.2334
+   ],
+   "region": "Georgia",
+   "country": "United States",
+   "state": "GA"
   }
  ]
 }
