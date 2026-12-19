@@ -672,7 +672,6 @@ header .nav{position:relative}header .nav::before{content:"";position:absolute;i
 .scorechip b{font-size:16px;font-weight:800}.scorechip small{font-size:9.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--sec)}
 @media (max-height:700px){.scorechip{height:36px}}
 
-.pillsep{flex:none;width:1px;margin:6px 2px;background:var(--line)}
 /* ===== v15: smooth gesture layers ===== */
 .mapwrap{isolation:isolate;overflow:hidden;overscroll-behavior:none}
 #map{touch-action:none;transform-origin:0 0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
@@ -726,8 +725,12 @@ main{overflow-x:hidden}
 /* ===== v16: crisp Retina overlay layer (never CSS-scaled) + subtle whole-course preload indicator ===== */
 #ovl{position:absolute;left:0;top:0;width:100%;height:100%;display:block;pointer-events:none;z-index:1}
 #ovl.anim{visibility:hidden}
+.mapwrap.gv .gcall{z-index:2}   /* v47: the caddie card sits above the vector overlay (#ovl z-index 1) */
 .tileload{position:absolute;left:50%;top:6px;width:44px;height:3px;margin-left:-22px;border-radius:2px;overflow:hidden;background:rgba(255,255,255,.14);pointer-events:none;z-index:3;opacity:0;transition:opacity .25s}
 .tileload.on{opacity:1}
 .tileload::after{content:"";display:block;width:40%;height:100%;border-radius:2px;background:rgba(245,197,66,.85);animation:tileload 1.1s ease-in-out infinite}
 .tileload[hidden]{display:none}
 @keyframes tileload{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}
+
+/* v47: app version tag under the Settings credits */
+.vtag{margin:0;padding:2px 24px calc(18px + env(safe-area-inset-bottom));text-align:center;font-size:11px;font-weight:500;letter-spacing:.02em;color:#4b5563;font-variant-numeric:tabular-nums}

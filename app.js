@@ -17,7 +17,7 @@ const MAPS_BASE_URL = window.KADDIFY_MAPS_URL || 'data';
 const LINZ_API_KEY = window.KADDIFY_LINZ_KEY || 'c01ma5kht65ynbp4v1tnjzwrx6s';
 const LINZ_TILE_URL = 'https://basemaps.linz.govt.nz/v1/tiles/aerial/WebMercatorQuad/{z}/{x}/{y}.webp?api=' + LINZ_API_KEY;
 /* US courses: USGS NAIP aerial imagery (public domain), rendered per web-mercator tile by the USGS ImageServer (no key). NZ courses keep LINZ. */
-const USGS_NAIP_URL = 'https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportImage?bboxSR=3857&imageSR=3857&size=256,256&format=jpgpng&f=image&bbox=';
+const USGS_NAIP_URL = 'https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportImage?bboxSR=3857&imageSR=3857&size=256,256&format=jpg&f=image&bbox=';
 const MERC_R = 20037508.342789244;
 const ctryOf = c => (c && c.country) || 'New Zealand';
 let TILE_US = false;   // set per course in loadCourse
@@ -270,6 +270,50 @@ function greenSlope(h) { const [x0, x1, y0, y1] = bboxOf(h.gr[0]); let n = 0, gx
 /* local break vector at (x,y): gradient averaged over a 3x3 patch spaced 1 m (extra damping of 2 m LiDAR noise); fall = downhill unit vector */
 function localFall(x, y) { let gx = 0, gy = 0; for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { gx += sampleG(DEM.gx, x + a, y + b); gy += sampleG(DEM.gy, x + a, y + b); } gx /= 9; gy /= 9; const g = hyp(gx, gy);
   return { pct: g * 100, fall: g > 1e-7 ? [-gx / g, -gy / g] : [0, 1] }; }
+/* ---------- v47: 0.5 m green micro-DEM (greens_hd.bin) ----------
+   gzip stream -> "KGHD" u16 ver, u16 n, u32 json_len, JSON header, Int16 data (optionally 2-D delta coded). Loaded in the background per course; any failure
+   leaves GHD null and every green keeps using dem.bin. Only Green View (tint, contours, chevrons, its break text) reads it; the caddie maths stay on dem.bin. */
+let GHD = null;
+const ghdUrl = cd => packUrl(cd, 'dem').replace(/dem\.bin(?=\?|$)/, 'greens_hd.bin');
+const isKGHD = u8 => u8.length > 12 && u8[0] === 75 && u8[1] === 71 && u8[2] === 72 && u8[3] === 68;
+function gridGrad(G) { const { nx, ny, z, cs } = G, gx = new Float32Array(nx * ny), gy = new Float32Array(nx * ny);
+  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const k = j * nx + i, il = i ? k - 1 : k, ir = i < nx - 1 ? k + 1 : k, jd = j ? k - nx : k, ju = j < ny - 1 ? k + nx : k;
+    gx[k] = (z[ir] - z[il]) / (((ir - il) || 1) * cs); gy[k] = (z[ju] - z[jd]) / ((((ju - jd) / nx) || 1) * cs); }
+  G.gx = gx; G.gy = gy; const blur = a => { const o = new Float32Array(a), t = new Float32Array(a.length), R = 2;   // 2 x 5-cell box passes (sigma ~1 m) for the tint and chevrons
+    for (let p = 0; p < 2; p++) { for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { let s = 0, c = 0; for (let d = -R; d <= R; d++) { const ii = i + d; if (ii >= 0 && ii < nx) { s += o[j * nx + ii]; c++; } } t[j * nx + i] = s / c; }
+      for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { let s = 0, c = 0; for (let d = -R; d <= R; d++) { const jj = j + d; if (jj >= 0 && jj < ny) { s += t[jj * nx + i]; c++; } } o[j * nx + i] = s / c; } } return o; };
+  G.sx = blur(gx); G.sy = blur(gy); return G; }
+function parseGHD(buf) { const u8 = new Uint8Array(buf); if (!isKGHD(u8)) throw new Error('bad magic'); const dv = new DataView(buf), jl = dv.getUint32(8, true), d0 = 12 + jl;
+  const hd = JSON.parse(new TextDecoder().decode(u8.subarray(12, d0))), cs = +hd.cs || 0.5, sc = +hd.scale || 0.01, nd = (buf.byteLength - d0) >> 1, by = new Map(), delta = hd.encoding === 'delta2d';
+  for (const g of hd.greens || []) { const nx = g.nx | 0, ny = g.ny | 0, N = nx * ny; if (!(nx > 2 && ny > 2) || g.off < 0 || g.off + N > nd) continue;
+    const q = new Int32Array(N); for (let k = 0; k < N; k++) q[k] = dv.getInt16(d0 + 2 * (g.off + k), true);
+    if (delta && g.enc !== 'raw') { for (let j = 0; j < ny; j++) for (let i = 1; i < nx; i++) q[j * nx + i] += q[j * nx + i - 1];      // prefix sum along each row, then down the columns
+      for (let j = 1; j < ny; j++) for (let i = 0; i < nx; i++) q[j * nx + i] += q[(j - 1) * nx + i]; }
+    const z = new Float32Array(N); for (let k = 0; k < N; k++) z[k] = g.base_m + q[k] * sc;
+    by.set(g.i, gridGrad({ x0: g.x0, y0: g.y0, nx, ny, cs, z, hd: true })); }
+  return { by, n: by.size, slug: hd.slug || '' }; }
+async function loadGreensHD(cd, k) { let res = null;
+  try { const r = await fetch(ghdUrl(cd)); if (!r.ok) throw new Error('HTTP ' + r.status); let buf = await r.arrayBuffer();
+    if (!isKGHD(new Uint8Array(buf, 0, Math.min(16, buf.byteLength)))) { if (typeof DecompressionStream === 'undefined') throw new Error('no DecompressionStream');   // already inflated by Content-Encoding? use as is
+      buf = await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); }
+    res = parseGHD(buf); if (!res.n) res = null; } catch (e) { res = null; }
+  k.ghd = res; if (cd.id === CID) { GHD = res; if (res && st.greenView && !st.gx && !st.anim) update(); } }
+/* Green View height grid: the HD grid for this green, else dem.bin resampled to 0.5 m and smoothed (3 x 5-cell box passes, sigma ~1.2 m like the HD build) */
+function demGrid(h) { const [a0, a1, b0, b1] = bboxOf(h.gr[0]), cs = 0.5, x0 = Math.floor(a0) - 4, y0 = Math.floor(b0) - 4, nx = Math.ceil((a1 + 4 - x0) / cs) + 1, ny = Math.ceil((b1 + 4 - y0) / cs) + 1;
+  let z = new Float32Array(nx * ny); for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) z[j * nx + i] = getZ(x0 + i * cs, y0 + j * cs);
+  const t = new Float32Array(nx * ny), R = 2;
+  for (let p = 0; p < 3; p++) { for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { let s = 0, c = 0; for (let d = -R; d <= R; d++) { const ii = i + d; if (ii >= 0 && ii < nx) { s += z[j * nx + ii]; c++; } } t[j * nx + i] = s / c; }
+    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { let s = 0, c = 0; for (let d = -R; d <= R; d++) { const jj = j + d; if (jj >= 0 && jj < ny) { s += t[jj * nx + i]; c++; } } z[j * nx + i] = s / c; } }
+  return gridGrad({ x0, y0, nx, ny, cs, z, hd: false }); }
+const gvGrid = h => (GHD && GHD.by.get(h.green)) || h._dg || (h._dg = demGrid(h));
+function gridAt(G, a, x, y) { const fx = (x - G.x0) / G.cs, fy = (y - G.y0) / G.cs; if (fx < 0 || fy < 0 || fx > G.nx - 1 || fy > G.ny - 1) return NaN;
+  const i0 = Math.min(G.nx - 2, fx | 0), j0 = Math.min(G.ny - 2, fy | 0), u = fx - i0, v = fy - j0, n = G.nx, k = j0 * n + i0;
+  return (a[k] * (1 - u) + a[k + 1] * u) * (1 - v) + (a[k + n] * (1 - u) + a[k + n + 1] * u) * v; }
+/* green tilt from the Green View grid: mean gradient over every grid sample inside the green (same shape as greenSlope) */
+function gvSlope(h) { const G = gvGrid(h); if (h._gvs && h._gvs.G === G) return h._gvs.v; let n = 0, gx = 0, gy = 0, mx = 0, my = 0;
+  for (let j = 0; j < G.ny; j++) for (let i = 0; i < G.nx; i++) { const x = G.x0 + i * G.cs, y = G.y0 + j * G.cs; if (!inPoly(x, y, h.gr)) continue; const k = j * G.nx + i; gx += G.gx[k]; gy += G.gy[k]; mx += x; my += y; n++; }
+  let v = null; if (n >= 24) { gx /= n; gy /= n; const g = hyp(gx, gy); v = { gx, gy, pct: g * 100, fall: g > 1e-6 ? [-gx / g, -gy / g] : [0, 1], c: [mx / n, my / n], n, hd: G.hd }; }
+  h._gvs = { G, v }; return v; }
 const GREEN_T = 1.2; // % grade at which the caddie changes its landing advice
 /* effective distance to the nearest hazard: real distance / avoidance weight, so a deep or steep-lipped greenside bunker "feels" closer than a shallow trap */
 const distToHaz = (h, x, y) => { let m = 1e9; for (const z of hazAll(h)) { const w = z.kind === 'water' ? 1 : (z.w || 1); for (const p of z.f.dens) m = Math.min(m, hyp(p[0] - x, p[1] - y) / w); } return m; };
@@ -350,9 +394,9 @@ const bunkerAt = (h, x, y) => { const it = intelFor(h); for (const b of it.bunke
 const lidarAt = (h, x, y) => { const it = intelFor(h); for (const d of it.lid) if (inPoly(x, y, d.rings)) return d; return null; };
 const edgeDist = (h, x, y) => { const r = h.gr[0]; let m = 1e9; for (let i = 0; i < r.length - 1; i++) m = Math.min(m, segDist(x, y, r[i], r[i + 1])[0]); return m; };
 /* Best place to land, relative to the approach vector ball -> green centre.  Cached per hole + approach angle (3 degree buckets). */
-function greenAdvice(h, B) { const g = h.slope; if (!g) return null;
+function greenAdvice(h, B, gHD) { const g = gHD || h.slope; if (!g) return null; const CK = gHD ? '_advHD' : '_adv';   // v47: Green View passes the 0.5 m HD tilt; the caddie maths keep the dem.bin one
   let dx = h.gc[0] - B[0], dy = h.gc[1] - B[1], L = hyp(dx, dy); if (L < 12) { const p = atS(h.line, h.cum, Math.max(0, h.len - 45)); dx = h.gc[0] - p[0]; dy = h.gc[1] - p[1]; L = hyp(dx, dy) || 1; }
-  const d = [dx / L, dy / L], r = [d[1], -d[0]], key = Math.round(Math.atan2(d[0], d[1]) * 60 / Math.PI); if (h._adv && h._adv.key === key) return h._adv.v;
+  const d = [dx / L, dy / L], r = [d[1], -d[0]], key = Math.round(Math.atan2(d[0], d[1]) * 60 / Math.PI); if (h[CK] && h[CK].key === key && h[CK].g === g) return h[CK].v;
   const a = g.fall[0] * d[0] + g.fall[1] * d[1], l = g.fall[0] * r[0] + g.fall[1] * r[1];   // a>0 falls away from player (front-to-back); l>0 falls to the right
   const along = g.pct * a, lat = g.pct * l, aA = Math.abs(along), aL = Math.abs(lat), steep = g.pct >= GREEN_T;
   const useA = steep && (aA >= GREEN_T || aA >= aL), useL = steep && (aL >= GREEN_T || aL > aA);
@@ -374,7 +418,7 @@ function greenAdvice(h, B) { const g = h.slope; if (!g) return null;
   else if (away) { const ro = Math.round(1 + aA * 1.5); text = 'Slopes away (' + gr1(aA) + ') · land ' + pos + (side ? '' : ' edge') + ', will run out ~' + ro + ' m' + (useL ? ' (' + gr1(aL) + ' ' + latLab + ')' : '') + (hazSide ? ' · hazard ' + hazSide : ''); hint = 'Slopes away · land ' + pos; }
   else { text = 'Land ' + side + ' (low side) · uphill putt into the break (' + gr1(aL) + ' ' + latLab + ')' + (hazSide ? ' · hazard ' + hazSide + ', stay central' : ''); hint = 'Land ' + (hazSide ? 'centre' : side) + ' · uphill putt'; }
   if (useL && hazSide && !useA) text = 'Land centre · ' + hazSide + ' side has a hazard (' + gr1(aL) + ' ' + latLab + ')';
-  const v = { pct: g.pct, along, lat, steep, text, hint, P: pt, fall: g.fall, away, toward, side, hazSide, r: 3 }; h._adv = { key, v }; return v; }
+  const v = { pct: g.pct, along, lat, steep, text, hint, P: pt, fall: g.fall, away, toward, side, hazSide, r: 3 }; h[CK] = { key, g, v }; return v; }
 /* ---------- v13: ball flight (launch / apex / descent by club) ---------- */
 /* [name test, launch angle deg, lift coefficient]: a point-mass flight (drag + lift) is solved for the speed that gives the requested carry, so apex and descent come out realistic per club */
 const FLIGHT = [[/^driver/i, 12.5, .17], [/wood|^[2-7]w$/i, 14, .21], [/hybrid|rescue/i, 15.5, .23], [/^[2-5] ?(iron|i)$/i, 17.5, .26], [/^[67] ?(iron|i)$/i, 21, .29], [/^[89] ?(iron|i)$/i, 27, .33], [/^(pw|pitch)/i, 31, .34]];
@@ -712,6 +756,29 @@ function corridorMask(bw, bh, RS) { // feathered alpha (1 inside the hole corrid
   g.clearRect(0, 0, mw, mh); g.putImageData(id, 0, 0);
   const out = document.createElement('canvas'); out.width = bw; out.height = bh; const go = out.getContext('2d'); go.imageSmoothingEnabled = true; go.imageSmoothingQuality = 'high'; go.drawImage(m, 0, 0, bw, bh); return out; }
 const CORR = { line: 36, poly: 40, feather: 16, dim: 0.46 };
+/* v47: ONE aerial zoom per course, composited into a single offscreen course canvas (mercator-aligned tile mosaic).
+   Every render (settled, gesture, preload) draws from this one canvas, so the whole course has one seamless colour grade and no lower-zoom
+   parent tiles of a different grade ever pop in. Zoom: z18, stepping down to z17/z16 only when the course mosaic would exceed ~4096 px a side. */
+const MOS = { id: '', z: 0, tx0: 0, ty0: 0, tx1: -1, ty1: -1, cv: null, blur: null, n: 0, painted: new Set(), list: [] };
+function mosPlan() { const b = courseBoundsM(PRE_MARGIN); if (!b) return null;
+  for (const z of [18, 17, 16, 15]) { const ts = tilesInBounds(b, z); if (!ts.length) continue; const xs = ts.map(t => t[1]), ys = ts.map(t => t[2]);
+    const tx0 = Math.min(...xs), tx1 = Math.max(...xs), ty0 = Math.min(...ys), ty1 = Math.max(...ys);
+    if ((tx1 - tx0 + 1) * 256 <= 4096 && (ty1 - ty0 + 1) * 256 <= 4096) return { z, ts, tx0, tx1, ty0, ty1 };
+    if (z === 15) return { z, ts, tx0, tx1, ty0, ty1 }; } return null; }
+function mosEnsure() { if (MOS.id === CID && MOS.cv) return MOS; const p = mosPlan(); if (!p) return null;
+  MOS.id = CID; MOS.z = p.z; MOS.tx0 = p.tx0; MOS.tx1 = p.tx1; MOS.ty0 = p.ty0; MOS.ty1 = p.ty1; MOS.list = p.ts; MOS.painted = new Set(); MOS.n = 0; MOS.blur = null;
+  MOS.cv = document.createElement('canvas'); MOS.cv.width = (p.tx1 - p.tx0 + 1) * 256; MOS.cv.height = (p.ty1 - p.ty0 + 1) * 256; return MOS; }
+function mosPaint() { const M = mosEnsure(); if (!M) return 0; let added = 0; const g = M.cv.getContext('2d');
+  for (const [z, x, y] of M.list) { const k = z + '/' + x + '/' + y; if (M.painted.has(k)) continue; const t = getTile(z, x, y); if (t.ok) { g.drawImage(t.img, (x - M.tx0) * 256, (y - M.ty0) * 256, 256, 256); M.painted.add(k); added++; } }
+  if (added) { M.n += added; M.blur = null; } return M.n; }
+/* affine mosaic-pixel -> canvas-pixel mapping, from the three mosaic corners through the same projection drawTiles uses */
+function mosXform(RS, off) { const M = MOS, oX = off ? off[0] : 0, oY = off ? off[1] : 0, z = M.z;
+  const P = ll => { const q = ll2xy(ll[0], ll[1]), s = xy2s(q[0], q[1]); return [(s[0] + oX) * RS, (s[1] + oY) * RS]; };
+  const a = P(tileLL(z, M.tx0, M.ty0)), b = P(tileLL(z, M.tx1 + 1, M.ty0)), c = P(tileLL(z, M.tx0, M.ty1 + 1)), w = M.cv.width, h = M.cv.height;
+  return [(b[0] - a[0]) / w, (b[1] - a[1]) / w, (c[0] - a[0]) / h, (c[1] - a[1]) / h, a[0], a[1]]; }
+function mosDraw(gs, RS, off, blurred) { const M = MOS; if (!M.cv || !M.n) return false; let src = M.cv;
+  if (blurred) { if (!M.blur) { M.blur = document.createElement('canvas'); M.blur.width = M.cv.width; M.blur.height = M.cv.height; blurCanvas(M.cv, M.blur, 8); } src = M.blur; }
+  gs.imageSmoothingEnabled = true; gs.imageSmoothingQuality = 'high'; gs.setTransform(...mosXform(RS, off)); gs.drawImage(src, 0, 0); gs.setTransform(1, 0, 0, 1, 0, 0); return true; }
 function drawTiles(gs, need, z, RS, off) {
   const oX = off ? off[0] : 0, oY = off ? off[1] : 0, P = ll => { const q = ll2xy(ll[0], ll[1]), s = xy2s(q[0], q[1]); return [(s[0] + oX) * RS, (s[1] + oY) * RS]; };
   const put = (tz, tx, ty, img) => { const a = P(tileLL(tz, tx, ty)), b = P(tileLL(tz, tx + 1, ty)), c = P(tileLL(tz, tx, ty + 1));
@@ -728,20 +795,16 @@ function renderBg() {
   if (!drag && (vkey !== st.shadeKey || !shade)) { renderShade(); st.shadeKey = vkey; st.maskKey = ''; }
   // needed aerial tiles + 1-tile preload ring around the viewport so dragging never hits black edges
   const cs = [[0, 0], [W, 0], [0, H], [W, H]].map(([x, y]) => { const [px, py] = s2xy(x, y), [la, lo] = xy2ll(px, py); return mercXY(la, lo); });
-  const mpp = 1 / (view.sc * RS), z = Math.max(16, Math.min(19, Math.ceil(Math.log2(156543.03 * Math.cos(LAT0 * Math.PI / 180) / mpp)))), n = Math.pow(2, z);
-  const tx0 = Math.floor(Math.min(...cs.map(c => c[0])) * n) - 1, tx1 = Math.floor(Math.max(...cs.map(c => c[0])) * n) + 1;
-  const ty0 = Math.floor(Math.min(...cs.map(c => c[1])) * n) - 1, ty1 = Math.floor(Math.max(...cs.map(c => c[1])) * n) + 1;
-  const need = []; for (let x = tx0; x <= tx1; x++) for (let y = ty0; y <= ty1; y++) need.push([x, y, getTile(z, x, y)]);
-  const nOk = need.filter(t => t[2].ok).length, key = vkey + '|' + z + '|' + nOk + (drag ? '|d' : '|s'); if (key === st.bgKey && bg) return; st.bgKey = key;
+  const M = mosEnsure(), z = M ? M.z : 18, nOk = mosPaint(), key = vkey + '|' + z + '|' + nOk + (drag ? '|d' : '|s'); if (key === st.bgKey && bg) return; st.bgKey = key;
   if (!bg) bg = document.createElement('canvas'); if (bg.width !== bw || bg.height !== bh) { bg.width = bw; bg.height = bh; }
   const g = bg.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0);
-  if (drag) { g.fillStyle = '#18241b'; g.fillRect(0, 0, bw, bh); if (nOk) { st.aerial = true; st.tileZ = z; drawTiles(g, need, z, RS); } else if (shade) g.drawImage(shade, 0, 0); return; }
+  if (drag) { g.fillStyle = '#18241b'; g.fillRect(0, 0, bw, bh); if (nOk) { st.aerial = true; st.tileZ = z; mosDraw(g, RS); } else if (shade) g.drawImage(shade, 0, 0); return; }
   g.drawImage(shade, 0, 0);
   if (!nOk) { st.aerial = false; st.maskCv = null; return; } st.aerial = true; st.tileZ = z;
   const sharp = document.createElement('canvas'); sharp.width = bw; sharp.height = bh; const gs = sharp.getContext('2d'); gs.drawImage(shade, 0, 0);
-  drawTiles(gs, need, z, RS);
-  // blurred + dimmed copy, revealed only outside the feathered hole corridor
-  const far = document.createElement('canvas'); far.width = bw; far.height = bh; blurCanvas(sharp, far, 8);
+  mosDraw(gs, RS);
+  // blurred + dimmed copy, revealed only outside the feathered hole corridor (v47: blurred once per mosaic, not per frame)
+  const far = document.createElement('canvas'); far.width = bw; far.height = bh; const gfar = far.getContext('2d'); gfar.drawImage(shade, 0, 0); mosDraw(gfar, RS, null, true);
   const gf = far.getContext('2d'); gf.fillStyle = 'rgba(8,12,16,' + CORR.dim + ')'; gf.fillRect(0, 0, bw, bh);
   const gr = gf.createRadialGradient(bw / 2, bh / 2, Math.min(bw, bh) * 0.35, bw / 2, bh / 2, Math.hypot(bw, bh) * 0.6); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,.35)'); gf.fillStyle = gr; gf.fillRect(0, 0, bw, bh);
   const mk = corridorMask(bw, bh, RS); st.maskCv = mk; gf.globalCompositeOperation = 'destination-out'; gf.drawImage(mk, 0, 0); gf.globalCompositeOperation = 'source-over';
@@ -752,27 +815,100 @@ function chaikin(r, it = 2) { let p = r.length > 1 && r[0][0] === r[r.length - 1
 const smoothRings = f => f._sm || (f._sm = f.rings.map(r => chaikin(r)));
 function polyPath(c, rings) { c.beginPath(); for (const r of rings) { r.forEach((p, i) => { const [x, y] = xy2s(p[0], p[1]); i ? c.lineTo(x, y) : c.moveTo(x, y); }); c.closePath(); } }
 function label(c, txt, x, y, o = {}) { c.font = (o.w || '800') + ' ' + (o.sz || 13) + 'px -apple-system,BlinkMacSystemFont,"SF Pro Text",Helvetica,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
-  const w = c.measureText(txt).width + 10; c.save(); c.fillStyle = o.bg || 'rgba(15,20,25,.82)'; c.beginPath(); c.roundRect ? c.roundRect(x - w / 2, y - 10, w, 20, 10) : c.rect(x - w / 2, y - 10, w, 20); c.fill(); c.lineWidth = 1; c.strokeStyle = 'rgba(255,255,255,.14)'; c.stroke(); c.restore();
-  c.fillStyle = o.fg || '#f8fafc'; c.fillText(txt, x, y + 1); }
-function drawGreenView(h) { const c = st.calc, gs = h.slope, adv = c.gadv || greenAdvice(h, c.B), F = C.features; const BRK = draw.BRK, arrowAt = draw.arrowAt;
-  const [x0, x1, y0, y1] = bboxOf(h.gr[0]), step = 3.75; let n = 0, mx = 0;
-  for (let x = x0 + step / 2; x < x1; x += step) for (let y = y0 + step / 2; y < y1; y += step) { if (!inPoly(x, y, h.gr) || edgeDist(h, x, y) < 0.9) continue;
-    const q = localFall(x, y), [sx, sy] = xy2s(x, y), a0 = xy2s(x, y), b0 = xy2s(x + q.fall[0], y + q.fall[1]), l0 = hyp(b0[0] - a0[0], b0[1] - a0[1]) || 1, k = Math.min(1, q.pct / 3);
-    if (q.pct < 0.25) { ctx.beginPath(); ctx.arc(sx, sy, 2, 0, 7); ctx.fillStyle = 'rgba(230,244,255,.7)'; ctx.fill(); continue; }
-    arrowAt(sx, sy, (b0[0] - a0[0]) / l0, (b0[1] - a0[1]) / l0, Math.min(step * view.sc * 0.62, 14 + 14 * k), 1.8 + 1.4 * k, BRK(q.pct), .95); n++; mx = Math.max(mx, q.pct); }
-  st.arrows = n;
-  if (adv) { const [rx, ry] = xy2s(adv.P[0], adv.P[1]), rr = adv.r * view.sc; ctx.save(); const gr = ctx.createRadialGradient(rx, ry, rr * .2, rx, ry, rr * 1.8); gr.addColorStop(0, 'rgba(234,179,8,.34)'); gr.addColorStop(.6, 'rgba(234,179,8,.16)'); gr.addColorStop(1, 'rgba(234,179,8,0)');
-    ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(rx, ry, rr * 1.8, 0, 7); ctx.fill(); ctx.shadowColor = '#eab308'; ctx.shadowBlur = 14; ctx.lineWidth = 3.5; ctx.strokeStyle = '#facc15'; ctx.beginPath(); ctx.arc(rx, ry, rr, 0, 7); ctx.stroke(); ctx.shadowBlur = 0;
-    ctx.lineWidth = 1.5; ctx.strokeStyle = '#fff'; ctx.beginPath(); ctx.arc(rx, ry, rr * .12 + 2, 0, 7); ctx.stroke(); ctx.restore(); }
-  const pinG = st.target && inPoly(st.target.x, st.target.y, h.gr) ? [st.target.x, st.target.y] : h.gc, [px, py] = xy2s(pinG[0], pinG[1]); st.gvPin = [px, py];   // v14b: a pin tapped on the green is drawn where it was tapped
-  ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px, py - 24); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke(); ctx.beginPath(); ctx.moveTo(px, py - 24); ctx.lineTo(px + 14, py - 19); ctx.lineTo(px, py - 14); ctx.fillStyle = '#ff3b30'; ctx.fill(); ctx.beginPath(); ctx.arc(px, py, 3, 0, 7); ctx.fillStyle = '#000'; ctx.fill();
-  const sbm = view.sc * 10 > 150 ? 5 : 10, gcH = ($('gcall') && $('gcall').offsetHeight) || 70; ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.fillRect(14, H - gcH - 14, sbm * view.sc, 2); ctx.font = '600 11px -apple-system,BlinkMacSystemFont,Helvetica,sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.fillText(sbm + ' m', 14, H - gcH - 20);
-  if (n) { const it_ = [['#e6f4ff', 'Gentle <1.5%'], ['#ffc23d', 'Moderate 1.5–3%'], ['#ff6b57', 'Steep >3%']], lx = 12, ly = 62; ctx.save(); ctx.font = '700 11px -apple-system,BlinkMacSystemFont,Helvetica,sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';   // v15: slope legend (arrows point downhill)
-    const ws = it_.map(i => ctx.measureText(i[1]).width + 18), hdr = 'Arrows point downhill', hw = ctx.measureText(hdr).width, bw_ = Math.max(hw, ...ws) + 20, bh_ = 20 + it_.length * 17;
-    ctx.fillStyle = 'rgba(15,20,25,.78)'; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(lx, ly, bw_, bh_, 10) : ctx.rect(lx, ly, bw_, bh_); ctx.fill();
-    ctx.fillStyle = 'rgba(248,250,252,.7)'; ctx.fillText(hdr, lx + 10, ly + 13); it_.forEach((i, j) => { const y = ly + 30 + j * 17; ctx.fillStyle = i[0]; ctx.beginPath(); ctx.arc(lx + 14, y, 4, 0, 7); ctx.fill(); ctx.fillStyle = '#f8fafc'; ctx.fillText(i[1], lx + 24, y + .5); }); ctx.restore(); }
+  const w = c.measureText(txt).width + 10; c.save(); c.shadowColor = 'rgba(0,0,0,.55)'; c.shadowBlur = 5; c.shadowOffsetY = 1; c.fillStyle = o.bg || 'rgba(12,17,22,.88)'; c.beginPath(); c.roundRect ? c.roundRect(x - w / 2, y - 10, w, 20, 10) : c.rect(x - w / 2, y - 10, w, 20); c.fill(); c.lineWidth = 1; c.strokeStyle = 'rgba(255,255,255,.14)'; c.stroke(); c.restore();
+  c.fillStyle = o.fg || '#f8fafc'; c.fillText(txt, x, y + 1); return [x - w / 2, y - 10, x + w / 2, y + 10]; }
+/* ---------- v47 Green View: Tour greens-book read on the crisp overlay ----------
+   slope-intensity tint (grid-space canvas, bilinear-scaled, clipped to the putting surface) + 10 cm hairline contours (marching squares) +
+   a course-metre aligned grid of thin downhill chevrons (› gentle / ›› moderate / ››› steep) kept clear of the pin, landing ring and every UI badge. */
+const GV_BANDS = [[1.5, [52, 211, 153], .22], [3, [255, 200, 50], .27], [1e9, [255, 72, 104], .30]];
+function gvTint(G) { if (G._tint) return G._tint; const { nx, ny } = G, cv_ = document.createElement('canvas'); cv_.width = nx; cv_.height = ny; const g = cv_.getContext('2d'), im = g.createImageData(nx, ny), d = im.data;
+  const col = p => { // smooth 0.3 %-wide blends at the 1.5 / 3 % breaks so band edges read as soft gradients, not steps
+    const t1 = Math.max(0, Math.min(1, (p - 1.3) / .4)), t2 = Math.max(0, Math.min(1, (p - 2.8) / .4)), A = GV_BANDS[0], B = GV_BANDS[1], C_ = GV_BANDS[2];
+    const mix = (a, b, t) => a + (b - a) * t, c = [0, 1, 2].map(k => mix(mix(A[1][k], B[1][k], t1), C_[1][k], t2)); return [c[0], c[1], c[2], mix(mix(A[2], B[2], t1), C_[2], t2)]; };
+  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const k = j * nx + i, o = ((ny - 1 - j) * nx + i) * 4, c = col(hyp(G.sx[k], G.sy[k]) * 100);   // image row 0 = north
+    d[o] = c[0]; d[o + 1] = c[1]; d[o + 2] = c[2]; d[o + 3] = Math.round(c[3] * 255); }
+  g.putImageData(im, 0, 0); return G._tint = cv_; }
+function gvContours(G, step = 0.1) { if (G._ct) return G._ct; const { nx, ny, x0, y0, cs } = G, minor = [], major = [], z = new Float32Array(G.z), t = new Float32Array(z.length);
+  for (let p = 0; p < 3; p++) { for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const k = j * nx + i; t[k] = (z[i ? k - 1 : k] + z[k] + z[i < nx - 1 ? k + 1 : k]) / 3; }   // 3 x 3-cell box passes (sigma ~0.35 m): de-stairs the 1 cm quantisation
+    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const k = j * nx + i; z[k] = (t[j ? k - nx : k] + t[k] + t[j < ny - 1 ? k + nx : k]) / 3; } }
+  for (let j = 0; j < ny - 1; j++) for (let i = 0; i < nx - 1; i++) { const k = j * nx + i, a = z[k], b = z[k + 1], c = z[k + nx + 1], d = z[k + nx];   // corners: a=SW b=SE c=NE d=NW
+    const lo = Math.min(a, b, c, d), hi = Math.max(a, b, c, d); for (let q = Math.ceil(lo / step - 1e-3); q * step < hi; q++) { const L = q * step + 1e-4;   // integer level index + epsilon: every cell sees the identical level, so lines never break
+      const px = [], e = (z1, z2, p1, p2) => { if ((z1 < L) !== (z2 < L)) { const t = (L - z1) / (z2 - z1); px.push([p1[0] + (p2[0] - p1[0]) * t, p1[1] + (p2[1] - p1[1]) * t]); } };
+      const X = x0 + i * cs, Y = y0 + j * cs, SW = [X, Y], SE = [X + cs, Y], NE = [X + cs, Y + cs], NW = [X, Y + cs];
+      e(a, b, SW, SE); e(b, c, SE, NE); e(c, d, NE, NW); e(d, a, NW, SW); if (px.length < 2) continue;
+      const out = Math.abs(q % 5) === 0 ? major : minor;
+      if (px.length === 2) out.push(px[0][0], px[0][1], px[1][0], px[1][1]);
+      else { const m = (a + b + c + d) / 4; if ((m < L) === (a < L)) out.push(px[0][0], px[0][1], px[3][0], px[3][1], px[1][0], px[1][1], px[2][0], px[2][1]); else out.push(px[0][0], px[0][1], px[1][0], px[1][1], px[2][0], px[2][1], px[3][0], px[3][1]); } } }   // saddle: centre value decides the pairing
+  return G._ct = { minor: new Float32Array(minor), major: new Float32Array(major) }; }
+function gvAffine() { const o = xy2s(0, 0), ex = xy2s(1, 0), ey = xy2s(0, 1); return [ex[0] - o[0], ex[1] - o[1], ey[0] - o[0], ey[1] - o[1], o[0], o[1]]; }   // world metres -> CSS px
+function gvSurface(h, G) {   // tint + contours, cached as one device-pixel layer per hole / view / data source
+  const A = gvAffine(), key = [CID, h.ref, G.hd ? 'hd' : 'dem', W, H, DPR].concat(A.map(v => v.toFixed(2))).join('|'), sc = draw._gvs || (draw._gvs = { cv: document.createElement('canvas'), key: '' });
+  if (sc.key !== key) { const cw = Math.round(W * DPR), ch = Math.round(H * DPR); if (sc.cv.width !== cw || sc.cv.height !== ch) { sc.cv.width = cw; sc.cv.height = ch; }
+    const g = sc.cv.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cw, ch); g.setTransform(DPR, 0, 0, DPR, 0, 0); g.save(); polyPath(g, h.gr); g.clip('evenodd');
+    const T = gvTint(G), cs = G.cs, wx0 = G.x0 - cs / 2, wy1 = G.y0 + (G.ny - .5) * cs;   // image (0,0) = NW corner of the grid
+    g.setTransform(DPR * A[0] * cs, DPR * A[1] * cs, -DPR * A[2] * cs, -DPR * A[3] * cs, DPR * (A[4] + A[0] * wx0 + A[2] * wy1), DPR * (A[5] + A[1] * wx0 + A[3] * wy1));
+    g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(T, 0, 0);
+    const ct = gvContours(G), seg = (arr, col, lw) => { g.setTransform(DPR * A[0], DPR * A[1], DPR * A[2], DPR * A[3], DPR * A[4], DPR * A[5]); g.beginPath();
+      for (let k = 0; k < arr.length; k += 4) { g.moveTo(arr[k], arr[k + 1]); g.lineTo(arr[k + 2], arr[k + 3]); } g.setTransform(DPR, 0, 0, DPR, 0, 0); g.strokeStyle = col; g.lineWidth = lw; g.stroke(); };
+    g.lineCap = 'round'; g.lineJoin = 'round'; seg(ct.minor, 'rgba(255,255,255,.42)', .8); seg(ct.major, 'rgba(255,255,255,.62)', 1);
+    g.restore(); sc.key = key; }
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(sc.cv, 0, 0); ctx.restore(); }
+function drawGreenView(h) { const c = st.calc, G = gvGrid(h), gs = gvSlope(h) || h.slope, adv = gs ? greenAdvice(h, c.B, gs) : c.gadv, sc = view.sc;
   const near = intelFor(h).bunkers.filter(b => b.bi.ok && b.bi.depth >= 0.3 && distToHaz({ haz: [{ kind: 'bunker', f: b.f }] }, h.gc[0], h.gc[1]) < 30).sort((a, b) => b.bi.depth - a.bi.depth)[0];
-  const el = $('gtext'); if (el) el.textContent = (adv ? adv.text : 'No slope data for this green') + (near ? ' · ' + bunkerTxt(near.bi, 'Greenside bunker') : '') + (() => { const t = gfText(greenFeatures(h, c.B), true); return t ? ' · ' + t : ''; })(); }
+  const el = $('gtext'), txt = (adv ? adv.text : 'No slope data for this green') + (near ? ' · ' + bunkerTxt(near.bi, 'Greenside bunker') : '') + (() => { const t = gfText(greenFeatures(h, c.B), true); return t ? ' · ' + t : ''; })();
+  if (el && el.textContent !== txt) el.textContent = txt; const hint = $('gvhint'); if (hint && hint.textContent[0] !== '›') hint.textContent = '› points downhill · Swipe up to return to the hole';
+  gvSurface(h, G);
+  // layout: everything that must stay clear of chevrons, in CSS px
+  const mw = $('mapwrap').getBoundingClientRect(), gcl = $('gcall'), gTop = gcl && gcl.offsetHeight ? gcl.getBoundingClientRect().top - mw.top : H - 78, boxes = ovRects().filter(r => r[4] !== 'gcall').map(r => r.slice(0, 4)).concat(st.gvPills || []);
+  const pinG = st.target && inPoly(st.target.x, st.target.y, h.gr) ? [st.target.x, st.target.y] : h.gc, [px, py] = xy2s(pinG[0], pinG[1]); st.gvPin = [px, py];   // v14b: a pin tapped on the green is drawn where it was tapped
+  const circles = [[px, py, 20]]; boxes.push([px - 8, py - 30, px + 22, py + 4]);
+  let ring = null; if (adv) { const [rx, ry] = xy2s(adv.P[0], adv.P[1]), rr = adv.r * sc; ring = [rx, ry, rr]; circles.push([rx, ry, rr * 1.45 + 8]); }
+  const sbm = sc * 10 > 150 ? 5 : 10; let sbY = gTop - 14; while (sbY > gTop - 120 && (st.gvPills || []).some(r => rHit(r, [8, sbY - 18, 22 + sbm * sc, sbY + 8], 3))) sbY -= 8;   // lift the scale bar clear of a bunker depth pill
+  boxes.push([8, sbY - 18, 22 + sbm * sc, sbY + 8]);
+  // legend pill: top-left unless the green is there; then top-right under the credit, then lower left, then bottom-left above the scale bar
+  const HDon = !!G.hd, items = [['<1.5', 0], ['1.5–3', 1], ['>3%', 2]]; ctx.save(); ctx.font = '600 11px -apple-system,BlinkMacSystemFont,"SF Pro Text",Helvetica,sans-serif';
+  const iw = items.map(i => ctx.measureText(i[0]).width), hdW = HDon ? ctx.measureText('0.5 m HD').width + 14 : 0, pw = 11 + iw.reduce((s, w) => s + w + 10, 0) + 2 * 9 + (HDon ? 8 + hdW + 4 : 11), ph = 24;
+  const sRing = h.gr.map(r => r.map(p => xy2s(p[0], p[1]))), inGreen = (x, y) => { let k = false; for (const r of sRing) if (inRing(x, y, r)) k = !k; return k; };
+  const credit = ovRects().find(r => r[4] === 'mapcredit'), cB = credit ? credit[3] : 30;
+  const cands = [[10, 10], [10, cB + 8], [W - pw - 10, cB + 8], [10, sbY - 28 - ph]], cost = ([x, y]) => { let n = 0; for (let a = 0; a <= 6; a++) for (let b = 0; b <= 2; b++) if (inGreen(x - 6 + (pw + 12) * a / 6, y - 6 + (ph + 12) * b / 2)) n++;
+      if (boxes.concat([[W - 160, 30, W, 84]]).some(r => rHit(r, [x, y, x + pw, y + ph], 4)) || circles.some(q => cHit([q[0], q[1], q[2]], [x, y, x + pw, y + ph]))) n += 50; return n; };
+  let lp = cands[0], lc = 1e9; for (const p of cands) { const k = cost(p); if (k < lc) { lc = k; lp = p; } if (!k) break; } boxes.push([lp[0], lp[1], lp[0] + pw, lp[1] + ph]);
+  ctx.restore();
+  // chevron grid, aligned to course metres so it does not swim while panning
+  const step = [1.5, 2, 2.5, 3, 4, 5, 6, 8, 10].find(s => s * sc >= 38) || 10, [bx0, bx1, by0, by1] = bboxOf(h.gr[0]), lim = Math.max(0.8, 9 / sc), chev = new Path2D(), dots = new Path2D();
+  let n = 0; const clear = (x, y, r) => x > r && x < W - r && y > r && y < gTop - r && !circles.some(q => hyp(x - q[0], y - q[1]) < q[2] + r) && !boxes.some(b => x > b[0] - r && x < b[2] + r && y > b[1] - r && y < b[3] + r);
+  const A = gvAffine();
+  for (let x = Math.ceil(bx0 / step) * step; x <= bx1; x += step) for (let y = Math.ceil(by0 / step) * step; y <= by1; y += step) { if (!inPoly(x, y, h.gr) || edgeDist(h, x, y) < lim) continue;
+    const sx = A[0] * x + A[2] * y + A[4], sy = A[1] * x + A[3] * y + A[5]; if (!clear(sx, sy, 9)) continue;
+    const gx = gridAt(G, G.sx, x, y), gy = gridAt(G, G.sy, x, y); if (!isFinite(gx)) continue; const pct = hyp(gx, gy) * 100;
+    if (pct < 0.25) { dots.moveTo(sx + 1.1, sy); dots.arc(sx, sy, 1.1, 0, 7); continue; }
+    let fx = -(A[0] * gx + A[2] * gy), fy = -(A[1] * gx + A[3] * gy); const l = hyp(fx, fy) || 1; fx /= l; fy /= l; const nx_ = -fy, ny_ = fx;
+    const m = pct < 1.5 ? 1 : pct < 3 ? 2 : 3, L = 5.6, ca = .62, sa = .78, gap = 3.8;   // arms 5.6 px at ~52 deg from the fall line
+    for (let k = 0; k < m; k++) { const o = (k - (m - 1) / 2) * gap + 1.6, tx = sx + fx * o, ty = sy + fy * o;
+      chev.moveTo(tx - fx * L * ca + nx_ * L * sa, ty - fy * L * ca + ny_ * L * sa); chev.lineTo(tx, ty); chev.lineTo(tx - fx * L * ca - nx_ * L * sa, ty - fy * L * ca - ny_ * L * sa); }
+    n++; }
+  st.arrows = n; ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.shadowColor = 'rgba(0,0,0,.38)'; ctx.shadowBlur = 2.5; ctx.shadowOffsetY = .5;
+  ctx.strokeStyle = 'rgba(255,255,255,.94)'; ctx.lineWidth = 1.45; ctx.stroke(chev); ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.fill(dots); ctx.restore();
+  // recommended landing ring: one clean gold hairline ring with a soft halo
+  if (ring) { const [rx, ry, rr] = ring; ctx.save(); const gr = ctx.createRadialGradient(rx, ry, rr * .55, rx, ry, rr * 1.45); gr.addColorStop(0, 'rgba(250,204,21,.16)'); gr.addColorStop(.7, 'rgba(250,204,21,.07)'); gr.addColorStop(1, 'rgba(250,204,21,0)');
+    ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(rx, ry, rr * 1.45, 0, 7); ctx.fill(); ctx.shadowColor = 'rgba(250,204,21,.55)'; ctx.shadowBlur = 8; ctx.lineWidth = 2.25; ctx.strokeStyle = '#facc15'; ctx.beginPath(); ctx.arc(rx, ry, rr, 0, 7); ctx.stroke(); ctx.shadowBlur = 0;
+    ctx.lineWidth = 1.25; ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.beginPath(); ctx.arc(rx, ry, 2.5, 0, 7); ctx.stroke(); ctx.restore(); }
+  // flag
+  ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.35)'; ctx.shadowBlur = 3; ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px, py - 24); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.75; ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(px, py - 24); ctx.lineTo(px + 14, py - 19); ctx.lineTo(px, py - 14); ctx.closePath(); ctx.fillStyle = '#ff3b30'; ctx.fill(); ctx.shadowBlur = 0;
+  ctx.beginPath(); ctx.arc(px, py, 3, 0, 7); ctx.fillStyle = '#0b0f13'; ctx.fill(); ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.stroke(); ctx.restore();
+  // scale bar, just above the caddie card
+  ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 2; ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.fillRect(14, sbY, sbm * sc, 1.5); ctx.fillRect(14, sbY - 3, 1.5, 4.5); ctx.fillRect(14 + sbm * sc - 1.5, sbY - 3, 1.5, 4.5);
+  ctx.font = '600 11px -apple-system,BlinkMacSystemFont,"SF Pro Text",Helvetica,sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.fillText(sbm + ' m', 14, sbY - 6); ctx.restore();
+  // legend pill
+  { const [lx, ly] = lp; ctx.save(); ctx.font = '600 11px -apple-system,BlinkMacSystemFont,"SF Pro Text",Helvetica,sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = 'rgba(18,22,28,.62)'; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(lx, ly, pw, ph, ph / 2) : ctx.rect(lx, ly, pw, ph); ctx.fill(); ctx.lineWidth = .75; ctx.strokeStyle = 'rgba(255,255,255,.16)'; ctx.stroke();
+    let x = lx + 11; const cy = ly + ph / 2; items.forEach((it, k) => { const b = GV_BANDS[it[1]][1]; ctx.fillStyle = 'rgb(' + b.join(',') + ')'; ctx.beginPath(); ctx.arc(x + 3, cy, 3.5, 0, 7); ctx.fill();
+      ctx.fillStyle = 'rgba(248,250,252,.92)'; ctx.fillText(it[0], x + 10, cy + .5); x += iw[k] + 10 + 9; });
+    if (HDon) { const bx = lx + pw - hdW - 4, by = ly + 4; ctx.fillStyle = 'rgba(255,255,255,.14)'; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(bx, by, hdW, ph - 8, (ph - 8) / 2) : ctx.rect(bx, by, hdW, ph - 8); ctx.fill();
+      ctx.fillStyle = 'rgba(248,250,252,.95)'; ctx.font = '700 10px -apple-system,BlinkMacSystemFont,"SF Pro Text",Helvetica,sans-serif'; ctx.textAlign = 'center'; ctx.fillText('0.5 m HD', bx + hdW / 2, cy + .5); }
+    ctx.restore(); }
+  st.gvDbg = { hd: HDon, step, chev: n, legend: lp.map(Math.round), legendCost: lc, slope: gs ? +gs.pct.toFixed(2) : null }; }
 function treeBadge(x, y, h) { ctx.save(); ctx.font = '800 11px -apple-system,Helvetica,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; const t = h + 'm', w = ctx.measureText(t).width + 10;
   ctx.fillStyle = 'rgba(15,20,25,.84)'; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x - w / 2, y - 9, w, 18, 9) : ctx.rect(x - w / 2, y - 9, w, 18); ctx.fill(); ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(212,168,75,.8)'; ctx.stroke(); ctx.fillStyle = '#f8fafc'; ctx.fillText(t, x, y + .5); ctx.restore(); }
 /* Hole View only: soft canopy shading + dashed outlines for the LiDAR tree clusters along this hole, with compact height badges on the tallest / most relevant ones */
@@ -797,7 +933,7 @@ function draw() {
   try { drawVectors(h, c, F); } finally { ctx = baseCtx || ctx; } }
 function drawVectors(h, c, F) {
   const fill = (rings, col, stroke, lw) => { polyPath(ctx, rings); ctx.fillStyle = col; ctx.fill('evenodd'); if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw || 1; ctx.stroke(); } };
-  const AE = !!st.aerial, GV = !!st.greenView, own = featOwn(h), it = intelFor(h); st.depthPills = 0;
+  const AE = !!st.aerial, GV = !!st.greenView, own = featOwn(h), it = intelFor(h); st.depthPills = 0; st.gvPills = [];
   const onScr = (x, y) => x > 24 && x < W - 24 && y > 14 && y < H - 14;
   const drawFeat = mine => { const pick = f => GV || own(f) === mine;   // Green View: everything is close and relevant, draw it all crisp
     if (!AE) for (const i of h.n_fairway) if (pick(F.fairway[i])) fill(F.fairway[i].rings, 'rgba(120,230,100,.30)');
@@ -815,10 +951,10 @@ function drawVectors(h, c, F) {
           for (let k = 0; k < r.length; k++) { const p = r[k], q = r[(k + 1) % r.length], ex = q[0] - p[0], ey = q[1] - p[1], L = hyp(ex, ey) || 1, nx = sg * ey / L, ny = -sg * ex / L, mx = (p[0] + q[0]) / 2, my = (p[1] + q[1]) / 2, gl = hyp(gx - mx, gy - my) || 1;
             if (nx * (gx - mx) / gl + ny * (gy - my) / gl > .55) { const [x1, y1] = xy2s(p[0], p[1]), [x2, y2] = xy2s(q[0], q[1]); ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); } } } ctx.restore(); }
       // v14b: bunker depth pills only in Green View, or on Hole View when the golfer turns "Bunker depths" on (the depth always feeds the caddie maths)
-      if (mine && (GV || S.bunkerVis) && dep >= (GV ? 0.8 : 0.5)) { const cc = centroid(b.f.rings[0]), [bx, by] = xy2s(cc[0], cc[1]); if (onScr(bx, by)) { label(ctx, dep.toFixed(1) + 'm', bx, by, { sz: 10, bg: 'rgba(60,34,0,.6)', fg: '#ffeab0' }); st.depthPills++; } } }
+      if (mine && (GV || S.bunkerVis) && dep >= (GV ? 0.8 : 0.5)) { const cc = centroid(b.f.rings[0]), [bx, by] = xy2s(cc[0], cc[1]); if (onScr(bx, by)) { st.gvPills.push(label(ctx, dep.toFixed(1) + 'm', bx, by, { sz: 10, bg: 'rgba(60,34,0,.6)', fg: '#ffeab0' })); st.depthPills++; } } }
     if (mine && S.lidarBunkers && (GV || S.bunkerVis)) for (const d of it.lid) { const [tx_, ty_] = xy2s(d.c[0], d.c[1]); if (GV && !onScr(tx_, ty_)) continue;
       polyPath(ctx, d.rings); ctx.fillStyle = 'rgba(255,170,40,.07)'; ctx.fill(); ctx.setLineDash([5, 4]); ctx.strokeStyle = d.depth >= 0.6 ? 'rgba(255,176,40,.9)' : 'rgba(255,176,40,.55)'; ctx.lineWidth = 1.5; ctx.stroke(); ctx.setLineDash([]);   // shallow dips (<0.6 m) are drawn fainter: lower confidence
-      if (onScr(tx_, ty_)) { label(ctx, '~' + d.depth.toFixed(1) + 'm', tx_, ty_, { sz: 10, bg: 'rgba(60,34,0,.62)', fg: '#ffc766' }); st.depthPills++; } } };
+      if (onScr(tx_, ty_)) { st.gvPills.push(label(ctx, '~' + d.depth.toFixed(1) + 'm', tx_, ty_, { sz: 10, bg: 'rgba(60,34,0,.62)', fg: '#ffc766' })); st.depthPills++; } } };
   if (!GV) {   // neighbouring holes: render into a layer clipped by the hole spotlight, so their tees / greens / bunkers never sit crisp on top of the dimmed, blurred surroundings
     const oc = draw._oc || (draw._oc = document.createElement('canvas')); if (oc.width !== cv.width || oc.height !== cv.height) { oc.width = cv.width; oc.height = cv.height; }
     const og = oc.getContext('2d'), main = ctx; og.setTransform(1, 0, 0, 1, 0, 0); og.clearRect(0, 0, oc.width, oc.height); og.setTransform(DPR, 0, 0, DPR, 0, 0);
@@ -879,9 +1015,9 @@ function drawVectors(h, c, F) {
     if (S.aimBias && Math.abs(c.biasAim) >= 0.7) { const [bx0, by0] = xy2s(c.B[0], c.B[1]), [a2x, a2y] = xy2s(c.A2[0], c.A2[1]); ctx.save(); ctx.setLineDash([7, 6]); ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(190,235,255,.7)'; ctx.beginPath(); ctx.moveTo(bx0, by0); ctx.lineTo(a2x, a2y); ctx.stroke(); ctx.setLineDash([]); ctx.fillStyle = 'rgba(190,235,255,.85)'; ctx.beginPath(); ctx.arc(a2x, a2y, 3.5, 0, 7); ctx.fill(); ctx.restore(); } }
   // aim line (ball -> aim point) and flight to landing target
   const [bx, by] = xy2s(c.B[0], c.B[1]), [ax, ay] = xy2s(c.A[0], c.A[1]), [lx, ly] = xy2s(c.L[0], c.L[1]);
-  ctx.lineWidth = 4; ctx.strokeStyle = '#eab308'; ctx.shadowColor = '#000'; ctx.shadowBlur = 4; ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(ax, ay); ctx.stroke();
+  ctx.save(); ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(ax, ay); ctx.lineWidth = 6.5; ctx.strokeStyle = 'rgba(0,0,0,.65)'; ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur = 5; ctx.stroke(); ctx.shadowBlur = 0; ctx.lineWidth = 4; ctx.strokeStyle = '#eab308'; ctx.stroke(); ctx.restore();   // v47: dark halo so the aim line pops over sand
   const ang = Math.atan2(ay - by, ax - bx); ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(ax - 14 * Math.cos(ang - .45), ay - 14 * Math.sin(ang - .45)); ctx.lineTo(ax - 14 * Math.cos(ang + .45), ay - 14 * Math.sin(ang + .45)); ctx.fillStyle = '#eab308'; ctx.fill();
-  if (Math.hypot(ax - lx, ay - ly) > 4) { ctx.setLineDash([3, 5]); ctx.lineWidth = 3; ctx.strokeStyle = '#fff'; ctx.beginPath(); ctx.moveTo(ax, ay); ctx.quadraticCurveTo((ax + lx) / 2, (ay + ly) / 2, lx, ly); ctx.stroke(); ctx.setLineDash([]); }
+  if (Math.hypot(ax - lx, ay - ly) > 4) { ctx.save(); ctx.setLineDash([3, 5]); ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(ax, ay); ctx.quadraticCurveTo((ax + lx) / 2, (ay + ly) / 2, lx, ly); ctx.lineWidth = 5.5; ctx.strokeStyle = 'rgba(0,0,0,.65)'; ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = 4; ctx.stroke(); ctx.shadowBlur = 0; ctx.lineWidth = 3; ctx.strokeStyle = '#fff'; ctx.stroke(); ctx.restore(); }
   ctx.shadowBlur = 0;
   // distance along the shot (placed clear of the crosshair, HUD and notes)
   const dTxt = fmt(dU(c.dist)) + dUnit(), mdx = (bx + lx) / 2, mdy = (by + ly) / 2, dl = fitLabel(dTxt, 14, [[mdx + 30, mdy], [mdx - 30, mdy], [mdx + 30, mdy + 40], [mdx - 30, mdy - 40], [mdx + 30, mdy - 40], [mdx - 30, mdy + 40]], ov.map(r => r.slice(0, 4)).concat([[lx, ly, 26], [bx, by, 16]], (st.treePts || []).map(q => [q[0] - 24, q[1] - 11, q[0] + 24, q[1] + 11]), (st.arcPts || []).map(q => [q[0], q[1], 22])));
@@ -896,6 +1032,7 @@ function drawVectors(h, c, F) {
     const avoid = ov.map(r => r.slice(0, 4)).concat([[lx, ly, 25], [ax, ay, 9], [bx, by, 16]], dl ? [dl.r] : [], (st.treePts || []).map(q => [q[0] - 24, q[1] - 11, q[0] + 24, q[1] + 11]), (st.arcPts || []).map(q => [q[0], q[1], 22])), fl = fitLabel(at, 11, cand, avoid);
     if (fl) { label(ctx, at, fl.x, fl.y, { sz: 11, fg: '#eab308' }); st.aimLabel = { r: fl.r, cross: [lx, ly, 19] }; } }
   // target marker
+  ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur = 4; ctx.lineWidth = 5.5; ctx.strokeStyle = 'rgba(0,0,0,.6)'; ctx.beginPath(); ctx.arc(lx, ly, 12, 0, 7); ctx.stroke(); [[-19, 0, -9, 0], [9, 0, 19, 0], [0, -19, 0, -9], [0, 9, 0, 19]].forEach(([a, b, cc, d]) => { ctx.beginPath(); ctx.moveTo(lx + a, ly + b); ctx.lineTo(lx + cc, ly + d); ctx.stroke(); }); ctx.restore();   // v47 halo
   ctx.lineWidth = 3; ctx.strokeStyle = '#ff9f0a'; ctx.beginPath(); ctx.arc(lx, ly, 12, 0, 7); ctx.stroke(); ctx.beginPath(); ctx.arc(lx, ly, 3, 0, 7); ctx.fillStyle = '#ff9f0a'; ctx.fill();
   [[-19, 0, -9, 0], [9, 0, 19, 0], [0, -19, 0, -9], [0, 9, 0, 19]].forEach(([a, b, cc, d]) => { ctx.beginPath(); ctx.moveTo(lx + a, ly + b); ctx.lineTo(lx + cc, ly + d); ctx.stroke(); });
   st.cross = [lx, ly, 19];
@@ -903,13 +1040,13 @@ function drawVectors(h, c, F) {
   // logged shot trail
   const hr = R.holes[S.hole];
   if (hr) hr.shots.forEach((sh, i) => { const [x1, y1] = xy2s(sh.fx, sh.fy), [x2, y2] = xy2s(sh.tx, sh.ty), last = i === hr.shots.length - 1;
-    ctx.lineWidth = 3; ctx.strokeStyle = '#fff'; ctx.setLineDash(last ? [] : [8, 5]); ctx.shadowColor = '#000'; ctx.shadowBlur = 3; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.setLineDash([]); ctx.shadowBlur = 0;
+    ctx.save(); ctx.lineCap = 'round'; ctx.setLineDash(last ? [] : [8, 5]); ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.lineWidth = 5.5; ctx.strokeStyle = 'rgba(0,0,0,.65)'; ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = 4; ctx.stroke(); ctx.shadowBlur = 0; ctx.lineWidth = 3; ctx.strokeStyle = '#fff'; ctx.stroke(); ctx.restore(); ctx.setLineDash([]);
     label(ctx, fmt(dU(sh.m)) + dUnit(), (x1 + x2) / 2 - 24, (y1 + y2) / 2, { sz: 12, fg: '#fff' }); });
   if (hr) hr.shots.forEach((sh, i) => { const [x2, y2] = xy2s(sh.tx, sh.ty); ctx.beginPath(); ctx.arc(x2, y2, 10, 0, 7); ctx.fillStyle = '#e8412f'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#fff'; ctx.stroke();
     ctx.fillStyle = '#fff'; ctx.font = '800 12px -apple-system,BlinkMacSystemFont,Helvetica,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(String(i + 1), x2, y2 + 1); });
   // pending ball position (GPS / tapped) before it is marked
   if (st.cur && hyp(st.cur.x - st.ball.x, st.cur.y - st.ball.y) > 3) { const [cx, cy] = xy2s(st.cur.x, st.cur.y), gps = st.cur.src === 'gps';
-    ctx.setLineDash([4, 5]); ctx.lineWidth = 2.5; ctx.strokeStyle = '#6bd0ff'; ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(cx, cy); ctx.stroke(); ctx.setLineDash([]);
+    ctx.save(); ctx.setLineDash([4, 5]); ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(cx, cy); ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(0,0,0,.6)'; ctx.stroke(); ctx.lineWidth = 2.5; ctx.strokeStyle = '#6bd0ff'; ctx.stroke(); ctx.restore(); ctx.setLineDash([]);
     if (st.cur.acc && gps) { ctx.beginPath(); ctx.arc(cx, cy, Math.max(8, st.cur.acc * view.sc), 0, 7); ctx.fillStyle = 'rgba(80,160,255,.22)'; ctx.fill(); }
     ctx.beginPath(); ctx.arc(cx, cy, 9, 0, 7); ctx.fillStyle = gps ? '#2f8cff' : '#fff'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = gps ? '#fff' : '#2f8cff'; ctx.stroke();
     label(ctx, fmt(dU(hyp(st.cur.x - st.ball.x, st.cur.y - st.ball.y))) + dUnit(), cx + 34, cy - 14, { fg: '#6bd0ff', sz: 13 }); }
@@ -1162,7 +1299,7 @@ function sheetClick(e) { const pc = e.target.closest('[data-ccty]'); if (pc) { c
   else if (a === 'bunkvis') { S.bunkerVis = !S.bunkerVis; saveS(); update(); openMore(); }
   else if (a === 'arcvis') { S.arcVis = !S.arcVis; saveS(); update(); openMore(); }
   else if (a === 'green') { closeSheet(); setGreenView(true); }
-  else if (a === 'lidar') { S.lidarBunkers = !S.lidarBunkers; saveS(); HOLES.forEach(h => { delete h._adv; }); closeSheet(); update(); toast('LiDAR bunkers ' + (S.lidarBunkers ? 'on' : 'off')); }
+  else if (a === 'lidar') { S.lidarBunkers = !S.lidarBunkers; saveS(); HOLES.forEach(h => { delete h._adv; delete h._advHD; }); closeSheet(); update(); toast('LiDAR bunkers ' + (S.lidarBunkers ? 'on' : 'off')); }
   else if (a === 'trees') { S.treeVis = !S.treeVis; saveS(); closeSheet(); update(); toast('Tree heights ' + (S.treeVis ? 'shown' : 'hidden')); }
   else if (a === 'wind') openWind();
   else if (a === 'wx-refresh') { toast('Refreshing wind…'); fetchWind(true); }
@@ -1243,7 +1380,7 @@ function wire() {
     if (d.act === 'courses') { openCourses(); return; } else if (d.act === 'offline') { saveOffline(); return; }
     if (d.course) { switchCourse(d.course, true); return; } else if (d.cond) { S.cond = d.cond; } else if (d.tm) { S.tempMode = d.tm; } else if (d.wm) { S.windMode = d.wm; } else if (d.hr) { S.hourIdx = d.hr === 'live' ? null : +d.hr; } else if (d.cd) { S.manual.dir = +d.cd; } else if (d.learn) { S.learn = d.learn === '1'; }
     else if (d.shape) { S.shape = d.shape; } else if (d.hand) { S.hand = d.hand; } else if (d.aim) { S.aimBias = d.aim === '1'; } else if (d.lrst) { resetLearned(d.lrst); } else if (d.u) { S.units = d.u; } else if (d.ah) { S.autoHole = d.ah === '1'; } else if (t.id === 'btn-wxr') { fetchWind(true); return; }
-    else if (d.lid) { S.lidarBunkers = d.lid === '1'; HOLES.forEach(h => { delete h._adv; }); } else if (t.id === 'btn-tour') { openOnboard(0); return; } else if (t.id === 'btn-quickbag') { openOnboard(0, true); return; }
+    else if (d.lid) { S.lidarBunkers = d.lid === '1'; HOLES.forEach(h => { delete h._adv; delete h._advHD; }); } else if (t.id === 'btn-tour') { openOnboard(0); return; } else if (t.id === 'btn-quickbag') { openOnboard(0, true); return; }
     else if (t.id === 'btn-wxauto') { S.cond = 'auto'; S.windMode = 'auto'; S.tempMode = 'auto'; S.hourIdx = null; }
     else if (t.id === 'btn-bagreset') { bag = JSON.parse(JSON.stringify(DEFAULT_BAG)); saveBag(); } else return;
     saveS(); renderSetup(); update(); });
@@ -1290,41 +1427,35 @@ const gxStr = () => G.k === 1 && !G.tx && !G.ty ? '' : 'translate3d(' + G.tx.toF
    reproduces it is scale sc*k with the centre shifted by the same formula applyUV() uses when the gesture commits. */
 function liveView() { const b0 = G.v0; if (!b0 || !view) return false; const k = G.k || 1, sc = b0.sc, yc = YC();
   view = { sc: sc * k, cu: b0.cu - (k * W / 2 + G.tx - W / 2) / (sc * k), cv: b0.cv + (k * yc + G.ty - yc) / (sc * k), f: view.f, yc, base: b0.base }; return true; }
-function drawLive() {   // redraw every vector / label at native DPR for the CURRENT gesture transform (constant screen-space sizes)
+function drawLive() {   // v47: aerial (base canvas) + crisp vectors (#ovl) painted together for the CURRENT gesture view: zero drift, zero CSS scale, sharp
   if (!octx || !G.v0 || !st.calc || !C || st.anim) return; const saved = view;
-  try { if (!liveView()) return; st.gxLive = true; const h = curHole(); ctx = octx; ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.clearRect(0, 0, W, H); ov.classList.remove('anim');
+  try { if (!liveView()) return; st.gxLive = true; const h = curHole();
+        st.bgKey = ''; renderBg();
+    ctx = baseCtx; ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.clearRect(0, 0, W, H);
+    if (swipeLive() && G.ty) { ctx.drawImage(bg, 0, G.ty, W, H); } else ctx.drawImage(bg, 0, 0, W, H);
+    ctx = octx; ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.clearRect(0, 0, W, H); ov.classList.remove('anim');
+    if (swipeLive() && G.ty) { ctx.translate(0, G.ty); }
     drawVectors(h, st.calc, C.features); G.liveN = (G.liveN || 0) + 1; }
   catch (e) { console.warn('live overlay', e); }
   finally { st.gxLive = false; ctx = baseCtx || ctx; view = saved; } }
 const swipeLive = () => G.mode === 'swipe' && !G.on;
-function gxSet() { const s = gxStr(); cv.style.transformOrigin = '0 0'; cv.style.transform = s; if (G.gl) G.gl.style.transform = s;
-  if (G.on || swipeLive()) { if (swipeLive() && !G.v0 && view) G.v0 = { sc: view.sc, cu: view.cu, cv: view.cv, base: view.base }; drawLive(); } }   // v16: overlay follows every gesture frame, crisp
+function gxSet() { cv.style.transform = ''; if (G.gl) G.gl.style.transform = '';   // v47: no CSS transforms during gestures
+  if (G.on || swipeLive()) { if (swipeLive() && !G.v0 && view) G.v0 = { sc: view.sc, cu: view.cu, cv: view.cv, base: view.base }; drawLive(); } }
 function gxReq() { if (!G.raf) G.raf = requestAnimationFrame(() => { G.raf = 0; gxSet(); }); }   // batch transform writes: at most one per frame
 const gxKey = () => CID + ':' + S.hole + ':' + !!st.greenView;
 const gxKMin = () => G.gl ? Math.max(W / (W + 2 * G.ox), H / (H + 2 * G.oy)) : 0.05;
 function gxClampPos() { if (!G.gl) return; const k = G.k; G.tx = Math.min(k * G.ox, Math.max(W - k * (W + G.ox), G.tx)); G.ty = Math.min(k * G.oy, Math.max(H - k * (H + G.oy), G.ty)); }   // the viewport always stays inside the overscan layer
 function clampK(k) { const v = G.v0 || view; if (v && v.base) { const [lo, hi] = zLim(), z = v.sc * k / v.base.sc; k = z < lo ? lo * v.base.sc / v.sc : z > hi ? hi * v.base.sc / v.sc : k; } return Math.max(gxKMin(), k); }
 /* overscan layer: aerial tiles that are ALREADY cached (parent-tile fallback), dimmed like the far corridor; missing tiles are requested async and only appear in the settled render */
-function gxBuildLayer() {
-  const ox = Math.round(W * 0.75), oy = Math.round(H * 0.75), RS = 1, lw = W + 2 * ox, lh = H + 2 * oy; G.ox = ox; G.oy = oy;
-  const gl = document.createElement('canvas'); gl.id = 'gl'; gl.width = lw * RS; gl.height = lh * RS; gl.style.cssText = 'width:' + lw + 'px;height:' + lh + 'px;left:' + (-ox) + 'px;top:' + (-oy) + 'px;transform-origin:' + ox + 'px ' + oy + 'px';
-  const g = gl.getContext('2d'); g.fillStyle = '#18241b'; g.fillRect(0, 0, gl.width, gl.height);
-  try { if (st.aerial && view) { const cs = [[-ox, -oy], [W + ox, -oy], [-ox, H + oy], [W + ox, H + oy]].map(([x, y]) => { const [px, py] = s2xy(x, y), [la, lo] = xy2ll(px, py); return mercXY(la, lo); });
-      const z = st.tileZ || 19, n = Math.pow(2, z);   // v15b: same tile zoom the settled render loaded (cached), not a lower zoom with nothing cached
-      const tx0 = Math.floor(Math.min(...cs.map(c => c[0])) * n), tx1 = Math.floor(Math.max(...cs.map(c => c[0])) * n), ty0 = Math.floor(Math.min(...cs.map(c => c[1])) * n), ty1 = Math.floor(Math.max(...cs.map(c => c[1])) * n);
-      const need = []; let asked = 0; for (let x = tx0; x <= tx1; x++) for (let y = ty0; y <= ty1; y++) { let t = TILES.get(z + '/' + x + '/' + y); if (!t) { if (asked++ < 24) getTile(z, x, y); t = { ok: false }; } need.push([x, y, t]); }
-      drawTiles(g, need, z, RS, [ox, oy]); g.fillStyle = 'rgba(8,12,16,' + (st.greenView ? 0.2 : 0.5) + ')'; g.fillRect(0, 0, gl.width, gl.height); } } catch (e) { /* plain fill is fine */ }
-  // v16: no snapshot of the settled frame here: the base aerial canvas stays visible (aerial only) and the overlay is redrawn crisp every frame
-  gl.addEventListener('pointerdown', G.down); gl.addEventListener('wheel', G.wheel, { passive: false }); if (G.glOn) G.glOn(gl);
-  $('mapwrap').insertBefore(gl, cv); G.gl = gl; }   // v16: overscan aerial UNDER the visible base aerial canvas
+function gxBuildLayer() { G.ox = Math.round(W * 0.75); G.oy = Math.round(H * 0.75); G.gl = null; }   // v47: gestures redraw the base canvas directly; no CSS-transformed overscan layer
 function gxBegin() { if (G.on) return; G.on = true; st.gx = true; G.key = gxKey(); G.v0 = view ? { sc: view.sc, cu: view.cu, cv: view.cv, base: view.base } : null; G.k = 1; G.tx = G.ty = 0;
-  cv.style.willChange = 'transform'; gxBuildLayer(); const b = $('resetview'); if (b) b.hidden = true; }
+  gxBuildLayer(); const b = $('resetview'); if (b) b.hidden = true; }
 function gxEnd() {
   clearTimeout(G.settleT); clearTimeout(G.wheelT); cancelAnimationFrame(G.raf); G.raf = 0; if (G.animRaf) { cancelAnimationFrame(G.animRaf); G.animRaf = 0; } if (!G.on) return;
   if (G.key === gxKey() && G.v0 && G.v0.base && (Math.abs(G.k - 1) >= 1e-3 || Math.abs(G.tx) >= 0.5 || Math.abs(G.ty) >= 0.5)) applyUV(G.k, G.tx, G.ty, G.v0);
   const pend = st.gxPend; G.on = false; st.gx = false; st.gxPend = false; st.dragging = false; st.bgKey = ''; G.mode = null;
   if (pend) update(); else draw();                       // ONE sharp render (corridor blur / dim included) ...
-  G.k = 1; G.tx = G.ty = 0; G.v0 = null; gxSet(); cv.style.willChange = '';   // ... and the transform comes off in the same task, so the browser paints both together
+  G.k = 1; G.tx = G.ty = 0; G.v0 = null; cv.style.transform = ''; cv.style.willChange = '';   // ... and the transform comes off in the same task, so the browser paints both together
   if (ov) ov.style.transform = ''; if (G.gl) { G.gl.remove(); G.gl.width = G.gl.height = 0; G.gl = null; } renderResetBtn(); }
 function applyUV(k, tx, ty, baseV) {
   const sc = baseV.sc, yc = YC(), b = baseV.base, cu2 = baseV.cu - (k * W / 2 + tx - W / 2) / (sc * k), cv2 = baseV.cv + (k * yc + ty - yc) / (sc * k);
@@ -1368,7 +1499,7 @@ function wireGestures() { const wrap = $('mapwrap'), rel = e => { const r = wrap
     if (m === 'tap' && e.type !== 'pointercancel') { if (dt < 700) { G.lastTap = performance.now(); gxEnd(); mapTap(e.clientX, e.clientY); } else gxEnd(); return; }
     if (m === 'tap') { gxEnd(); return; }
     if (m === 'swipe') { $('mapwrap').classList.remove('gvgo'); cancelAnimationFrame(G.raf); G.raf = 0; const go = e.type !== 'pointercancel' && (dy < -60 || (dy < -30 && dt < 320)) && Math.abs(dy) > Math.abs(dx);
-      G.k = 1; G.tx = G.ty = 0; if (go) { gxSet(); setGreenView(false); } else { cv.style.transition = 'transform .22s cubic-bezier(.2,.8,.2,1)'; gxSet(); setTimeout(() => { cv.style.transition = ''; }, 260); } G.v0 = null; draw(); return; }   // v15: not far enough -> glide back instead of snapping
+      G.k = 1; G.tx = G.ty = 0; if (go) { G.ty = 0; setGreenView(false); } else { G.ty = 0; } G.v0 = null; draw(); return; }   // v15: not far enough -> glide back instead of snapping
     if (m === 'pan') { if (e.type === 'pointercancel') gxEnd(); else G.settleT = setTimeout(gxEnd, 90); } };
   cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
   G.glOn = gl => { gl.addEventListener('pointermove', onMove); gl.addEventListener('pointerup', up); gl.addEventListener('pointercancel', up); };
@@ -1458,17 +1589,8 @@ function tilesInBounds(b, z) { const n = Math.pow(2, z), ms = [];
   const ty0 = Math.floor(Math.min(...ms.map(m => m[1])) * n), ty1 = Math.floor(Math.max(...ms.map(m => m[1])) * n), out = [];
   for (let x = tx0; x <= tx1; x++) for (let y = ty0; y <= ty1; y++) if (x >= 0 && y >= 0 && x < n && y < n) out.push([z, x, y]);
   return out; }
-function planCourseTiles() { const b = courseBoundsM(PRE_MARGIN); if (!b) return null; const by = {}; for (let z = 14; z <= 19; z++) by[z] = tilesInBounds(b, z);
-  const list = [], zooms = []; let used = 0;
-  // overview: z16 (or the closest coarser level that fits a very large / odd course extent)
-  let ov = 16; while (ov > 14 && by[ov].length > PRE_CAP / 2) ov--;
-  if (by[ov].length <= PRE_CAP) { list.push(...by[ov]); zooms.push(ov); used += by[ov].length; }
-  // whole-course levels above the overview while they fit the budget
-  let top = ov; for (let z = ov + 1; z <= 19; z++) { if (used + by[z].length > PRE_CAP) break; list.push(...by[z]); zooms.push(z); used += by[z].length; top = z; }
-  // detail: remaining budget goes to the next sharper level, nearest the current hole first (topped up per hole in preloadHoleDetail)
-  const dz = top + 1; let detail = [];
-  if (dz <= 19 && used < PRE_CAP) { detail = nearestTiles(by[dz], PRE_CAP - used); list.push(...detail); }
-  return { b, list, zooms, detailZ: detail.length ? dz : null, detailWhole: detail.length === by[dz].length && detail.length > 0, counts: Object.fromEntries(Object.entries(by).map(([z, t]) => [z, t.length])) }; }
+function planCourseTiles() { const M = mosEnsure(); if (!M) return null; const b = courseBoundsM(PRE_MARGIN);
+  return { b, list: M.list.slice(), zooms: [M.z], detailZ: null, detailWhole: true, counts: { [M.z]: M.list.length } }; }
 function nearestTiles(tiles, n) { const h = curHole(), c = h && h.gc ? xy2ll(h.gc[0], h.gc[1]) : [LAT0, LON0], m = mercXY(c[0], c[1]);
   return tiles.map(t => { const k = Math.pow(2, t[0]); return [t, hyp((t[1] + .5) / k - m[0], (t[2] + .5) / k - m[1])]; }).sort((a, b) => a[1] - b[1]).slice(0, Math.max(0, n)).map(q => q[0]); }
 function loadTileP(z, x, y) { return new Promise(res => { const k = z + '/' + x + '/' + y; let t = TILES.get(k);
@@ -1502,19 +1624,29 @@ function preloadHoleDetail() { const s = PRE.stats; if (!s || !s.done || s.cours
     const room = Math.max(0, PRE_CAP + 12 - TILES.size); const want = nearestTiles(all, Math.min(12, room)); if (!want.length) return;
     pool(want, 4, ([z, x, y]) => loadTileP(z, x, y)); } catch (e) {} }
 
+/* v47: PWA auto-update. Check for a new sw.js on launch, whenever the app comes back to the foreground and on bfcache resume; a freshly installed worker is told
+   to take over at once and the page reloads ONCE onto the new code (never on the very first install, when there was no previous controller). */
+function swInit() { const sw = navigator.serviceWorker; let hadCtl = !!sw.controller, reloading = false;
+  sw.addEventListener('controllerchange', () => { if (!hadCtl) { hadCtl = true; return; } if (reloading) return; reloading = true; location.reload(); });
+  sw.register('sw.js').then(reg => { const skip = w => { if (w && sw.controller) try { w.postMessage({ type: 'SKIP_WAITING' }); } catch (e) {} };
+    if (reg.waiting) skip(reg.waiting);
+    reg.addEventListener('updatefound', () => { const w = reg.installing; if (!w) return; w.addEventListener('statechange', () => { if (w.state === 'installed') skip(reg.waiting || w); }); });
+    const check = () => { try { reg.update().catch(() => {}); } catch (e) {} }; check();
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') check(); });
+    window.addEventListener('pageshow', e => { if (e.persisted) check(); }); }).catch(() => {}); }
 async function loadCourse(id) {
   const cd = COURSES.find(c => c.id === id) || COURSES[0]; let k = COURSE_CACHE[cd.id];
   if (!k) { const [cj, buf] = await fetchPack(cd);
     [LAT0, LON0] = cj.meta.origin; DEM = prepDEM(cj.meta.dem, buf); C = cj; prepCourse(cj); k = COURSE_CACHE[cd.id] = { C, DEM, HOLES, o: cj.meta.origin }; }
   if (CID !== cd.id && HOLES.length) { S.holeBy[CID] = S.hole; }                  // remember where we were on the course we're leaving
-  C = k.C; DEM = k.DEM; HOLES = k.HOLES; [LAT0, LON0] = k.o; CID = cd.id; setImagery(cd); LS.set('course', CID); TREES = k.trees || null; HOLES.forEach(applyTee); st.pin = null;
+  C = k.C; DEM = k.DEM; HOLES = k.HOLES; [LAT0, LON0] = k.o; CID = cd.id; setImagery(cd); LS.set('course', CID); TREES = k.trees || null; GHD = k.ghd || null; HOLES.forEach(applyTee); st.pin = null;
   R = loadRound(CID); PAST = loadPast(CID); OTHER = [];                             // scores + shot logs: this course only
   COURSES.forEach(c => { if (c.id !== CID) { const r = loadRound(c.id); OTHER.push(r, ...loadPast(c.id)); } }); // learned club averages: all courses (same bag)
   S.hole = Math.min(HOLES.length, Math.max(1, booted ? (S.holeBy[CID] || 1) : S.hole)); S.holeBy[CID] = S.hole; booted = true; saveS();
   st.wx = LS.get(ckey('wx'), null); if (st.wx && !(st.wx.hourly && st.wx.hourly.precipitation)) { st.wx = null; S.hourIdx = null; } st.wxStatus = st.wx ? 'cached' : '';
   st.lie = 'fairway'; st.lieMan = null; st.target = null; st.club = null; st.test = false; st.bgKey = ''; st.shadeKey = ''; st.maskKey = ''; resetUV(); st.ball = lieOf(S.hole); st.cur = curFromGps(); st.calc = null;
   if (cv && W) setTimeout(() => { if (CID === cd.id) preloadCourse(); }, 60);   // v16: whole-course aerial preload, after the hole has rendered
-  window.__caddie.course = CID; if (k.trees === undefined) loadTrees(cd, k); renderCourseUI(); if (cv && W) { update(); renderSetup(); if ($('v-score').classList.contains('active')) renderScore(); fetchWind(); } }
+  window.__caddie.course = CID; if (k.trees === undefined) loadTrees(cd, k); if (k.ghd === undefined) { k.ghd = null; loadGreensHD(cd, k); } renderCourseUI(); if (cv && W) { update(); renderSetup(); if ($('v-score').classList.contains('active')) renderScore(); fetchWind(); } }
 async function switchCourse(id, manual) { if (id === CID) return; if (manual) userSwitched = true; closeSheet();
   try { await loadCourse(id); toast((manual ? 'Course: ' : 'GPS: now at ') + curCourse().name); } catch (e) { console.error(e); toast('Could not load course'); } }
 const curCourse = () => COURSES.find(c => c.id === CID) || COURSES[0];
@@ -1530,9 +1662,9 @@ const countriesPresent = () => { const have = new Set(COURSES.map(ctryOf)); retu
 const crsRow = (c, km) => '<button class="crs ' + (c.id === CID ? 'on' : '') + '" data-course="' + c.id + '"><b>' + esc(c.name) + '</b><small>' + esc(tag(c)) + (c.id === CID ? roundSummary(c.id) : '') + '</small><i>' + (c.id === CID ? ico('check') : km != null ? '<em>' + (km < 10 ? km.toFixed(1) : Math.round(km)) + ' km</em>' : '') + '</i></button>';
 const courseBtns = () => COURSES.map(c => crsRow(c, null)).join('');
 function regionsPresent() { const have = new Set(COURSES.filter(c => cCty === 'All' || ctryOf(c) === cCty).map(c => c.region).filter(Boolean)); return REGION_ORDER.filter(r => have.has(r)).concat([...have].filter(r => !REGION_ORDER.includes(r)).sort()); }
-function crsPills() { const rs = ['All'].concat(lastLL ? ['Nearby'] : [], regionsPresent()), cs = countriesPresent();
-  return (cs.length > 1 ? ['All'].concat(cs).map(r => '<button class="pill ' + (r === cCty ? 'on' : '') + '" data-ccty="' + esc(r) + '">' + esc(r === 'All' ? 'All countries' : r) + '</button>').join('') + '<span class="pillsep"></span>' : '') +
-  rs.map(r => '<button class="pill ' + (r === cReg ? 'on' : '') + '" data-creg="' + esc(r) + '">' + esc(r) + '</button>').join(''); }
+const ctyPills = () => { const cs = countriesPresent(); return cs.length > 1 ? ['All'].concat(cs).map(r => '<button class="pill ' + (r === cCty ? 'on' : '') + '" data-ccty="' + esc(r) + '">' + esc(r === 'All' ? 'All countries' : r) + '</button>').join('') : ''; };
+function crsPills() { const rs = ['All'].concat(lastLL ? ['Nearby'] : [], regionsPresent());
+  return rs.map(r => '<button class="pill ' + (r === cReg ? 'on' : '') + '" data-creg="' + esc(r) + '">' + esc(r) + '</button>').join(''); }
 function crsListHtml() {
   const q = cq.trim().toLowerCase(); let L = COURSES.filter(c => cCty === 'All' || ctryOf(c) === cCty).map(c => ({ c, km: kmTo(c) }));
   if (cReg === 'Nearby') L = L.filter(x => x.km != null && x.km <= 60); else if (cReg !== 'All') L = L.filter(x => x.c.region === cReg);
@@ -1540,9 +1672,9 @@ function crsListHtml() {
   if (lastLL) L.sort((a, b) => a.km - b.km);
   const cur = L.findIndex(x => x.c.id === CID); if (cur > 0 && !q) L.unshift(L.splice(cur, 1)[0]);
   return L.length ? L.slice(0, 200).map(x => crsRow(x.c, lastLL ? x.km : null)).join('') + (L.length > 200 ? '<div class="dim crsmore">Showing 200 of ' + L.length + ' · refine search</div>' : '') : '<div class="dim crsmore">No courses match</div>'; }
-function refreshCourses() { const l = $('crsl'); if (l) l.innerHTML = crsListHtml(); const p = $('crspills'); if (p) p.innerHTML = crsPills(); }
+function refreshCourses() { const l = $('crsl'); if (l) l.innerHTML = crsListHtml(); const p = $('crspills'); if (p) p.innerHTML = crsPills(); const k = $('crscty'); if (k) k.innerHTML = ctyPills(); }
 function openCourses() { sh = { t: 'course' }; if (cReg === 'Nearby' && !lastLL) cReg = 'All';
-  openSheet('<h2>Courses <small class="dim">' + COURSES.length + '</small></h2><input id="crsq" class="crsq" type="search" placeholder="Search courses..." autocomplete="off" autocapitalize="off" spellcheck="false" value="' + esc(cq) + '"><div class="crspills" id="crspills">' + crsPills() + '</div><div class="crslist crsscroll" id="crsl">' + crsListHtml() + '</div><button class="sec crsclose" data-act="close">Close</button>');
+  openSheet('<h2>Courses <small class="dim">' + COURSES.length + '</small></h2><input id="crsq" class="crsq" type="search" placeholder="Search courses..." autocomplete="off" autocapitalize="off" spellcheck="false" value="' + esc(cq) + '">' + (countriesPresent().length > 1 ? '<div class="crspills" id="crscty">' + ctyPills() + '</div>' : '') + '<div class="crspills" id="crspills">' + crsPills() + '</div><div class="crslist crsscroll" id="crsl">' + crsListHtml() + '</div><button class="sec crsclose" data-act="close">Close</button>');
   $('spanel').classList.add('crspanel'); }
 function renderCourseUI() { const cp = $('cpill'); if (cp && COURSES.length) cp.innerHTML = esc(curCourse().name) + (COURSES.length > 1 ? ico('chevD', 'chev') : ''); const cc = $('coursecard'); if (cc) { const o = offlineStatus();
   cc.innerHTML = '<button class="crsrow" data-act="courses" aria-label="Switch course"><span>' + COURSES.length + ' courses</span><b>' + esc(curCourse().name) + ico('chevR') + '</b></button>' +
@@ -1571,9 +1703,9 @@ async function boot() {
   if (!COURSES.some(c => c.id === CID)) CID = COURSES[0].id;
   wire(); fitCanvas(); await loadCourse(CID);
   update(); renderSetup(); fetchWind(); startGps();
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  if ('serviceWorker' in navigator) swInit();
   if (!LS.get('onboarded', null)) { if (HAD_SETTINGS) LS.set('onboarded', 1); else openOnboard(0); }   // v14b: quick tour once, on first launch only (returning golfers are never nagged)
   window.__caddie.ready = true;
 }
-Object.defineProperties(window.__caddie, { trees: { get: () => TREES }, HOLES: { get: () => HOLES } }); Object.assign(window.__caddie, { preload: PRE, tiles: TILES, G, bagFrom, openOnboard, resetView, G, lieSlope, greenFeatures, expCost, sampleCost, esFair, esGreen, gfText, airFrac, autoCond, condNow, rain48, airNow, rollFor, setSteep: v => { STEEP = !!v; compute(); update(); }, dispersion, steepInfo, ownership, onOwnFairway, otherHolePen, neighbours, teeExport, treeCheck, trajectory, windNow, isAdmin, applyAllTees, dispLen });
+Object.defineProperties(window.__caddie, { greensHD: { get: () => ({ loaded: !!GHD, n: GHD ? GHD.n : 0, slug: GHD ? GHD.slug : '', course: CID }) }, trees: { get: () => TREES }, HOLES: { get: () => HOLES } }); Object.assign(window.__caddie, { setHole, setGreenView, preload: PRE, tiles: TILES, G, bagFrom, openOnboard, resetView, G, lieSlope, greenFeatures, expCost, sampleCost, esFair, esGreen, gfText, airFrac, autoCond, condNow, rain48, airNow, rollFor, setSteep: v => { STEEP = !!v; compute(); update(); }, dispersion, steepInfo, ownership, onOwnFairway, otherHolePen, neighbours, teeExport, treeCheck, trajectory, windNow, isAdmin, applyAllTees, dispLen });
 boot().catch(e => { document.body.insertAdjacentHTML('afterbegin', '<pre style="color:#f88;padding:12px">Load error: ' + e.message + '</pre>'); console.error(e); });
