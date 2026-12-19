@@ -3,9 +3,9 @@
      SHELL  caddie-vN        app code (index.html, app.js, auth.js, style.css, icons). Bump N whenever the app code changes.
      MAPS   kaddify-maps-v1  Course Map Packs (courses.json, <id>/course.json, dem.bin, trees.json), one copy per '?v=<rev>' version
      TILES  kaddify-tiles-v1 LINZ aerial tiles (cache-first, capped) */
-const CACHE = 'caddie-v35';
+const CACHE = 'caddie-v36';
 const MAPS = 'kaddify-maps-v1', TILES = 'kaddify-tiles-v1', MAX_TILES = 1500;
-const ASSETS = ['./', 'index.html', 'style.css', 'app.js', 'auth.js', 'manifest.json', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
+const ASSETS = ['./', 'index.html', 'style.css?v=36', 'app.js?v=36', 'auth.js?v=36', 'manifest.json', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 const PACK = /\/(courses\.json|course\.json|dem\.bin|trees\.json)$/;
 
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting())); });
@@ -47,7 +47,7 @@ self.addEventListener('fetch', e => {
   if (u.hostname === 'basemaps.linz.govt.nz') return e.respondWith(tileFetch(r));
   if (PACK.test(u.pathname)) return e.respondWith(packFetch(r));
   if (u.origin !== location.origin) return; // weather / Supabase / CDN: straight to the network (the app caches what it needs in localStorage)
-  e.respondWith(fetch(r).then(res => {
+  e.respondWith(fetch(r, { cache: 'no-cache' }).then(res => {
     if (res.ok) { const cp = res.clone(); caches.open(CACHE).then(c => c.put(r, cp)); }
     return res;
   }).catch(() => caches.match(r, { ignoreSearch: true }).then(m => m || caches.match('index.html'))));
