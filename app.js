@@ -436,58 +436,145 @@ function teeFromGps() { const h = curHole(); if (hdOf(S.hole).shots.length) retu
   applyAllTees(); st.target = null; st.cur = curFromGps(); update(); toast('Tee set from your GPS · ' + fmt(dU(hyp(h.tee[0] - h.tee0[0], h.tee[1] - h.tee0[1]))) + ' ' + dUnit() + ' from the mapped tee'); }
 function resetTee() { const h = curHole(); if (TEEGPS[CID]) delete TEEGPS[CID][h.ref]; LS.set('teegps', TEEGPS); applyAllTees(); st.cur = curFromGps(); update(); toast('Tee reset to the mapped tee'); }
 
+/* ---------- v14: pro-caddie engine — expected-stroke cost of the whole dispersion oval (DECADE / Broadie style) ---------- */
+const lerpT = (T, v) => { if (v <= T[0][0]) return T[0][1]; for (let i = 1; i < T.length; i++) if (v <= T[i][0]) { const a = T[i - 1], b = T[i]; return a[1] + (b[1] - a[1]) * (v - a[0]) / (b[0] - a[0]); } const e = T[T.length - 1]; return e[1] + 0.0045 * (v - e[0]); };
+/* expected strokes to hole out from the fairway at N yards, and from a green at N metres (amateur-ish; Broadie-shaped). Only DIFFERENCES between candidate spots matter. */
+const ES_FW = [[0, 1.6], [10, 2.2], [20, 2.4], [40, 2.6], [60, 2.7], [80, 2.75], [100, 2.8], [120, 2.85], [140, 2.91], [160, 2.98], [180, 3.08], [200, 3.19], [240, 3.45], [280, 3.7], [320, 3.9], [400, 4.2], [500, 4.6]];
+const ES_GR = [[0, 1], [1, 1.15], [3, 1.5], [6, 1.8], [10, 1.95], [15, 2.1], [25, 2.3], [40, 2.5]];
+const esFair = m => lerpT(ES_FW, m * YD), esGreen = m => lerpT(ES_GR, m);
+const bbHit = (rings, x, y) => { const b = rings._bb || (rings._bb = bboxOf(rings[0])); return x >= b[0] && x <= b[1] && y >= b[2] && y <= b[3] && inPoly(x, y, rings); };
+const bunkerCostOf = z => Math.max(0.5, Math.min(0.85, 0.3 + 0.25 * (z.w || 1)));   // deep / steep-lipped (LiDAR depth) bunkers cost more
+/* stroke cost of finishing at (x,y): expected strokes from there + penalty / trouble. acc (optional) collects the probability-weighted parts. */
+function sampleCost(h, x, y, dr, pin, w, acc) {
+  const own = ownership(h), inG = bbHit(h.gr, x, y); let wat = 0, bun = 0, tre = 0, oth = 0, ste = 0;
+  if (!inG) { for (const z of hazAll(h)) { if (z.lidar && !z.nearGreen) continue; if (!bbHit(z.f.rings, x, y)) continue; if (z.kind === 'water') { wat = 1; break; } bun = Math.max(bun, bunkerCostOf(z)); }
+    if (TREES && S.trees) for (const z of treesFor(h)) if (z.h >= 6 && inZone(z, x, y)) tre = Math.max(tre, 0.2 + 0.1 * Math.min(2, z.h / 12));
+    for (const g of own.gr) if (bbHit(g, x, y)) { oth = 0.9; break; } if (!oth) for (const g of own.te) if (bbHit(g, x, y)) { oth = 0.9; break; } if (!oth) for (const g of own.fa) if (bbHit(g, x, y)) { oth = 0.9; break; }
+    if (STEEP && !wat) ste = 0.03 * steepInfo(x, y, dr).pen; }
+  const dp = hyp(x - pin[0], y - pin[1]); let es;
+  if (inG) es = esGreen(dp); else { let rem = dp; if (dp > 40) { const q = project(h.line, h.cum, x, y); rem = Math.max(dp, h.len - q.s + q.d * 0.5); }
+    let onF = false; for (const f of own.fair) if (bbHit(f, x, y)) { onF = true; break; } es = esFair(rem) + (wat || bun || onF ? 0 : 0.15); }
+  if (acc) { acc.w += w * wat; acc.b += w * bun; acc.t += w * tre; acc.o += w * oth; acc.s += w * ste; }
+  return es + wat + bun + tre + oth + ste; }
+/* 17-point quadrature of the oval: centre + 8 at ~1 sigma + 8 at ~2.15 sigma (weights .2 / .48 / .32, variance ~0.98) */
+const QS = (() => { const q = [[0, 0, 0.2]]; for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; q.push([Math.cos(a), Math.sin(a), 0.06]); } for (let k = 0; k < 8; k++) { const a = (k + 0.5) * Math.PI / 4; q.push([2.15 * Math.cos(a), 2.15 * Math.sin(a), 0.04]); } return q; })();
+function expCost(h, cx, cy, dr, sdL, sdD, roll, pin, acc) { const rr = [dr[1], -dr[0]]; let tot = 0; if (acc) { acc.w = acc.b = acc.t = acc.o = acc.s = 0; }
+  for (const [a, b, w] of QS) tot += w * sampleCost(h, cx + dr[0] * (a * sdD + roll) + rr[0] * b * sdL, cy + dr[1] * (a * sdD + roll) + rr[1] * b * sdL, dr, pin, w, acc);
+  return tot; }
+const partsSum = p => p.w + p.b + p.t + p.o + p.s;
+const partsWhy = (p, guard) => { const m = Math.max(p.w, p.b, p.t, p.s, p.o); return m === p.w ? (guard ? 'water guards green' : 'water ahead') : m === p.b ? (guard ? 'bunkers guard green' : 'bunkers ahead') : m === p.t ? (guard ? 'trees guard green' : 'trees ahead') : m === p.s ? 'steep bank ahead' : 'other hole in play'; };
+
+/* ---------- v14: LiDAR ball-lie slope (6 m plane under the ball) ---------- */
+function lieSlope(B, d) { if (typeof DEM === 'undefined' || !DEM || !DEM.z || !inDEM(B[0], B[1])) return null; const P = [];
+  for (let a = -3; a <= 3; a++) for (let b = -3; b <= 3; b++) if (a * a + b * b <= 10) P.push([B[0] + a, B[1] + b, getZ(B[0] + a, B[1] + b)]);
+  const f = fitPlane(P), z0 = f(B[0], B[1]), gx = f(B[0] + 1, B[1]) - z0, gy = f(B[0], B[1] + 1) - z0, r = [d[1], -d[0]], rad = 180 / Math.PI;
+  return { along: Math.atan(gx * d[0] + gy * d[1]) * rad, cross: Math.atan(gx * r[0] + gy * r[1]) * rad };   // along > 0 = uphill toward the target; cross > 0 = ground rises to the right = ball ABOVE feet (right-hander)
+}
+const LIE_MIN_CROSS = 3.5, LIE_MIN_ALONG = 4, LIE_CAP = 8;
+
+/* ---------- v14: green false fronts, tiers and backstops (LiDAR, conservative: silent on ordinary greens) ---------- */
+function greenFeatures(h, B) { if (typeof DEM === 'undefined' || !DEM || !DEM.z) return null;
+  let dx = h.gc[0] - B[0], dy = h.gc[1] - B[1], L = hyp(dx, dy); if (L < 12) { const p = atS(h.line, h.cum, Math.max(0, h.len - 45)); dx = h.gc[0] - p[0]; dy = h.gc[1] - p[1]; L = hyp(dx, dy) || 1; }
+  const d = [dx / L, dy / L], key = Math.round(Math.atan2(d[0], d[1]) * 60 / Math.PI); if (h._gf && h._gf.key === key) return h._gf.v;
+  const r = [d[1], -d[0]], ring = h.gr[0]; let u0 = 1e9, u1 = -1e9, v0 = 1e9, v1 = -1e9;
+  for (const p of ring) { const u = (p[0] - h.gc[0]) * d[0] + (p[1] - h.gc[1]) * d[1], v = (p[0] - h.gc[0]) * r[0] + (p[1] - h.gc[1]) * r[1]; u0 = Math.min(u0, u); u1 = Math.max(u1, u); v0 = Math.min(v0, v); v1 = Math.max(v1, v); }
+  const depth = u1 - u0, N = Math.floor(depth) + 1, V = { ff: null, tier: null, back: null, depth }, XY = (u, v) => [h.gc[0] + d[0] * u + r[0] * v, h.gc[1] + d[1] * u + r[1] * v];
+  if (depth >= 14 && depth <= 75) { const prof = [];
+    for (let i = 0; i < N; i++) { const u = u0 + i; let s = 0, n = 0; for (let v = v0; v <= v1; v += 1) { const q = XY(u, v); if (inPoly(q[0], q[1], h.gr)) { s += getZ(q[0], q[1]); n++; } } prof.push(n >= 5 ? s / n : null); }
+    if (prof.filter(v => v != null).length >= N * 0.85) { for (let i = 0; i < N; i++) if (prof[i] == null) { let a = i - 1, b = i + 1; while (a >= 0 && prof[a] == null) a--; while (b < N && prof[b] == null) b++; prof[i] = a >= 0 && b < N ? prof[a] + (prof[b] - prof[a]) * (i - a) / (b - a) : prof[a >= 0 ? a : b]; }
+      const Ps = prof.map((_, i) => { let s = 0, n = 0; for (let k = -1; k <= 1; k++) if (prof[i + k] != null) { s += prof[i + k]; n++; } return s / n; });   // 3 m running mean on top of the width-wide average
+      let ff = null;   // false front: the first 4-7 m of the green (from the player's side) rise >= 4 % (>= 0.25 m) toward the back, then it flattens or falls
+      for (let Bl = 4; Bl <= 7; Bl++) { const i0 = 1, j0 = i0 + Bl, j1 = Math.min(N - 2, j0 + 9); if (j1 - j0 < 5) continue; const sB = (Ps[j0] - Ps[i0]) / Bl, sR = (Ps[j1] - Ps[j0]) / (j1 - j0), rel = Ps[j0] - Ps[i0];
+        if (sB >= 0.04 && rel >= 0.25 && sR <= 0.5 * sB) { const sc = rel * (sB - sR); if (!ff || sc > ff.sc) ff = { sc, x: Bl, relief: rel, slope: sB }; } }
+      V.ff = ff;
+      let tr = null;   // tier: an 8 m span with >= 0.45 m of relief that is >= 2.2x steeper than the rest of the green (not just a tilted green)
+      for (let i = 2; i + 8 <= N - 3; i++) { const s = (Ps[i + 8] - Ps[i]) / 8; if (!tr || Math.abs(s) > Math.abs(tr.s)) tr = { i, s }; }
+      if (tr) { let so = 0, n = 0; for (let i = 0; i + 1 < N; i++) if (i + 1 <= tr.i || i >= tr.i + 8) { so += Ps[i + 1] - Ps[i]; n++; } const sOut = n >= 6 ? so / n : null, rel = tr.s * 8;
+        if (sOut != null && Math.abs(tr.s) >= 0.055 && Math.abs(rel) >= 0.45 && Math.abs(tr.s) >= 2.2 * Math.max(Math.abs(sOut), 0.01) && (!ff || tr.i > ff.x + 3)) V.tier = { dz: rel, up: rel > 0 }; } }
+    const zb = u => { let s = 0, n = 0; for (let v = v0 / 2; v <= v1 / 2; v += 1.5) { const q = XY(u, v); if (inDEM(q[0], q[1])) { s += getZ(q[0], q[1]); n++; } } return n ? s / n : null; };   // backstop: bank rising behind the back edge
+    const zi = zb(u1 - 1), zo = zb(u1 + 9); if (zi != null && zo != null && zo - zi >= 0.7) V.back = { rise: zo - zi }; }
+  h._gf = { key, v: V }; return V; }
+const gfText = (g, withBack) => { if (!g) return ''; const t = [];
+  if (g.ff) t.push('False front — carry +' + fmt(dU(g.ff.x)) + dUnit() + ' past front');
+  if (g.tier) t.push('Tiered green — back is ' + fmt(Math.abs(g.tier.dz), 1) + 'm ' + (g.tier.up ? 'higher · don\'t be short' : 'lower · don\'t go long'));
+  if (withBack && g.back) t.push('Backstop behind green');
+  return t.join(' · '); };
+
 function compute() {
-  const h = curHole(), B = [st.ball.x, st.ball.y], wind = windNow(); intelFor(h);
+  const h = curHole(), B = [st.ball.x, st.ball.y], wind = windNow(); intelFor(h); const LRN = learned();
   const toVec = (wind.from + 180) * Math.PI / 180, wEff = wind.ms + (wind.gust > wind.ms ? 0.2 * (wind.gust - wind.ms) : 0), wv = [Math.sin(toVec) * wEff, Math.cos(toVec) * wEff]; // wind blows toward (+20% of the gust excess)
   const pp = pinPoints(h, B), pinPt = pp.mid;
-  const cond = condNow(), air = airNow(), lie = st.lie || 'fairway', clubs = bagClubs().filter(k => k.n !== 'Driver' || st.ball.src === 'tee'), maxC = clubs.length ? clubs[clubs.length - 1].c : 0, zB = getZ(B[0], B[1]);
+  const cond = condNow(), air = airNow(), airF = airFrac(air), lie = st.lie || 'fairway', clubs = bagClubs().filter(k => k.n !== 'Driver' || st.ball.src === 'tee'), maxC = clubs.length ? clubs[clubs.length - 1].c : 0, zB = getZ(B[0], B[1]);
   const pr = project(h.line, h.cum, B[0], B[1]), remRoute = h.len - pr.s + pr.d * 0.5, direct = hyp(pinPt[0] - B[0], pinPt[1] - B[1]);
   // shot shape x crosswind: a left-to-right wind (+cross) amplifies a fade and holds a draw; a right-to-left wind holds a fade and amplifies a draw
   const shapeMul = cross => Math.max(.55, Math.min(1.6, 1 + 0.22 * (SHAPE_K[S.shape] || 0) * Math.sign(cross)));
   const driftOf = (d, Dm) => { // lateral drift (m, +right) for aim direction d over distance Dm
     const r = [d[1], -d[0]], lat = (wv[0] * r[0] + wv[1] * r[1]) * MPH; return lat * (Dm * YD) * 0.006 / YD * shapeMul(lat); };
   const headOf = d => -(wv[0] * d[0] + wv[1] * d[1]) * MPH;
-  let mode, L, notes = [];
+  const clubFor = Dm => clubs.find(k => k.c >= Dm * YD - 2) || clubs[clubs.length - 1] || null;
+  const dspFor = Dm => { const k = clubFor(Dm); return k ? dispersion(k.n, Math.min(Dm, k.c / YD), LRN) : dispersion('', Dm, null); };
+  /* v14 DECADE scan: every candidate landing spot (angle x distance) is scored by the probability-weighted stroke cost of its whole dispersion oval (water/OB, deep bunkers, steep banks, trees, rough, other holes) + remaining distance.
+     next=true (lay-ups from an approach distance): score = trouble at the landing oval + expected cost of the NEXT shot from there, so the lay-up distance is picked for the cheapest next shot, not a wedge number. */
+  const nextShot = (x, y) => { const rem = hyp(h.gc[0] - x, h.gc[1] - y) || 1, dr = [(h.gc[0] - x) / rem, (h.gc[1] - y) / rem], dsp = dspFor(rem); return expCost(h, h.gc[0], h.gc[1], dr, dsp.sd, dsp.depSd, 0, h.gc, null); };
+  const scan = (D, windLim, fks, aMax, next) => { const base = atS(h.line, h.cum, pr.s + D), baseB = Math.atan2(base[0] - B[0], base[1] - B[1]), dc = {}, acc = {}; let best = null; const byFk = {};
+    const evalC = (fk, a) => { const th = baseB + a * Math.PI / 180, dr = [Math.sin(th), Math.cos(th)], rr = [dr[1], -dr[0]];
+      const hd = headOf(dr), Dd = fk * (windLim ? D / Math.max(.75, Math.min(1.25, 1 + (hd >= 0 ? 0.01 : 0.005) * hd)) / Math.max(.9, Math.min(1.1, 1 + airF)) : D);   // headwind / cold air shortens what the longest club reaches
+      if (next && Dd < 35) return;
+      const dw = driftOf(dr, Dd), x = B[0] + dr[0] * Dd + rr[0] * dw, y = B[1] + dr[1] * Dd + rr[1] * dw, k5 = Math.round(Dd / 5), dsp = dc[k5] || (dc[k5] = dspFor(Dd)), cb = S.aimBias ? 0 : dsp.bias,
+        q = project(h.line, h.cum, x, y, pr.s, pr.s + Dd * 1.25), roll = next ? 0 : rollFor(Dd, cond);
+      let cost = expCost(h, x + rr[0] * cb, y + rr[1] * cb, dr, dsp.sd, dsp.depSd, roll, h.gc, acc); const parts = Object.assign({}, acc);
+      if (next) cost = partsSum(parts) + nextShot(x, y);
+      cost += 0.006 * corridorPen(h, B, x, y, q.d) + 0.004 * q.d + 0.0006 * Math.abs(a);                                                                                // this hole's corridor, neighbours' tree lines
+      const c = { sc: -cost, x, y, fk, Dd, a, parts }; if (!best || c.sc > best.sc) best = c; if (!byFk[fk] || c.sc > byFk[fk].sc) byFk[fk] = c; };
+    for (const fk of fks) for (let a = -aMax; a <= aMax; a += 1.5) evalC(fk, a);
+    if (best) { const b0 = best; for (const da of [-1.2, -0.8, -0.4, 0.4, 0.8, 1.2]) evalC(b0.fk, b0.a + da); }   // fine pass around the winner (1.5 deg is ~6 m at 235 m)
+    return { best, byFk }; };
+  let mode, L, notes = [], strat = null, ap = null; const pinTap = !!(st.target && inPoly(st.target.x, st.target.y, h.gr));
   if (st.target) { mode = 'target'; L = [st.target.x, st.target.y]; }
   else if (direct * YD <= maxC * 1.02 && direct <= remRoute * 1.08 + 5) { mode = 'approach'; L = pinPt; }
   else { mode = 'tee';
-    let D = maxC / YD, windLim = true; const remYd = remRoute * YD; if (remYd - maxC < 60 && remYd > 120) { D = Math.min(D, Math.max(60, remYd - 100) / YD - rollFor(D, cond)); windLim = false; }
-    D = Math.min(D, remRoute); if (D >= remRoute) windLim = false;
-    const base = atS(h.line, h.cum, pr.s + D), baseB = Math.atan2(base[0] - B[0], base[1] - B[1]); let best = null;
-    for (const fk of [1, .93, .86, .79]) for (let a = -22; a <= 22; a += 1) { const th = baseB + a * Math.PI / 180, dr = [Math.sin(th), Math.cos(th)], rr = [dr[1], -dr[0]];
-      const hd = headOf(dr), Dd = fk * (windLim ? D / Math.max(.75, Math.min(1.25, 1 + (hd >= 0 ? 0.01 : 0.005) * hd)) : D);   // headwind shortens / tailwind lengthens what the longest club reaches
-      const dw = driftOf(dr, Dd), x = B[0] + dr[0] * Dd + rr[0] * dw, y = B[1] + dr[1] * Dd + rr[1] * dw,                     // where the ball FINISHES when aimed along th (wind + shape drift)
-        q = project(h.line, h.cum, x, y, pr.s, pr.s + Dd * 1.25), rd = 0.07 * Dd + 2;
-      let sc = q.s - q.d * 0.6 - hazPenalty(h, x, y, rd) - treePen(h, x, y, rd) + (onOwnFairway(h, x, y) ? 15 : 0) - Math.abs(a) * 0.05;   // v13c: bonus only for THIS hole's own fairway
-      sc -= otherHolePen(h, x, y, rd) + corridorPen(h, B, x, y, q.d) + (STEEP ? steepInfo(x, y, dr).pen : 0);                                  // v13c: other holes' greens/tees/fairways, off-corridor, steep banks
-      if (Math.abs(dw) > 1) sc -= 0.5 * hazPenalty(h, x + rr[0] * dw * 0.35, y + rr[1] * dw * 0.35, rd);                       // gust margin: a little extra push downwind
-      const rl = rollFor(Dd, cond); if (rl > 0) sc -= hazPenalty(h, x + dr[0] * rl, y + dr[1] * rl, 3) * 0.7;                  // keep firm rollout out of hazards
-      if (!best || sc > best.sc) best = { sc, x, y }; }
-    L = [best.x, best.y]; }
-  // aim point compensating crosswind + shot shape
-  let dist = hyp(L[0] - B[0], L[1] - B[1]) || 1, d = [(L[0] - B[0]) / dist, (L[1] - B[1]) / dist];
-  if (mode === 'approach') { // bias landing spot away from greenside hazards if the pin is tucked
-    const r = 0.06 * dist + 2; let best = { sc: -hyp(0, 0) - hazPenalty(h, L[0], L[1], r) + (inPoly(L[0], L[1], h.gr) ? 0 : -8), x: L[0], y: L[1] };
-    const win = cond === 'wet' ? 6 : 12; // wet: ball stops, aim closer to the pin
-    for (let a = -win; a <= win; a += 2) for (let b = -win; b <= win; b += 2) { const x = pinPt[0] + a, y = pinPt[1] + b; if (!inPoly(x, y, h.gr)) continue;
-      const sc = -hyp(a, b) * 1.2 - hazPenalty(h, x, y, r) * 1.0; if (sc > best.sc) best = { sc, x, y }; }
-    if (hyp(best.x - pinPt[0], best.y - pinPt[1]) > 0.5) notes.push('Aim shifted away from greenside hazard');
-    L = [best.x, best.y];
+    let D = maxC / YD, windLim = true; D = Math.max(30, Math.min(D, remRoute)); if (D >= remRoute) windLim = false;
+    const tr_ = scan(D, windLim, [1, .93, .86, .79, .7, .6, .5], 22, false); L = [tr_.best.x, tr_.best.y];
+    const full = tr_.byFk[1];   // v14 strategy cue: only when the longest advance has real trouble in its oval and a shorter spot is clearly cheaper
+    if (tr_.best.fk < 1 && full && partsSum(full.parts) >= 0.1 && full.sc < tr_.best.sc - 0.03) strat = { kind: 'lay', text: 'Lay up to ' + fmt(dU(hyp(h.gc[0] - L[0], h.gc[1] - L[1]))) + dUnit() + ' — ' + partsWhy(full.parts, false) }; }
+  // v14 approach / tapped pin: DECADE aim = the point whose WHOLE oval costs the fewest strokes, staying >= 5 % of the approach distance inside the nearest green edge / hazard
+  if (mode === 'approach' || (mode === 'target' && pinTap)) {
+    const pin = mode === 'target' ? [st.target.x, st.target.y] : pinPt, dP = hyp(pin[0] - B[0], pin[1] - B[1]) || 1, dr0 = [(pin[0] - B[0]) / dP, (pin[1] - B[1]) / dP], rr0 = [dr0[1], -dr0[0]];
+    const k0 = (st.club && clubs.find(k => k.n === st.club)) || clubFor(dP), dsp0 = k0 ? dispersion(k0.n, Math.min(dP, k0.c / YD), LRN) : dispersion('', dP, null), cb = S.aimBias ? 0 : dsp0.bias;
+    const inset = 0.05 * dP, win = cond === 'wet' ? 6 : 12, acc = {}; let best = null;
+    for (let a = -win; a <= win; a += 2) for (let b = -win; b <= win; b += 2) { const x = pin[0] + a, y = pin[1] + b, inG = bbHit(h.gr, x, y); if ((a || b) && !inG) continue;
+      let cost = expCost(h, x + rr0[0] * cb, y + rr0[1] * cb, dr0, dsp0.sd, dsp0.depSd, 0, pin, acc) + (inG ? 0.07 * Math.max(0, inset - edgeDist(h, x, y)) : 0.5);
+      if (!best || cost < best.cost) best = { cost, x, y, parts: Object.assign({}, acc) }; }
+    ap = best;
+    if (mode === 'approach' && h.par >= 4 && dP > 120) {   // v14 go-for-it vs lay-up: compare expected strokes of the green attempt with the best lay-up (cheapest NEXT shot), lay up only when real trouble is inside the green-attempt oval
+      const trg = partsSum(ap.parts), lay = scan(Math.max(40, dP - 15), false, [.92, .84, .76, .68, .6, .5, .4], 14, true);
+      if (lay.best && trg >= 0.1 && -lay.best.sc < ap.cost - 0.04) { mode = 'tee'; L = [lay.best.x, lay.best.y]; ap = null; strat = { kind: 'lay', text: 'Lay up to ' + fmt(dU(hyp(h.gc[0] - L[0], h.gc[1] - L[1]))) + dUnit() + ' — ' + partsWhy(best.parts, true) }; }
+      else if (trg < 0.08 && (h.par === 5 || st.ball.src === 'tee')) strat = { kind: 'go', text: 'Green light — clear landing zone' }; } }
+  if (ap) { const ref = mode === 'target' ? [st.target.x, st.target.y] : pinPt, moved = hyp(ap.x - ref[0], ap.y - ref[1]); L = [ap.x, ap.y];
+    if (mode === 'target') { if (moved >= 1.5) notes.push('Fat side: aim ' + fmt(dU(moved)) + ' ' + dUnit() + ' inside the pin'); } else if (moved > 0.5) notes.push('Aim shifted away from greenside hazard');
     if (cond === 'firm') { const k = 4, dd0 = hyp(L[0] - B[0], L[1] - B[1]) || 1, bd = [(B[0] - L[0]) / dd0, (B[1] - L[1]) / dd0], Ls = [L[0] + bd[0] * k, L[1] + bd[1] * k]; if (inPoly(Ls[0], Ls[1], h.gr)) { L = Ls; notes.push('Firm: land ' + fmt(dU(k)) + ' ' + dUnit() + ' short, releases to pin'); } }
-    else if (cond === 'wet') notes.push('Wet: carry to the flag, little release');
-    dist = hyp(L[0] - B[0], L[1] - B[1]) || 1; d = [(L[0] - B[0]) / dist, (L[1] - B[1]) / dist]; }
+    else if (cond === 'wet') notes.push('Wet: carry to the flag, little release'); }
+  // aim point compensating crosswind + shot shape + (v14) the slope under the ball
+  let dist = hyp(L[0] - B[0], L[1] - B[1]) || 1, d = [(L[0] - B[0]) / dist, (L[1] - B[1]) / dist];
+  const greenside = pr0(h, B) < 45, onGreen = inPoly(B[0], B[1], h.gr);
   let bank = null; if (mode === 'tee') { const si = steepInfo(L[0], L[1], d), bl = si.L >= 2.5 || si.riseL >= 2.5 && si.riseL > si.L, br = si.R >= 2.5 || si.riseR >= 2.5 && si.riseR > si.R;   // steep bank / gully guarding a side of the landing zone
     if (bl || br) { const side = bl && br ? 'both' : br ? 'right' : 'left'; bank = { side, dropL: si.L, dropR: si.R, text: side === 'both' ? 'Steep banks both sides — stay centre' : 'Steep bank ' + side + ' — aim ' + (side === 'right' ? 'left' : 'right') + '-centre' }; notes.push(bank.text); } }
-  const drift = driftOf(d, dist), rv = [d[1], -d[0]], A = [L[0] - rv[0] * drift, L[1] - rv[1] * drift];
+  const distYd = dist * YD;
+  /* v14 lie slope: plane fitted over ~6 m under the BALL (not on the tee box / green). Cross-slope shifts the start line (ball above feet pulls left, below pushes right); >= 4 deg up/downhill changes the distance. Flat lies: nothing at all. */
+  let lieS = null; { const ls = st.ball.src !== 'tee' && !onGreen ? lieSlope(B, d) : null;
+    if (ls) { const kn = clubFor(dist), lk = 0.18 + 0.009 * flightFor(st.club || (kn ? kn.n : '')).la, cs = Math.abs(ls.cross) >= LIE_MIN_CROSS ? Math.min(LIE_CAP, Math.abs(ls.cross)) * Math.sign(ls.cross) : 0, al = Math.abs(ls.along) >= LIE_MIN_ALONG ? Math.min(LIE_CAP, Math.abs(ls.along)) * Math.sign(ls.along) : 0;
+      if (cs || al) { const lat = cs ? -Math.tan(lk * cs * Math.PI / 180) * dist : 0, pct = al > 0 ? 0.006 * al : al < 0 ? 0.0015 * al : 0;   // lat: + = ball finishes right of the line. uphill ~+3 % per 5 deg, downhill a little shorter + more run
+        const bits = []; if (cs) bits.push('Ball ' + (cs > 0 ? 'above' : 'below') + ' feet (' + Math.round(Math.abs(cs)) + '°) — aim ' + (cs > 0 ? 'right' : 'left')); if (al) bits.push((al > 0 ? 'Uphill' : 'Downhill') + ' lie ' + Math.round(Math.abs(al)) + '°' + (al > 0 ? ' — plays longer' : ' — flies low, runs out'));
+        lieS = { cross: cs, along: al, lat, pct, adj: distYd * pct, text: bits.join(' · '), k: lk }; } } }
+  const lieLat = lieS ? lieS.lat : 0, drift = driftOf(d, dist), rv = [d[1], -d[0]], A = [L[0] - rv[0] * (drift + lieLat), L[1] - rv[1] * (drift + lieLat)];
   const bear = bearing(B, L);
   const head = -(wv[0] * d[0] + wv[1] * d[1]) * MPH, cross = (wv[0] * rv[0] + wv[1] * rv[1]) * MPH; // mph; head>0 = into wind; cross>0 = blowing to the right
-  const distYd = dist * YD, dz = getZ(L[0], L[1]) - zB, slopeAdj = dz, windAdj = distYd * (head >= 0 ? 0.01 : 0.005) * head;
-  const greenside = pr0(h, B) < 45;
-  const lieF = lie === 'rough' ? (cond === 'wet' ? 0.10 : 0.07) : lie === 'bunker' && !greenside ? 0.10 : 0, wetF = cond === 'wet' && mode !== 'tee' ? 0.02 : 0, airF = airFrac(air);
-  const tempAdj = distYd * airF, lieAdj = distYd * lieF, condAdj = distYd * wetF;
+  const dz = getZ(L[0], L[1]) - zB, slopeAdj = dz, windAdj = distYd * (head >= 0 ? 0.01 : 0.005) * head;
+  const lieF = lie === 'rough' ? (cond === 'wet' ? 0.10 : 0.07) : lie === 'bunker' && !greenside ? 0.10 : 0, wetF = cond === 'wet' && mode !== 'tee' ? 0.02 : 0;
+  const tempAdj = distYd * airF, lieAdj = distYd * lieF, condAdj = distYd * wetF, lieSlAdj = lieS ? lieS.adj : 0;
   if (lie === 'rough') notes.push('Rough: ~1 club extra / watch flyer'); else if (lie === 'bunker') notes.push(greenside ? 'Greenside bunker: splash, commit through the sand' : 'Fairway bunker: +10%, clean strike, extra club');
-  const crossAdj = distYd * 0.0015 * Math.abs(cross) + (Math.hypot(distYd, drift * YD) - distYd);   // crosswind: slightly shorter carry (~0.15 %/mph) + the longer, drifted flight path
-  const plays = distYd + slopeAdj + windAdj + crossAdj + tempAdj + lieAdj + condAdj;
+  const crossAdj = distYd * 0.0015 * Math.abs(cross) + (Math.hypot(distYd, (drift + lieLat) * YD) - distYd);   // crosswind: slightly shorter carry (~0.15 %/mph) + the longer, drifted flight path
+  const plays = distYd + slopeAdj + windAdj + crossAdj + tempAdj + lieAdj + condAdj + lieSlAdj;
   let roll = 0, rollWarn = ''; if (mode === 'tee') { roll = rollFor(dist, cond); if (roll > 0) { const e = [L[0] + d[0] * roll, L[1] + d[1] * roll], q = project(h.line, h.cum, e[0], e[1]);
     if (hazPenalty(h, e[0], e[1], 3) > 0) rollWarn = 'Firm: rollout (+' + fmt(dU(roll)) + ' ' + dUnit() + ') reaches a hazard'; else if (q.d > 32) rollWarn = 'Firm: rollout may run through the dogleg corner'; }
     notes.push(roll ? (roll > 0 ? 'Firm: +' : 'Wet: −') + fmt(Math.abs(dU(roll))) + ' ' + dUnit() + ' rollout' : ''); if (rollWarn) notes.push(rollWarn); }
@@ -498,13 +585,24 @@ function compute() {
   for (const z of hazAll(h)) { const pts = z.f.dens; let near = 1e9, far = 0, lat = 1e9;
     for (const p of pts) { const dd = hyp(p[0] - B[0], p[1] - B[1]); near = Math.min(near, dd); far = Math.max(far, dd); lat = Math.min(lat, segDist(p[0], p[1], B, tgtEnd)[0]); }
     if (lat > 28 || far < 4) continue; const c = centroid(z.f.rings[0]); const side = ((c[0] - B[0]) * d[1] - (c[1] - B[1]) * d[0]) > 0 ? 'R' : 'L';
-    hz.push({ kind: z.kind, near, far, lat, side, inline: lat < 3, bi: z.kind === 'bunker' ? z.bi : null, lidar: !!z.lidar }); }
+    hz.push({ kind: z.kind, near, far, lat, side, inline: lat < 3, al: (c[0] - B[0]) * d[0] + (c[1] - B[1]) * d[1], bi: z.kind === 'bunker' ? z.bi : null, lidar: !!z.lidar }); }
   hz.sort((a, b) => a.near - b.near);
-  const clubSel = (st.club && (clubs.find(k => k.n === st.club) || bag.find(k => k.n === st.club))) || rec, dsp = clubSel ? dispersion(clubSel.n, Math.min(dist, clubSel.c / YD), learned()) : dispersion('', dist, null);
+  /* v14 "never short": on an approach the club must carry the front edge + front trouble (front bunkers / water) + any false front with ~90 % confidence (longitudinal spread), unless the longer club would run through the back */
+  const apprM = mode === 'approach' || (mode === 'target' && pinTap), gf = apprM || (mode === 'target' && hyp(B[0] - h.gc[0], B[1] - h.gc[1]) < 200) ? greenFeatures(h, B) : null; let ns = null;
+  if (apprM && rec && !short && !onGreen && dist >= 40 && !st.club) {
+    const tf = hyp(pp.front[0] - B[0], pp.front[1] - B[1]), tb = hyp(pp.back[0] - B[0], pp.back[1] - B[1]), adjPl = plays - distYd; let Rm = tf, why = 'front edge';
+    for (const z of hz) if (z.al < tf - 1 && z.far > tf - 40 && z.lat < 10 && z.near < tf) { const need = Math.min(z.far, tf + 4) + 1.5; if (need > Rm) { Rm = need; why = z.kind === 'water' ? 'front water' : 'front bunker'; } }
+    if (gf && gf.ff) { Rm += gf.ff.x; why = 'false front'; }
+    const Rp = Rm * YD + adjPl, Bp = tb * YD + adjPl + (gf && gf.back ? 5 * YD : 0), i0 = clubs.indexOf(rec); let pick = null;
+    for (let i = i0; i < clubs.length && i <= i0 + 2; i++) { const k = clubs[i], dm = dispersion(k.n, Math.min(dist, k.c / YD), LRN).depSd;
+      if (k.c - 1.2816 * dm * YD >= Rp) { pick = k; break; } const nx = clubs[i + 1]; if (!nx || nx.c > Bp) break; }
+    if (pick && pick !== rec) { ns = { from: rec.n, to: pick.n, why, text: 'Club up to ' + abbr(pick.n) + ' — carry ' + why }; rec = pick; }
+    else if (gf && gf.ff) ns = { ff: true, text: gfText({ ff: gf.ff }) }; }
+  const clubSel = (st.club && (clubs.find(k => k.n === st.club) || bag.find(k => k.n === st.club))) || rec, dsp = clubSel ? dispersion(clubSel.n, Math.min(dist, clubSel.c / YD), LRN) : dispersion('', dist, null);
   const biasAim = S.aimBias ? dsp.bias : 0, A2 = [A[0] - rv[0] * biasAim, A[1] - rv[1] * biasAim];   // start line: aim opposite the curve (fade -> aim left)
   const av = S.aimBias ? A2 : A, al = hyp(av[0] - B[0], av[1] - B[1]) || 1, tree = treeCheck(h, B, [(av[0] - B[0]) / al, (av[1] - B[1]) / al], dist, zB, dz, clubSel ? clubSel.n : '');
   const gadv = h.slope ? greenAdvice(h, B) : null, tip = gadv && gadv.steep && hyp(B[0] - h.gc[0], B[1] - h.gc[1]) <= 140 && pr0(h, B) > 8 ? gadv : null;
-  st.calc = { mode, B, L, A, A2, dsp, biasAim, gadv, d, dist, distYd, dz, head, cross, windAdj, slopeAdj, tempAdj, lieAdj, condAdj, cond, lie, air, roll, rollWarn, greenside, tip, plays, rec, short, bear, drift, driftYd: drift * YD, crossAdj, tree, bank, shapeMul: shapeMul(cross), pp, pinPt, hz, wind, notes: notes.filter(Boolean), zB, remRoute, clubs };
+  st.calc = { mode, B, L, A, A2, dsp, biasAim, gadv, d, dist, distYd, dz, head, cross, windAdj, slopeAdj, tempAdj, lieAdj, condAdj, cond, lie, air, roll, rollWarn, greenside, tip, plays, rec, short, bear, drift, driftYd: drift * YD, crossAdj, tree, bank, shapeMul: shapeMul(cross), pp, pinPt, hz, wind, notes: notes.filter(Boolean), zB, remRoute, clubs, lieS, lieLat, lieSlAdj, aimShift: drift + lieLat, ns, gf, strat, pinTap, ap: ap && { cost: ap.cost, parts: ap.parts } };
 }
 
 /* ---------- map rendering ---------- */
@@ -629,7 +727,7 @@ function drawGreenView(h) { const c = st.calc, gs = h.slope, adv = c.gadv || gre
   const [px, py] = xy2s(h.gc[0], h.gc[1]); ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px, py - 24); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke(); ctx.beginPath(); ctx.moveTo(px, py - 24); ctx.lineTo(px + 14, py - 19); ctx.lineTo(px, py - 14); ctx.fillStyle = '#ff3b30'; ctx.fill(); ctx.beginPath(); ctx.arc(px, py, 3, 0, 7); ctx.fillStyle = '#000'; ctx.fill();
   const sbm = 10; ctx.fillStyle = '#fff'; ctx.fillRect(10, H - 8 - 3 - 50, sbm * view.sc, 3); ctx.font = '700 11px sans-serif'; ctx.textAlign = 'left'; ctx.fillText(sbm + ' m', 10, H - 8 - 56);
   const near = intelFor(h).bunkers.filter(b => b.bi.ok && b.bi.depth >= 0.3 && distToHaz({ haz: [{ kind: 'bunker', f: b.f }] }, h.gc[0], h.gc[1]) < 30).sort((a, b) => b.bi.depth - a.bi.depth)[0];
-  const el = $('gcall'); if (el) el.textContent = (adv ? adv.text : 'No slope data for this green') + (near ? ' · ' + bunkerTxt(near.bi, 'Greenside bunker') : ''); }
+  const el = $('gcall'); if (el) el.textContent = (adv ? adv.text : 'No slope data for this green') + (near ? ' · ' + bunkerTxt(near.bi, 'Greenside bunker') : '') + (() => { const t = gfText(greenFeatures(h, c.B), true); return t ? ' · ' + t : ''; })(); }
 function treeBadge(x, y, h) { ctx.save(); ctx.font = '800 11px -apple-system,Helvetica,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; const t = h + 'm', w = ctx.measureText(t).width + 10;
   ctx.fillStyle = 'rgba(15,20,25,.84)'; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x - w / 2, y - 9, w, 18, 9) : ctx.rect(x - w / 2, y - 9, w, 18); ctx.fill(); ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(212,168,75,.8)'; ctx.stroke(); ctx.fillStyle = '#f8fafc'; ctx.fillText(t, x, y + .5); ctx.restore(); }
 /* Hole View only: soft canopy shading + dashed outlines for the LiDAR tree clusters along this hole, with compact height badges on the tallest / most relevant ones */
@@ -716,10 +814,10 @@ function draw() {
   const ang = Math.atan2(ay - by, ax - bx); ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(ax - 14 * Math.cos(ang - .45), ay - 14 * Math.sin(ang - .45)); ctx.lineTo(ax - 14 * Math.cos(ang + .45), ay - 14 * Math.sin(ang + .45)); ctx.fillStyle = '#eab308'; ctx.fill();
   if (Math.hypot(ax - lx, ay - ly) > 4) { ctx.setLineDash([3, 5]); ctx.lineWidth = 3; ctx.strokeStyle = '#fff'; ctx.beginPath(); ctx.moveTo(ax, ay); ctx.quadraticCurveTo((ax + lx) / 2 + (lx - ax) * .0, (ay + ly) / 2, lx, ly); ctx.stroke(); ctx.setLineDash([]); }
   ctx.shadowBlur = 0;
-  if (Math.abs(c.drift) >= 0.8 && hyp(ax - lx, ay - ly) > 6) { const ga = Math.atan2(ly - ay, lx - ax), tip = [lx - 14 * Math.cos(ga), ly - 14 * Math.sin(ga)];   // wind-adjusted aim: where to point (AIM) vs where the ball finishes
+  if (Math.abs(c.aimShift) >= 0.8 && hyp(ax - lx, ay - ly) > 6) { const ga = Math.atan2(ly - ay, lx - ax), tip = [lx - 14 * Math.cos(ga), ly - 14 * Math.sin(ga)];   // wind-adjusted aim: where to point (AIM) vs where the ball finishes
     ctx.save(); ctx.fillStyle = '#f8fafc'; ctx.beginPath(); ctx.moveTo(tip[0], tip[1]); ctx.lineTo(tip[0] - 9 * Math.cos(ga - .5), tip[1] - 9 * Math.sin(ga - .5)); ctx.lineTo(tip[0] - 9 * Math.cos(ga + .5), tip[1] - 9 * Math.sin(ga + .5)); ctx.closePath(); ctx.fill();
     ctx.beginPath(); ctx.arc(ax, ay, 6, 0, 7); ctx.fillStyle = 'rgba(15,20,25,.85)'; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = '#eab308'; ctx.stroke(); ctx.restore();
-    label(ctx, 'AIM ' + (c.drift > 0 ? '←' : '→') + ' ' + fmt(dU(Math.abs(c.drift))) + dUnit() + ' wind', ax, ay - 18, { sz: 11, fg: '#eab308' }); }
+    label(ctx, 'AIM ' + (c.aimShift > 0 ? '←' : '→') + ' ' + fmt(dU(Math.abs(c.aimShift))) + dUnit() + (Math.abs(c.lieLat) >= 0.8 ? (Math.abs(c.drift) >= 0.8 ? ' wind+lie' : ' lie') : ' wind'), ax, ay - 18, { sz: 11, fg: '#eab308' }); }
   // target marker
   ctx.lineWidth = 3; ctx.strokeStyle = '#ff9f0a'; ctx.beginPath(); ctx.arc(lx, ly, 12, 0, 7); ctx.stroke(); ctx.beginPath(); ctx.arc(lx, ly, 3, 0, 7); ctx.fillStyle = '#ff9f0a'; ctx.fill();
   [[-19, 0, -9, 0], [9, 0, 19, 0], [0, -19, 0, -9], [0, 9, 0, 19]].forEach(([a, b, cc, d]) => { ctx.beginPath(); ctx.moveTo(lx + a, ly + b); ctx.lineTo(lx + cc, ly + d); ctx.stroke(); });
@@ -752,17 +850,17 @@ function draw() {
 function updateHeader() { const h = curHole(); $('hno').textContent = h.ref; $('hsub').textContent = 'Par ' + h.par + ' · ' + fmt(dU(dispLen(h))) + ' ' + dUnit(); renderWindPill();
   const m = summ(); $('scorechip').innerHTML = m.thru ? relStr(m.d) + ' thru ' + m.thru : 'Score –'; }
 function breakdown(c) { const u = v => sg(dU(v / YD)), parts = [u(c.slopeAdj) + ' slope', u(c.windAdj + c.crossAdj) + ' wind'], r = v => Math.round(dU(v / YD)) !== 0;
-  if (r(c.tempAdj)) parts.push(u(c.tempAdj) + (c.air.c >= 21 ? ' warm' : c.air.c <= 19 ? ' cold' : ' air')); if (r(c.lieAdj)) parts.push(u(c.lieAdj) + ' ' + c.lie); if (r(c.condAdj)) parts.push(u(c.condAdj) + ' ' + c.cond);
+  if (r(c.tempAdj)) parts.push(u(c.tempAdj) + (c.air.c >= 21 ? ' warm' : c.air.c <= 19 ? ' cold' : ' air')); if (r(c.lieAdj)) parts.push(u(c.lieAdj) + ' ' + c.lie); if (r(c.condAdj)) parts.push(u(c.condAdj) + ' ' + c.cond); if (r(c.lieSlAdj)) parts.push(u(c.lieSlAdj) + (c.lieSlAdj > 0 ? ' uphill' : ' downhill'));
   return parts.join(' '); }
 function cls(v) { return v > 0.5 ? 'up' : v < -0.5 ? 'down' : ''; }
 function detailsHTML() {
   const c = st.calc;
-  const side = c.cross >= 0 ? 'right' : 'left', aimOff = -(c.drift + c.biasAim), aimSide = aimOff >= 0 ? 'right' : 'left';
+  const side = c.cross >= 0 ? 'right' : 'left', aimOff = -(c.aimShift + c.biasAim), aimSide = aimOff >= 0 ? 'right' : 'left';
   let html = '<div class="card" style="margin:0 0 8px"><div class="row"><span>Distance to ' + (c.mode === 'target' ? 'target' : c.mode === 'tee' ? 'landing spot' : 'middle of green') + '</span><b>' + fmt(dU(c.dist)) + ' ' + dUnit() + '</b></div>' +
     '<div class="row"><span>Elevation ' + (c.dz >= 0 ? 'rise' : 'drop') + '</span><b class="' + cls(c.dz) + '">' + sg(c.dz, 1) + ' m → ' + sg(dU(c.slopeAdj / YD)) + ' ' + dUnit() + '</b></div>' +
     '<div class="row"><span>Wind / air</span><b class="' + cls(c.windAdj + c.crossAdj + c.tempAdj) + '">' + sg(dU((c.windAdj + c.crossAdj + c.tempAdj) / YD)) + ' ' + dUnit() + '</b></div>' +
     '<div class="row"><span>Wind ' + compass(c.wind.from) + ' · ' + (c.head >= 0 ? 'head ' : 'tail ') + fmt(wU(Math.abs(c.head) / MPH)) + ' · cross ' + fmt(wU(Math.abs(c.cross) / MPH)) + ' ' + wUnit() + '</span><b>' + (Math.abs(c.drift) < 0.5 ? 'no drift' : fmt(dU(Math.abs(c.drift))) + ' ' + dUnit() + (c.drift > 0 ? ' R' : ' L')) + '</b></div>' + (c.tree ? '<div class="row"><span class="' + (c.tree.kind === 'tough' ? 'up' : '') + '">' + c.tree.text + '</span></div>' : '') +
-    '<div class="row"><span>Course ' + cap(c.cond) + ' · Lie ' + cap(c.lie) + '</span><b class="' + cls(c.lieAdj + c.condAdj) + '">' + sg(dU((c.lieAdj + c.condAdj) / YD)) + ' ' + dUnit() + '</b></div>' +
+    (c.lieS ? '<div class="row"><span>' + c.lieS.text + '</span><b>' + (c.lieS.lat ? fmt(dU(Math.abs(c.lieS.lat))) + ' ' + dUnit() + ' ' + (c.lieS.lat > 0 ? 'R' : 'L') : sg(dU(c.lieSlAdj / YD)) + ' ' + dUnit()) + '</b></div>' : '') + '<div class="row"><span>Course ' + cap(c.cond) + ' · Lie ' + cap(c.lie) + '</span><b class="' + cls(c.lieAdj + c.condAdj) + '">' + sg(dU((c.lieAdj + c.condAdj) / YD)) + ' ' + dUnit() + '</b></div>' +
     '<div class="row"><span>Aim ' + (S.aimBias && S.shape !== 'straight' ? '(' + SHAPES[S.shape] + ') ' : '') + '</span><b>' + (Math.abs(aimOff) < 1 ? 'at target' : fmt(Math.abs(dU(aimOff))) + ' ' + dUnit() + ' ' + aimSide) + '</b></div>' +
     '<div class="row"><span>Bearing</span><b>' + fmt(c.bear) + '°</b></div>' +
     '<div class="row"><span>Ball ' + fmt(c.zB, 1) + ' m → target ' + fmt(c.zB + c.dz, 1) + ' m</span><b class="dim">' + (st.ball.src === 'mark' ? 'last mark' : 'tee') + '</b></div>' +
@@ -788,7 +886,13 @@ function updatePanel() {
   const sh_ = c.shapeMul > 1.04 ? ' · ' + SHAPES[S.shape].toLowerCase() + ' rides the wind' : c.shapeMul < 0.96 ? ' · ' + SHAPES[S.shape].toLowerCase() + ' held by wind' : '';
   const wl = Math.abs(c.drift) >= 1.5 ? '<div class="nt wnd">Wind ' + (c.cross >= 0 ? 'L→R ' : 'R→L ') + fmt(wU(Math.abs(c.cross) / MPH)) + ' ' + wUnit() + ' · aim ' + fmt(dU(Math.abs(c.drift))) + ' ' + dUnit() + (c.drift > 0 ? ' left' : ' right') + sh_ + '</div>' : '';
   const nb = $('notes'); const pri = lines.find(l => /class="(tip|warn|nt lie)"/.test(l)) || lines[0], out = [];
-  if (c.tree) out.push('<div class="tr ' + c.tree.kind + '">' + c.tree.text + '</div>'); if (c.bank && !/class="warn"/.test(pri || '')) out.push('<div class="tr bank">' + c.bank.text + '</div>'); if (pri) out.push(pri); else if (wl) out.push(wl);
+  if (c.tree) out.push('<div class="tr ' + c.tree.kind + '">' + c.tree.text + '</div>'); if (c.bank && !/class="warn"/.test(pri || '')) out.push('<div class="tr bank">' + c.bank.text + '</div>');
+  // v14 pro-caddie cues, most useful first (the box only ever shows two lines)
+  if (c.strat) out.push('<div class="tr strat ' + c.strat.kind + '">' + c.strat.text + '</div>');
+  if (c.ns) out.push('<div class="tr ns' + (c.ns.ff ? ' ff' : '') + '">' + c.ns.text + '</div>');
+  if (c.lieS) out.push('<div class="tr lieS">' + c.lieS.text + '</div>');
+  if (c.gf && c.mode !== 'tee' && !(c.ns && c.ns.ff)) { const t = gfText({ tier: c.gf.tier, ff: c.ns ? null : c.gf.ff }, true); if (t && !c.ns) out.push('<div class="tr gf">' + t + '</div>'); }
+  if (pri) out.push(pri); else if (wl) out.push(wl);
   nb.innerHTML = out.slice(0, 2).join(''); nb.style.display = out.length ? 'block' : 'none';
   const b = $('badge'), cu = st.cur; const msg = st.test ? 'TAP MODE · ball placed by tap' : st.place === 'target' ? 'Tap sets TARGET' : cu && cu.src === 'gps' ? 'GPS ±' + Math.round(cu.acc || 0) + ' m' : (st.gps ? 'GPS off course · tap map' : 'No GPS fix · tap map to place ball');
   b.style.display = msg ? 'block' : 'none'; b.textContent = msg; renderTeePill();
@@ -820,6 +924,7 @@ function openWind() { sh = { t: 'wind' }; const w = windNow(), c = st.calc, h = 
   openSheet('<h2>Wind <small class="dim">' + esc(status) + '</small></h2><div class="wbig"><span class="warr big" style="transform:rotate(' + rel.toFixed(0) + 'deg)">↑</span><div><b id="wbigv">' + fmt(wU(w.ms)) + ' ' + wUnit() + '</b><small>' + (w.gust != null && !man ? 'gusts ' + fmt(wU(w.gust)) + ' ' + wUnit() + ' · ' : '') + 'from ' + compass(w.from) + '</small></div></div>' +
     (c ? '<div class="row"><span>This shot</span><b>' + (c.head >= 0 ? 'Head ' : 'Tail ') + fmt(wU(Math.abs(c.head) / MPH)) + ' · Cross ' + fmt(wU(Math.abs(c.cross) / MPH)) + ' ' + (c.cross >= 0 ? 'L→R' : 'R→L') + '</b></div>' +
       '<div class="row"><span>Aim for wind' + (S.shape !== 'straight' ? ' + ' + SHAPES[S.shape].toLowerCase() : '') + '</span><b>' + (Math.abs(c.drift) < 0.5 ? 'at target' : fmt(dU(Math.abs(c.drift))) + ' ' + dUnit() + (c.drift > 0 ? ' left' : ' right')) + '</b></div>' : '') +
+    (() => { const a = airNow(), r = rain48(), k = c && Math.round(dU(c.tempAdj / YD)) !== 0 ? ' · ' + sg(dU(c.tempAdj / YD)) + ' ' + dUnit() : ''; return '<div class="row"><span>Air' + (a.src === 'manual' ? ' (manual)' : '') + '</span><b>' + (a.known ? Math.round(a.c) + '°C' + k : '–') + '</b></div>' + (r.mm != null ? '<div class="row"><span>Rain last 48 h · course ' + (S.cond === 'auto' || !S.cond ? 'auto ' : '') + condNow() + '</span><b>' + fmt(r.mm, r.mm < 10 ? 1 : 0) + ' mm</b></div>' : ''); })() +
     '<div class="grid g2"><button data-act="wx-refresh">↻ Refresh live</button><button data-act="wx-mode" data-m="' + (man ? 'auto' : 'manual') + '" class="sec">' + (man ? 'Use live wind' : 'Override manually') + '</button></div>' +
     (man ? '<div class="ctl"><label>Speed</label><input type="range" id="wsp2" min="0" max="' + (isYd() ? 40 : 60) + '" step="1" value="' + Math.round(wU(S.manual.ms)) + '"><span class="val" id="wsp2v">' + fmt(wU(S.manual.ms)) + ' ' + wUnit() + '</span></div><div class="ctl"><label>From</label><input type="range" id="wdir2" min="0" max="359" step="5" value="' + Math.round(S.manual.dir) + '"><span class="val" id="wdir2v">' + Math.round(S.manual.dir) + '°</span></div>' +
       '<div class="compass">' + ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'].map((n, i) => '<button data-act="wx-dir" data-d="' + i * 45 + '" class="' + (Math.round(S.manual.dir / 45) % 8 === i ? 'on' : '') + '">' + n + '</button>').join('') + '</div>' : '') + '<button class="sec" data-act="close" style="margin-top:8px">Close</button>'); }
@@ -1136,5 +1241,5 @@ async function boot() {
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
   window.__caddie.ready = true;
 }
-Object.defineProperties(window.__caddie, { trees: { get: () => TREES }, HOLES: { get: () => HOLES } }); Object.assign(window.__caddie, { setSteep: v => { STEEP = !!v; compute(); update(); }, dispersion, steepInfo, ownership, onOwnFairway, otherHolePen, neighbours, teeExport, treeCheck, trajectory, windNow, isAdmin, applyAllTees, dispLen });
+Object.defineProperties(window.__caddie, { trees: { get: () => TREES }, HOLES: { get: () => HOLES } }); Object.assign(window.__caddie, { lieSlope, greenFeatures, expCost, sampleCost, esFair, esGreen, gfText, airFrac, autoCond, condNow, rain48, airNow, rollFor, setSteep: v => { STEEP = !!v; compute(); update(); }, dispersion, steepInfo, ownership, onOwnFairway, otherHolePen, neighbours, teeExport, treeCheck, trajectory, windNow, isAdmin, applyAllTees, dispLen });
 boot().catch(e => { document.body.insertAdjacentHTML('afterbegin', '<pre style="color:#f88;padding:12px">Load error: ' + e.message + '</pre>'); console.error(e); });

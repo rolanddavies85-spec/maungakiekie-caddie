@@ -421,3 +421,8 @@ h2,.spanel h2{color:var(--fg);letter-spacing:-.01em}
 .lcol .badge{max-width:none;white-space:nowrap}
 .pinbar .tchips{flex-wrap:nowrap;gap:4px;margin:7px 0 0}.pinbar .tc{min-height:40px;padding:0 8px;gap:5px;font-size:12.5px;flex:1 1 auto;justify-content:center}.pinbar .tc i{width:10px;height:10px}
 .notes .tr.bank{color:var(--amber)}.notes .tr.bank::before{background:var(--amber);border-radius:2px;transform:rotate(45deg)}
+/* v14 pro-caddie cues (HUD notes) — gold family, no new colours */
+.notes .tr.strat::before{background:var(--gold);border-radius:1px}.notes .tr.strat{color:#f6e3a1}.notes .tr.strat.go{color:#d9f0c8}.notes .tr.strat.go::before{background:#86d37a}
+.notes .tr.ns{color:#f6e3a1}.notes .tr.ns::before{background:var(--gold);border-radius:2px;transform:rotate(45deg)}.notes .tr.ns.ff{color:var(--amber)}
+.notes .tr.lieS{color:#cfe3ff}.notes .tr.lieS::before{background:#7fb4ff;border-radius:1px;transform:skewX(-28deg)}
+.notes .tr.gf{color:var(--dim)}

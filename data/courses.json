@@ -273,6 +273,23 @@
    "bytes": 647319
   },
   {
+   "id": "gemini-golf",
+   "name": "Geminigolf",
+   "short": "Geminigolf",
+   "holes": 9,
+   "course": "data/gemini-golf/course.json",
+   "dem": "data/gemini-golf/dem.bin",
+   "center": [
+    -36.488999,
+    174.680738
+   ],
+   "region": "Auckland",
+   "updatedAt": "2026-12-19T00:37:11Z",
+   "schemaVersion": 1,
+   "rev": "c53fb5c6c3",
+   "bytes": 257351
+  },
+  {
    "id": "bay-of-islands",
    "name": "Bay of Islands",
    "short": "Bay of Islands",
@@ -428,6 +445,45 @@
    ]
   },
   {
+   "id": "tara-iti",
+   "name": "Tara Iti",
+   "short": "Tara Iti",
+   "region": "Northland",
+   "holes": 18,
+   "course": "data/tara-iti/course.json",
+   "dem": "data/tara-iti/dem.bin",
+   "center": [
+    -36.1259,
+    174.6181
+   ]
+  },
+  {
+   "id": "waipu",
+   "name": "Waipu",
+   "short": "Waipu",
+   "region": "Northland",
+   "holes": 18,
+   "course": "data/waipu/course.json",
+   "dem": "data/waipu/dem.bin",
+   "center": [
+    -35.9457,
+    174.4602
+   ]
+  },
+  {
+   "id": "waitangi",
+   "name": "Waitangi",
+   "short": "Waitangi",
+   "region": "Northland",
+   "holes": 18,
+   "course": "data/waitangi/course.json",
+   "dem": "data/waitangi/dem.bin",
+   "center": [
+    -35.2635,
+    174.0775
+   ]
+  },
+  {
    "id": "clarks-beach",
    "name": "Clarks Beach",
    "short": "Clarks Beach",
@@ -549,6 +605,45 @@
    ]
   },
   {
+   "id": "rydges-formosa-golf-resort",
+   "name": "Rydges Formosa Golf Resort",
+   "short": "Rydges Formosa Golf",
+   "region": "Auckland",
+   "holes": 18,
+   "course": "data/rydges-formosa-golf-resort/course.json",
+   "dem": "data/rydges-formosa-golf-resort/dem.bin",
+   "center": [
+    -36.8977,
+    174.9977
+   ]
+  },
+  {
+   "id": "south-head",
+   "name": "South Head",
+   "short": "South Head",
+   "region": "Auckland",
+   "holes": 18,
+   "course": "data/south-head/course.json",
+   "dem": "data/south-head/dem.bin",
+   "center": [
+    -36.5593,
+    174.3203
+   ]
+  },
+  {
+   "id": "tapora",
+   "name": "Tapora",
+   "short": "Tapora",
+   "region": "Auckland",
+   "holes": 9,
+   "course": "data/tapora/course.json",
+   "dem": "data/tapora/dem.bin",
+   "center": [
+    -36.3657,
+    174.2757
+   ]
+  },
+  {
    "id": "cape-turnagain",
    "name": "Cape Turnagain",
    "short": "Cape Turnagain",
@@ -645,6 +740,58 @@
    "center": [
     -37.6389,
     175.539
+   ]
+  },
+  {
+   "id": "ngaruawahia",
+   "name": "Ngāruawahia",
+   "short": "Ngāruawahia",
+   "region": "Waikato",
+   "holes": 18,
+   "course": "data/ngaruawahia/course.json",
+   "dem": "data/ngaruawahia/dem.bin",
+   "center": [
+    -37.6855,
+    175.1775
+   ]
+  },
+  {
+   "id": "okoroire",
+   "name": "Okoroire",
+   "short": "Okoroire",
+   "region": "Waikato",
+   "holes": 9,
+   "course": "data/okoroire/course.json",
+   "dem": "data/okoroire/dem.bin",
+   "center": [
+    -37.9539,
+    175.8067
+   ]
+  },
+  {
+   "id": "onewhero",
+   "name": "Onewhero",
+   "short": "Onewhero",
+   "region": "Waikato",
+   "holes": 18,
+   "course": "data/onewhero/course.json",
+   "dem": "data/onewhero/dem.bin",
+   "center": [
+    -37.3544,
+    174.9872
+   ]
+  },
+  {
+   "id": "paeroa",
+   "name": "Paeroa",
+   "short": "Paeroa",
+   "region": "Waikato",
+   "holes": 18,
+   "course": "data/paeroa/course.json",
+   "dem": "data/paeroa/dem.bin",
+   "center": [
+    -37.4282,
+    175.6851
    ]
   },
   {
@@ -774,6 +921,32 @@
    "center": [
     -37.8011,
     176.4055
+   ]
+  },
+  {
+   "id": "whakatane",
+   "name": "Whakatāne",
+   "short": "Whakatāne",
+   "region": "Bay of Plenty",
+   "holes": 18,
+   "course": "data/whakatane/course.json",
+   "dem": "data/whakatane/dem.bin",
+   "center": [
+    -37.9269,
+    176.9364
+   ]
+  },
+  {
+   "id": "ohope-beach",
+   "name": "Ōhope Beach",
+   "short": "Ōhope Beach",
+   "region": "Bay of Plenty",
+   "holes": 18,
+   "course": "data/ohope-beach/course.json",
+   "dem": "data/ohope-beach/dem.bin",
+   "center": [
+    -37.9878,
+    177.1321
    ]
   },
   {
@@ -949,6 +1122,19 @@
    ]
   },
   {
+   "id": "kaitake",
+   "name": "Kaitake",
+   "short": "Kaitake",
+   "region": "Taranaki & Manawatū",
+   "holes": 18,
+   "course": "data/kaitake/course.json",
+   "dem": "data/kaitake/dem.bin",
+   "center": [
+    -39.1276,
+    173.9435
+   ]
+  },
+  {
    "id": "levin",
    "name": "Levin",
    "short": "Levin",
@@ -972,6 +1158,45 @@
    "center": [
     -40.3986,
     175.5799
+   ]
+  },
+  {
+   "id": "manaia",
+   "name": "Manaia",
+   "short": "Manaia",
+   "region": "Taranaki & Manawatū",
+   "holes": 18,
+   "course": "data/manaia/course.json",
+   "dem": "data/manaia/dem.bin",
+   "center": [
+    -39.5479,
+    174.1389
+   ]
+  },
+  {
+   "id": "manawatu",
+   "name": "Manawatu",
+   "short": "Manawatu",
+   "region": "Taranaki & Manawatū",
+   "holes": 18,
+   "course": "data/manawatu/course.json",
+   "dem": "data/manawatu/dem.bin",
+   "center": [
+    -40.3718,
+    175.6349
+   ]
+  },
+  {
+   "id": "manukorihi",
+   "name": "Manukorihi",
+   "short": "Manukorihi",
+   "region": "Taranaki & Manawatū",
+   "holes": 18,
+   "course": "data/manukorihi/course.json",
+   "dem": "data/manukorihi/dem.bin",
+   "center": [
+    -39.0115,
+    174.2672
    ]
   },
   {
@@ -1087,6 +1312,45 @@
    ]
   },
   {
+   "id": "paraparaumu-beach",
+   "name": "Paraparaumu Beach",
+   "short": "Paraparaumu Beach",
+   "region": "Wellington",
+   "holes": 18,
+   "course": "data/paraparaumu-beach/course.json",
+   "dem": "data/paraparaumu-beach/dem.bin",
+   "center": [
+    -40.8898,
+    174.9888
+   ]
+  },
+  {
+   "id": "royal-wellington",
+   "name": "Royal Wellington",
+   "short": "Royal Wellington",
+   "region": "Wellington",
+   "holes": 18,
+   "course": "data/royal-wellington/course.json",
+   "dem": "data/royal-wellington/dem.bin",
+   "center": [
+    -41.1355,
+    175.0213
+   ]
+  },
+  {
+   "id": "te-marua",
+   "name": "Te Marua",
+   "short": "Te Marua",
+   "region": "Wellington",
+   "holes": 18,
+   "course": "data/te-marua/course.json",
+   "dem": "data/te-marua/dem.bin",
+   "center": [
+    -41.0884,
+    175.1314
+   ]
+  },
+  {
    "id": "awatere",
    "name": "Awatere",
    "short": "Awatere",
@@ -1179,6 +1443,19 @@
    "center": [
     -41.1947,
     173.0665
+   ]
+  },
+  {
+   "id": "waahi-taakaro",
+   "name": "Waahi Taakaro",
+   "short": "Waahi Taakaro",
+   "region": "Top of South",
+   "holes": 18,
+   "course": "data/waahi-taakaro/course.json",
+   "dem": "data/waahi-taakaro/dem.bin",
+   "center": [
+    -41.2804,
+    173.3285
    ]
   },
   {
@@ -1304,6 +1581,45 @@
    "center": [
     -43.4612,
     172.4819
+   ]
+  },
+  {
+   "id": "ellesmere",
+   "name": "Ellesmere",
+   "short": "Ellesmere",
+   "region": "Canterbury",
+   "holes": 18,
+   "course": "data/ellesmere/course.json",
+   "dem": "data/ellesmere/dem.bin",
+   "center": [
+    -43.7728,
+    172.2487
+   ]
+  },
+  {
+   "id": "fairlie",
+   "name": "Fairlie",
+   "short": "Fairlie",
+   "region": "Canterbury",
+   "holes": 18,
+   "course": "data/fairlie/course.json",
+   "dem": "data/fairlie/dem.bin",
+   "center": [
+    -44.1039,
+    170.8354
+   ]
+  },
+  {
+   "id": "ferrymead",
+   "name": "Ferrymead",
+   "short": "Ferrymead",
+   "region": "Canterbury",
+   "holes": 18,
+   "course": "data/ferrymead/course.json",
+   "dem": "data/ferrymead/dem.bin",
+   "center": [
+    -43.5642,
+    172.7
    ]
   },
   {
@@ -1462,22 +1778,30 @@
    ]
   },
   {
-   "id": "gemini-golf",
-   "name": "Geminigolf",
-   "short": "Geminigolf",
+   "id": "frankton-golf-centre",
+   "name": "Frankton Golf Centre",
+   "short": "Frankton Golf Centre",
+   "region": "Otago & Southland",
    "holes": 9,
-   "course": "data/gemini-golf/course.json",
-   "dem": "data/gemini-golf/dem.bin",
+   "course": "data/frankton-golf-centre/course.json",
+   "dem": "data/frankton-golf-centre/dem.bin",
    "center": [
-    -36.488999,
-    174.680738
-   ],
-   "region": "Auckland",
-   "updatedAt": "2026-12-19T00:37:52Z",
-   "schemaVersion": 1,
-   "rev": "c53fb5c6c3",
-   "bytes": 257351
+    -45.018,
+    168.7355
+   ]
+  },
+  {
+   "id": "gladfield",
+   "name": "Gladfield",
+   "short": "Gladfield",
+   "region": "Otago & Southland",
+   "holes": 10,
+   "course": "data/gladfield/course.json",
+   "dem": "data/gladfield/dem.bin",
+   "center": [
+    -45.9029,
+    170.3102
+   ]
   }
- ],
- "updatedAt": "2026-12-19T00:37:52Z"
+ ]
 }
