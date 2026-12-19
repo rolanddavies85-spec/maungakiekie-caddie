@@ -178,6 +178,17 @@ function rain48() { const w = st.wx; if (!w || !w.hourly || !w.hourly.precipitat
   return { mm, now: w.current.precipitation || 0 }; }
 function autoCond() { const r = rain48(); if (r.mm == null) return 'normal'; return r.mm > 10 || r.now >= 0.2 ? 'wet' : r.mm >= 2 ? 'normal' : 'firm'; }
 const condNow = () => S.cond === 'auto' || !S.cond ? autoCond() : S.cond;
+/* v56: green pace inferred silently from the last 24-48 h of rain, humidity and wind (no toggle). A manual Wet / Firm course setting wins. */
+function greenPace() { const w = st.wx, M = { k: 'medium', label: 'Medium', mult: 1, stimp: 10, note: '' };
+  if (S.cond && S.cond !== 'auto') return S.cond === 'wet' ? { k: 'slow', label: 'Slow & soft', mult: 0.88, stimp: 8.8, note: 'Greens soft after rain' } : S.cond === 'firm' ? { k: 'quick', label: 'Quick & firm', mult: 1.1, stimp: 11, note: 'Greens running quick' } : M;
+  if (!w || !w.hourly || !w.hourly.precipitation) return M;
+  const H_ = w.hourly, ns = nowHourStr(); let last = -1; H_.time.forEach((t, i) => { if (t.slice(0, 13) <= ns) last = i; }); if (last < 0) return M;
+  const sum = (a, n) => { let t = 0; for (let i = Math.max(0, last - n + 1); i <= last; i++) t += a[i] || 0; return t; }, avg = (a, n) => { let t = 0, c = 0; for (let i = Math.max(0, last - n + 1); i <= last; i++) if (a[i] != null) { t += a[i]; c++; } return c ? t / c : null; };
+  const r24 = sum(H_.precipitation, 24), r48 = sum(H_.precipitation, 48), rh = avg(H_.relative_humidity_2m || [], 12), wd = avg(H_.wind_speed_10m || [], 6);
+  const soft = r24 * 0.3 + (r48 - r24) * 0.12 + (rh != null ? Math.max(0, rh - 75) * 0.03 : 0) - (wd != null ? Math.max(0, wd - 4) * 0.15 : 0);
+  if (soft >= 1.5 || (w.current && w.current.precipitation >= 0.5)) return { k: 'slow', label: 'Slow & soft', mult: 0.88, stimp: 8.8, note: 'Greens soft after rain' };
+  if (r48 < 1 && ((rh != null && rh < 72) || (wd != null && wd >= 5))) return { k: 'quick', label: 'Quick & firm', mult: 1.1, stimp: 11, note: 'Greens running quick' };
+  return M; }
 const CONDS = ['wet', 'normal', 'firm'], cap = w => w[0].toUpperCase() + w.slice(1);
 // distance fraction: warmer/thinner air = ball flies further (plays shorter). ~0.18 %/°C vs 20 °C; ~0.05 %/hPa vs 1013 hPa
 function airFrac(a) { return -0.0018 * (a.c - 20) + (a.p ? 0.00053 * (a.p - 1013.25) : 0); }
@@ -192,16 +203,23 @@ function windNow() { // -> {ms, from, src, gust}
 /* ---------- physics ---------- */
 /* learned club distances: average measured distance of GOOD shots only (bad/mishit and rough/bunker recovery shots excluded); needs >= 3 good shots */
 const MIN_LEARN = 3;
-function learned() { const A = {}, rs = S.lrReset || {}; allShots([R].concat(PAST, OTHER)).forEach(s => { if (!s.club || s.club === '?') return; if ((s.t || 0) <= Math.max(rs['*'] || 0, rs[s.club] || 0)) return; // one-tap reset hides older shots (scores untouched)
-    const a = A[s.club] || (A[s.club] = { good: [], lat: [], bad: 0, rec: 0 }); if (s.bad) a.bad++; else if (s.lie === 'rough' || s.lie === 'bunker') a.rec++; else { a.good.push(s.m); if (typeof s.lat === 'number') a.lat.push(s.lat); } });
-  for (const k in A) { const g = A[k].good, q = A[k].lat, mean = v => v.reduce((x, y) => x + y, 0) / v.length; A[k].avg = g.length ? mean(g) : null;
-    A[k].latAvg = q.length ? mean(q) : null; A[k].latSd = q.length > 1 ? Math.sqrt(q.reduce((x, y) => x + (y - A[k].latAvg) * (y - A[k].latAvg), 0) / (q.length - 1)) : null; } return A; }
+function learned() { const A = {}, rs = S.lrReset || {}, mean = v => v.reduce((x, y) => x + y, 0) / v.length, sd = (v, m) => v.length > 1 ? Math.sqrt(v.reduce((x, y) => x + (y - m) * (y - m), 0) / (v.length - 1)) : null;
+  allShots([R].concat(PAST, OTHER)).forEach(s => { if (!s.club || s.club === '?' || /putt/i.test(s.club)) return; if ((s.t || 0) <= Math.max(rs['*'] || 0, rs[s.club] || 0)) return; // one-tap reset hides older shots (scores untouched)
+    const a = A[s.club] || (A[s.club] = { all: [], bad: 0, rec: 0 }); a.all.push(s); if (s.bad) a.bad++; else if (s.lie === 'rough' || s.lie === 'bunker') a.rec++; });
+  /* v56 dual stats. CLEAN = typical swing: no flagged misses, no recovery shots from rough / bunker, and automatic outlier filter (< 60 % or > 135 % of the typical carry = duffs, thins, punch-outs).
+     TOTAL = every shot of that club, misses included, with the full left / right spread. */
+  for (const k in A) { const a = A[k], cand = a.all.filter(s => !s.bad && s.lie !== 'rough' && s.lie !== 'bunker'), srt = (cand.length ? cand : a.all).map(s => s.m).sort((x, y) => x - y), typ = srt.length ? srt[Math.floor((srt.length - 1) / 2)] : 0;
+    const clean = cand.filter(s => s.m >= 0.6 * typ && s.m <= 1.35 * typ); a.out = cand.length - clean.length;
+    a.good = clean.map(s => s.m); a.lat = clean.filter(s => typeof s.lat === 'number').map(s => s.lat);
+    a.avg = a.good.length ? mean(a.good) : null; a.latAvg = a.lat.length ? mean(a.lat) : null; a.latSd = sd(a.lat, a.latAvg);
+    a.tm = a.all.map(s => s.m); a.tlat = a.all.filter(s => typeof s.lat === 'number').map(s => s.lat); a.tAvg = a.tm.length ? mean(a.tm) : null;
+    a.tLatAvg = a.tlat.length ? mean(a.tlat) : null; a.tLatSd = sd(a.tlat, a.tLatAvg); delete a.all; } return A; }
 /* shot dispersion: default shape (slight fade = +8 m driver -> +2 m wedges, linear in carry) + realistic 1-sigma widths; blended with learned lateral bias/spread once >= 3 clean shots */
 const SHAPE_K = { draw: -1, straight: 0, slight: 1, fade: 1.9 };
 function dispersion(club, carryM, L) { const f = Math.max(0, Math.min(1, (carryM - 70) / 165)), k = (SHAPE_K[S.shape] || 0) * HS(), defBias = k * (2 + 6 * f), t = Math.max(0, Math.min(1, (carryM - 150) / 60)), defSd = (0.035 + 0.025 * t) * carryM + 1, depSd = (0.060 - 0.022 * t) * carryM + 1;   // v13c: wedges/irons are longer than wide (carry spread > lateral), driver/woods wider than long
-  const l = L && L[club], n = l ? l.lat.length : 0; if (n < MIN_LEARN) return { bias: defBias, sd: defSd, depSd, n, learned: false };
-  const w = n / (n + 4), sdL = Math.max(l.latSd || 0, defSd * 0.5);
-  return { bias: w * l.latAvg + (1 - w) * defBias, sd: Math.sqrt(w * sdL * sdL + (1 - w) * defSd * defSd), depSd, n, learned: true, w }; }
+  const l = L && L[club], n = l ? l.tlat.length : 0; if (n < MIN_LEARN) return { bias: defBias, sd: defSd, depSd, n, learned: false };   // v56: the TRUE (total) left / right spread drives risk, never the flattering clean set
+  const w = n / (n + 4), sdL = Math.max(l.tLatSd || 0, defSd * 0.5);
+  return { bias: w * l.tLatAvg + (1 - w) * defBias, sd: Math.sqrt(w * sdL * sdL + (1 - w) * defSd * defSd), depSd, n, learned: true, w }; }
 function bagClubs() { const L = S.learn ? learned() : {};
   return bag.filter(c => c.on && c.c > 0).map(c => { const l = L[c.n]; return l && l.good.length >= MIN_LEARN ? Object.assign({}, c, { c: l.avg * YD, learned: true }) : c; }).sort((a, b) => a.c - b.c); }
 function pinPoints(h, B) { // front / mid / back (edges) along ball -> green centre line
@@ -396,7 +414,7 @@ const edgeDist = (h, x, y) => { const r = h.gr[0]; let m = 1e9; for (let i = 0; 
 /* Best place to land, relative to the approach vector ball -> green centre.  Cached per hole + approach angle (3 degree buckets). */
 function greenAdvice(h, B, gHD) { const g = gHD || h.slope; if (!g) return null; const CK = gHD ? '_advHD' : '_adv';   // v47: Green View passes the 0.5 m HD tilt; the caddie maths keep the dem.bin one
   let dx = h.gc[0] - B[0], dy = h.gc[1] - B[1], L = hyp(dx, dy); if (L < 12) { const p = atS(h.line, h.cum, Math.max(0, h.len - 45)); dx = h.gc[0] - p[0]; dy = h.gc[1] - p[1]; L = hyp(dx, dy) || 1; }
-  const d = [dx / L, dy / L], r = [d[1], -d[0]], key = Math.round(Math.atan2(d[0], d[1]) * 60 / Math.PI); if (h[CK] && h[CK].key === key && h[CK].g === g) return h[CK].v;
+  const d = [dx / L, dy / L], r = [d[1], -d[0]], key = Math.round(Math.atan2(d[0], d[1]) * 60 / Math.PI); const pace = greenPace(); if (h[CK] && h[CK].key === key && h[CK].g === g && h[CK].pk === pace.k) return h[CK].v;
   const a = g.fall[0] * d[0] + g.fall[1] * d[1], l = g.fall[0] * r[0] + g.fall[1] * r[1];   // a>0 falls away from player (front-to-back); l>0 falls to the right
   const along = g.pct * a, lat = g.pct * l, aA = Math.abs(along), aL = Math.abs(lat), steep = g.pct >= GREEN_T;
   const useA = steep && (aA >= GREEN_T || aA >= aL), useL = steep && (aL >= GREEN_T || aL > aA);
@@ -415,10 +433,10 @@ function greenAdvice(h, B, gHD) { const g = gHD || h.slope; if (!g) return null;
   let text, hint;
   if (!steep) { text = 'Flat green (' + gr1(g.pct) + ') · land centre'; hint = ''; }
   else if (toward) { text = 'Land ' + pos + ' · uphill putt (' + gr1(aA) + ' back to front' + ')' + (hazSide ? ' · hazard ' + hazSide + ', stay central' : useL ? '' : ' · don\'t go long'); hint = 'Land ' + pos + ' · uphill putt'; }
-  else if (away) { const ro = Math.round(1 + aA * 1.5); text = 'Slopes away (' + gr1(aA) + ') · land ' + pos + (side ? '' : ' edge') + ', will run out ~' + ro + ' m' + (useL ? ' (' + gr1(aL) + ' ' + latLab + ')' : '') + (hazSide ? ' · hazard ' + hazSide : ''); hint = 'Slopes away · land ' + pos; }
+  else if (away) { const ro = Math.round((1 + aA * 1.5) * pace.mult); text = 'Slopes away (' + gr1(aA) + ') · land ' + pos + (side ? '' : ' edge') + ', will run out ~' + ro + ' m' + (useL ? ' (' + gr1(aL) + ' ' + latLab + ')' : '') + (hazSide ? ' · hazard ' + hazSide : ''); hint = 'Slopes away · land ' + pos; }
   else { text = 'Land ' + side + ' (low side) · uphill putt into the break (' + gr1(aL) + ' ' + latLab + ')' + (hazSide ? ' · hazard ' + hazSide + ', stay central' : ''); hint = 'Land ' + (hazSide ? 'centre' : side) + ' · uphill putt'; }
   if (useL && hazSide && !useA) text = 'Land centre · ' + hazSide + ' side has a hazard (' + gr1(aL) + ' ' + latLab + ')';
-  const v = { pct: g.pct, along, lat, steep, text, hint, P: pt, fall: g.fall, away, toward, side, hazSide, r: 3 }; h[CK] = { key, g, v }; return v; }
+  const v = { pct: g.pct, along, lat, steep, text, hint, P: pt, fall: g.fall, away, toward, side, hazSide, r: 3 }; v.pace = pace.note; h[CK] = { key, g, pk: pace.k, v }; return v; }
 /* ---------- v13: ball flight (launch / apex / descent by club) ---------- */
 /* [name test, launch angle deg, lift coefficient]: a point-mass flight (drag + lift) is solved for the speed that gives the requested carry, so apex and descent come out realistic per club */
 const FLIGHT = [[/^driver/i, 12.5, .17], [/wood|^[2-7]w$/i, 14, .21], [/hybrid|rescue/i, 15.5, .23], [/^[2-5] ?(iron|i)$/i, 17.5, .26], [/^[67] ?(iron|i)$/i, 21, .29], [/^[89] ?(iron|i)$/i, 27, .33], [/^(pw|pitch)/i, 31, .34]];
@@ -450,6 +468,13 @@ function treesFor(h) { if (!TREES) return []; if (h._tz) return h._tz;
 const inZone = (z, x, y) => x >= z.bb[0] && x <= z.bb[1] && y >= z.bb[2] && y <= z.bb[3] && inRing(x, y, z.ring);
 function treePen(h, x, y, r) { if (!TREES || !S.trees) return 0; let p = 0; const probes = [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]];
   for (const z of treesFor(h)) { if (z.h < 6) continue; for (const [a, b] of probes) if (inZone(z, x + a, y + b)) p += (a === 0 && b === 0 ? 6 : 1.5) * Math.min(2, z.h / 12); } return p; }
+/* v56: blind-crest line of sight (eye ~1.6 m over the ball, terrain only) + plain-English miss side / bail-out for the landing area */
+function missSide(h, P, d, sd) { const r = [d[1], -d[0]], TZ = treesFor(h), cost = (x, y) => { let c = hazPenalty(h, x, y, 0) / 9 + otherHolePen(h, x, y, 0); for (const z of TZ) if (z.h >= 8 && inZone(z, x, y)) { c += 12; break; } return c; };
+  let l = 0, rt = 0; for (const m of [1, 1.7, 2.4]) { l += cost(P[0] - r[0] * m * sd, P[1] - r[1] * m * sd); rt += cost(P[0] + r[0] * m * sd, P[1] + r[1] * m * sd); }
+  return rt - l >= 4 ? 'left' : l - rt >= 4 ? 'right' : ''; }
+function blindCheck(B, L, d, dist, zB) { if (dist < 45) return null; const eye = zB + 1.6, tz = getZ(L[0], L[1]) + 1; let best = null;
+  for (let s = 14; s <= dist - 8; s += 4) { const x = B[0] + d[0] * s, y = B[1] + d[1] * s, ex = getZ(x, y) - (eye + (tz - eye) * s / dist); if (ex > 0.5 && (!best || ex > best.ex)) best = { ex, s }; }
+  return best ? { s: best.s, text: 'Blind over crest at ' + fmt(dU(best.s)) + ' ' + dUnit() + '.' } : null; }
 /* Shot-line clearance: ball height (club trajectory + ball->target elevation trend) vs DSM-derived canopy top along the aim line, ball -> target */
 function treeCheck(h, B, d, dist, zB, dz, club) { if (!TREES || !S.trees || dist < 25) return null; const T = treesFor(h); if (!T.length) return null; const tj = trajectory(club, dist);
   const probe = u => { const hits = []; let cur = null;
@@ -658,11 +683,26 @@ function compute() {
       if (k.c - (why === 'front edge' ? 1.0 : 1.2816) * dm * YD >= Rp) { pick = k; break; } /* ~84 % to clear a plain front edge, ~90 % to clear front trouble / a false front */ const nx = clubs[i + 1]; if (!nx || nx.c > Bp) break; }
     if (pick && pick !== rec) { ns = { from: rec.n, to: pick.n, why, text: 'Club up to ' + abbr(pick.n) + '. Carry ' + why }; rec = pick; }
     else if (gf && gf.ff) ns = { ff: true, text: gfText({ ff: gf.ff }) }; }
+  /* v56 silent risk coaching (tee shots only, once per shot, no mid-round nagging). Uses the TRUE left / right spread (Total set):
+     tight hole (trouble inside the spread) -> club down to the tighter club; one side open -> shift the aim away from the trouble. A tighter driver spread lowers the risk score, so the driver comes back by itself. */
+  let risk = null, riskShift = 0;
+  if (mode === 'tee' && rec && !short && !st.club && dist >= 60) { const TZ = treesFor(h);
+    const costAt = (x, y) => { let c = hazPenalty(h, x, y, 0) / 9 + otherHolePen(h, x, y, 0); if (TZ.length) for (const z of TZ) if (z.h >= 8 && inZone(z, x, y)) { c += 12; break; } return c; };
+    const riskOf = k => { const dm = Math.min(dist, k.c / YD), ds = dispersion(k.n, dm, LRN), P = [B[0] + d[0] * dm, B[1] + d[1] * dm], W_ = [[-2, .1], [-1, .25], [0, .3], [1, .25], [2, .1]]; let t = 0, lt = 0, rt = 0;
+      for (const [m, w] of W_) { const u = ds.bias + m * ds.sd, c = w * costAt(P[0] + rv[0] * u, P[1] + rv[1] * u); t += c; if (m < 0) lt += c; else if (m > 0) rt += c; }
+      return { t, lt, rt, sd: ds.sd }; };
+    const r0 = riskOf(rec), i0 = clubs.indexOf(rec);
+    if (r0.t >= 6 && i0 > 0) { for (let i = i0 - 1; i >= 0 && i >= i0 - 2; i--) { const k = clubs[i]; if (k.c / YD < dist * 0.6) break; const r1 = riskOf(k);
+        if (r1.t <= r0.t * 0.4) { risk = { kind: 'club', from: rec.n, to: k.n, shift: 0, save: Math.max(0.05, Math.min(0.6, (r0.t - r1.t) / 40)), text: 'Tight hole. ' + abbr(k.n) + ' keeps it in play' }; rec = k; break; } } }
+    const r2 = riskOf(rec); if (!risk || risk.kind === 'club') { const a = r2.lt, b2 = r2.rt;
+      if ((a >= 3 && b2 < 1) || (b2 >= 3 && a < 1)) { riskShift = Math.min(8, Math.max(2, 0.8 * r2.sd)) * (b2 > a ? 1 : -1); const sv = Math.max(0.05, Math.min(0.4, Math.max(a, b2) / 40));   // + = aim left (trouble right)
+        if (risk) { risk.shift = riskShift; risk.text += '. Aim ' + (riskShift > 0 ? 'left' : 'right'); risk.save += sv; } else risk = { kind: 'aim', shift: riskShift, save: sv, text: (b2 > a ? 'Trouble right. Aim ' : 'Trouble left. Aim ') + (riskShift > 0 ? 'left' : 'right') + ' of the line' }; } } }
   const clubSel = (st.club && (clubs.find(k => k.n === st.club) || bag.find(k => k.n === st.club))) || rec, dsp = clubSel ? dispersion(clubSel.n, Math.min(dist, clubSel.c / YD), LRN) : dispersion('', dist, null);
-  const biasAim = S.aimBias ? dsp.bias : 0, A2 = [A[0] - rv[0] * biasAim, A[1] - rv[1] * biasAim];   // start line: aim opposite the curve (fade -> aim left)
-  const av = S.aimBias ? A2 : A, al = hyp(av[0] - B[0], av[1] - B[1]) || 1, tree = treeCheck(h, B, [(av[0] - B[0]) / al, (av[1] - B[1]) / al], dist, zB, dz, clubSel ? clubSel.n : '');
+  const biasAim = (S.aimBias ? dsp.bias : 0) + riskShift, A2 = [A[0] - rv[0] * biasAim, A[1] - rv[1] * biasAim];   // start line: aim opposite the curve (fade -> aim left)
+  const av = S.aimBias || riskShift ? A2 : A, al = hyp(av[0] - B[0], av[1] - B[1]) || 1, tree = treeCheck(h, B, [(av[0] - B[0]) / al, (av[1] - B[1]) / al], dist, zB, dz, clubSel ? clubSel.n : '');
+  const blind = !onGreen && mode !== 'putt' ? blindCheck(B, L, d, dist, zB) : null, missS = !onGreen && dist >= 40 ? missSide(h, [B[0] + d[0] * Math.min(dist, (clubSel ? clubSel.c / YD : dist)), B[1] + d[1] * Math.min(dist, (clubSel ? clubSel.c / YD : dist))], d, dsp.sd) : '';
   const gadv = h.slope ? greenAdvice(h, B) : null, tip = gadv && gadv.steep && hyp(B[0] - h.gc[0], B[1] - h.gc[1]) <= 140 && pr0(h, B) > 8 ? gadv : null;
-  st.calc = { mode, B, L, A, A2, dsp, biasAim, gadv, d, dist, distYd, dz, head, cross, windAdj, slopeAdj, tempAdj, lieAdj, condAdj, cond, lie, air, roll, rollWarn, greenside, tip, plays, rec, short, bear, drift, driftYd: drift * YD, crossAdj, tree, bank, shapeMul: shapeMul(cross), pp, pinPt, hz, wind, notes: notes.filter(Boolean), zB, remRoute, clubs, lieS, lieLat, lieSlAdj, aimShift: drift + lieLat, ns, gf, strat, pinTap, ap: ap && { cost: ap.cost, parts: ap.parts } };
+  st.calc = { mode, B, L, A, A2, dsp, biasAim, gadv, d, dist, distYd, dz, head, cross, windAdj, slopeAdj, tempAdj, lieAdj, condAdj, cond, lie, air, roll, rollWarn, greenside, tip, plays, rec, short, bear, drift, driftYd: drift * YD, crossAdj, tree, bank, shapeMul: shapeMul(cross), pp, pinPt, hz, wind, notes: notes.filter(Boolean), zB, remRoute, clubs, lieS, lieLat, lieSlAdj, aimShift: drift + lieLat, ns, risk, blind, miss: missS, gf, strat, pinTap, ap: ap && { cost: ap.cost, parts: ap.parts } };
 }
 
 /* ---------- v51: Full-Course Overview ("Course" map view) ----------
@@ -717,7 +757,7 @@ function drawCourseOverview() {
   { const h = curHole(); if (h) { route(h); ctx.lineWidth = 7; ctx.strokeStyle = 'rgba(0,0,0,.5)'; ctx.stroke(); ctx.lineWidth = 3.6; ctx.strokeStyle = '#34d399'; ctx.stroke(); arrow(h, '#34d399');
       const [tx, ty] = xy2s(h.tee[0], h.tee[1]); ctx.beginPath(); ctx.arc(tx, ty, 4.5, 0, 7); ctx.fillStyle = '#34d399'; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(0,0,0,.6)'; ctx.stroke(); } }
   let nextTeeScr = null;
-  if (NH > 1) { const h = HOLES[nxt - 1]; if (h && h.ref !== cur) { const [tx, ty] = xy2s(h.tee[0], h.tee[1]); nextTeeScr = [tx, ty]; ctx.beginPath(); ctx.arc(tx, ty, 9, 0, 7); ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,.5)'; ctx.stroke(); ctx.lineWidth = 2.4; ctx.strokeStyle = '#f5c542'; ctx.stroke(); } }
+  if (NH > 1 && gpsSure() && (hdOf(cur).done || nextTeeOk(st.gps.x, st.gps.y))) { const h = HOLES[nxt - 1]; if (h && h.ref !== cur && teeVerified(h)) { const [tx, ty] = xy2s(h.tee[0], h.tee[1]); nextTeeScr = [tx, ty]; ctx.beginPath(); ctx.arc(tx, ty, 9, 0, 7); ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,.5)'; ctx.stroke(); ctx.lineWidth = 2.4; ctx.strokeStyle = '#f5c542'; ctx.stroke(); } }
   // numbered badges at each hole midpoint, pushed apart when they overlap, kept on screen and clear of the map controls
   const B = HOLES.map(h => { const m = coMid(h), [x, y] = xy2s(m[0], m[1]); return { n: h.ref, x, y, ox: x, oy: y }; });
   const avoid = ovRects().filter(r => r[4] !== 'lcol' && r[4] !== 'notes');
@@ -991,7 +1031,7 @@ function gvChevData(h, G, step) {   // v49: precompute valid inside-green chevro
 }
 function drawGreenView(h) { const c = st.calc, G = gvGrid(h), gs = gvSlope(h) || h.slope, adv = gs ? greenAdvice(h, c.B, gs) : c.gadv, sc = view.sc;
   const near = intelFor(h).bunkers.filter(b => b.bi.ok && b.bi.depth >= 0.3 && distToHaz({ haz: [{ kind: 'bunker', f: b.f }] }, h.gc[0], h.gc[1]) < 30).sort((a, b) => b.bi.depth - a.bi.depth)[0];
-  const el = $('gtext'), txt = (adv ? adv.text : 'No slope data for this green') + (near ? ' · ' + bunkerTxt(near.bi, 'Greenside bunker') : '') + (() => { const t = gfText(greenFeatures(h, c.B), true); return t ? ' · ' + t : ''; })();
+  const el = $('gtext'), txt = (adv ? adv.text : 'No slope data for this green') + (greenPace().note ? ' · ' + greenPace().note : '') + (near ? ' · ' + bunkerTxt(near.bi, 'Greenside bunker') : '') + (() => { const t = gfText(greenFeatures(h, c.B), true); return t ? ' · ' + t : ''; })();
   if (el && el.textContent !== txt) el.textContent = txt; const hint = $('gvhint'); if (hint && hint.textContent[0] !== '›') hint.textContent = '› points downhill · Swipe up to return to the hole';
   gvSurface(h, G);
   // layout: everything that must stay clear of chevrons, in CSS px (cached during gestures -> zero forced DOM reflow)
@@ -1149,7 +1189,7 @@ function drawVectors(h, c, F) {
     st.oval = { cx: ex, cy: ey, rx: orx, ry: ory, rot: th, depSd: ds.depSd, latSd: ds.sd, club: c.rec && c.rec.n };
     ctx.save(); ctx.beginPath(); ctx.ellipse(ex, ey, orx, ory, th, 0, Math.PI * 2); ctx.fillStyle = 'rgba(234,179,8,.20)'; ctx.fill(); ctx.lineWidth = 4.2; ctx.strokeStyle = 'rgba(0,0,0,.55)'; ctx.stroke(); ctx.lineWidth = 2.2; ctx.strokeStyle = 'rgba(234,179,8,.95)'; ctx.stroke();
     ctx.beginPath(); ctx.ellipse(ex, ey, orx * .5, ory * .5, th, 0, Math.PI * 2); ctx.lineWidth = 1; ctx.setLineDash([2, 3]); ctx.strokeStyle = 'rgba(248,250,252,.6)'; ctx.stroke(); ctx.restore();
-    if (S.aimBias && Math.abs(c.biasAim) >= 0.7) { const [bx0, by0] = xy2s(c.B[0], c.B[1]), [a2x, a2y] = xy2s(c.A2[0], c.A2[1]); ctx.save(); ctx.setLineDash([7, 6]); ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(190,235,255,.7)'; ctx.beginPath(); ctx.moveTo(bx0, by0); ctx.lineTo(a2x, a2y); ctx.stroke(); ctx.setLineDash([]); ctx.fillStyle = 'rgba(190,235,255,.85)'; ctx.beginPath(); ctx.arc(a2x, a2y, 3.5, 0, 7); ctx.fill(); ctx.restore(); } }
+    if ((S.aimBias || c.risk) && Math.abs(c.biasAim) >= 0.7) { const [bx0, by0] = xy2s(c.B[0], c.B[1]), [a2x, a2y] = xy2s(c.A2[0], c.A2[1]); ctx.save(); ctx.setLineDash([7, 6]); ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(190,235,255,.7)'; ctx.beginPath(); ctx.moveTo(bx0, by0); ctx.lineTo(a2x, a2y); ctx.stroke(); ctx.setLineDash([]); ctx.fillStyle = 'rgba(190,235,255,.85)'; ctx.beginPath(); ctx.arc(a2x, a2y, 3.5, 0, 7); ctx.fill(); ctx.restore(); } }
   // aim line (ball -> aim point) and flight to landing target
   const [bx, by] = xy2s(c.B[0], c.B[1]), [ax, ay] = xy2s(c.A[0], c.A[1]), [lx, ly] = xy2s(c.L[0], c.L[1]);
   ctx.save(); ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(ax, ay); ctx.lineWidth = 6.5; ctx.strokeStyle = 'rgba(0,0,0,.68)'; ctx.stroke(); ctx.lineWidth = 4; ctx.strokeStyle = '#eab308'; ctx.stroke(); ctx.restore();   // v49: crisp dark halo, zero shadowBlur
@@ -1240,7 +1280,10 @@ function updatePanel() {
   else { const a = c.notes.find(x => /^(Firm: land|Wet:)/.test(x)); if (a) lines.push('<div class="nt">' + a + '</div>'); }
   const wl = Math.abs(c.drift) >= 1.5 ? '<div class="nt wnd">Wind ' + (c.cross >= 0 ? 'left to right ' : 'right to left ') + fmt(wU(Math.abs(c.cross) / MPH)) + ' ' + wUnit() + ' · aim ' + fmt(dU(Math.abs(c.drift))) + ' ' + dUnit() + (c.drift > 0 ? ' left' : ' right') + '</div>' : '';
   const nb = $('notes'); const pri = lines.find(l => /class="(tip|warn|nt lie)"/.test(l)) || lines[0], out = [];
-  if (c.tree && S.treeVis) out.push('<div class="tr ' + c.tree.kind + '">' + c.tree.text + '</div>');   // tree-height notes only when the golfer turns Tree heights on (the clearance maths always runs)
+  if (c.blind) out.push('<div class="tr blind">' + c.blind.text + (c.miss ? ' Safe miss ' + c.miss + '.' : '') + '</div>');
+  if (c.risk) out.push('<div class="tr risk">' + c.risk.text + '</div>');
+  else if (c.miss && !c.blind && (c.mode !== 'tee' || c.dist >= 90)) out.push('<div class="tr miss">Safe miss ' + c.miss + '</div>');
+  if (c.tree && (S.treeVis || c.tree.kind === 'tough')) out.push('<div class="tr ' + c.tree.kind + '">' + c.tree.text + '</div>');   // tree-height notes only when the golfer turns Tree heights on (the clearance maths always runs)
   if (c.bank && !/class="warn"/.test(pri || '')) out.push('<div class="tr bank">' + c.bank.text + '</div>');
   if (c.strat) out.push('<div class="tr strat ' + c.strat.kind + '">' + c.strat.text + '</div>');
   if (c.ns) out.push('<div class="tr ns' + (c.ns.ff ? ' ff' : '') + '">' + c.ns.text + '</div>');
@@ -1314,9 +1357,11 @@ function renderCond() { const el = $('condcard'); if (!el) return; const cn = co
 const learnCtl = () => '<div class="ctl"><label>Distances</label><div class="seg"><button data-learn="0" class="' + (!S.learn ? 'on' : '') + '">My bag</button><button data-learn="1" class="' + (S.learn ? 'on' : '') + '">Learned</button></div></div><div class="ctl"><button data-lrst="*" class="sec linkbtn">Reset learned stats</button></div>';
 function resetLearned(k) { S.lrReset[k] = Date.now(); saveS(); toast(k === '*' ? 'Learned club stats reset' : k + ' learned stats reset'); }
 function latTxt(l) { if (!l || l.lat.length < MIN_LEARN) return ''; const b = l.latAvg; return (Math.abs(b) < 0.5 ? 'straight' : fmt(dU(Math.abs(b))) + ' ' + dUnit() + (b > 0 ? ' R' : ' L')) + ' · ±' + fmt(dU(l.latSd || 0)) + ' ' + dUnit(); }
+function totTxt(l) { if (!l || !l.tm || !l.tm.length) return '–'; const u = ' ' + dUnit(), lat = l.tlat.length >= MIN_LEARN ? (Math.abs(l.tLatAvg) < 0.5 ? 'straight' : fmt(dU(Math.abs(l.tLatAvg))) + (l.tLatAvg > 0 ? ' R' : ' L')) + ' ±' + fmt(dU(l.tLatSd || 0)) : '';
+  return fmt(dU(l.tAvg)) + u + (lat ? ' · ' + lat : ''); }
 function learnedList() { const L = learned(), rows = bag.filter(k => L[k.n] && (L[k.n].good.length >= MIN_LEARN || L[k.n].lat.length >= MIN_LEARN)).map(k => { const a = L[k.n];
-    return '<div class="lrow"><span>' + abbr(k.n) + ' · ' + (a.good.length >= MIN_LEARN ? fmt(dU(a.avg)) + ' ' + dUnit() : '–') + (a.lat.length >= MIN_LEARN ? ' · ' + latTxt(a) : ' <span class="dim">· miss: default</span>') + '</span><button data-lrst="' + k.n + '" aria-label="Reset ' + k.n + '">' + ico('reset') + '</button></div>'; });
-  return '<div class="dim" style="font-size:13px;margin:6px 0 2px">Learned (clean shots only, ' + MIN_LEARN + '+ needed)</div>' + (rows.length ? rows.join('') : '<div class="dim" style="font-size:13px">Nothing learned yet · using ' + SHAPES[S.shape].toLowerCase() + ' defaults (driver ' + sg(SHAPE_K[S.shape] * 8) + ' m → wedges ' + sg(SHAPE_K[S.shape] * 2) + ' m)</div>'); }
+    return '<div class="lrow"><span><b>' + abbr(k.n) + '</b> · Clean ' + (a.good.length >= MIN_LEARN ? fmt(dU(a.avg)) + ' ' + dUnit() : '–') + '<br><span class="dim">All shots ' + totTxt(a) + '</span></span><button data-lrst="' + k.n + '" aria-label="Reset ' + k.n + '">' + ico('reset') + '</button></div>'; });
+  return '<div class="dim" style="font-size:13px;margin:6px 0 2px">Learned (Clean ignores duffs and recovery shots, All shots shows your true spread)</div>' + (rows.length ? rows.join('') : '<div class="dim" style="font-size:13px">Nothing learned yet · using ' + SHAPES[S.shape].toLowerCase() + ' defaults (driver ' + sg(SHAPE_K[S.shape] * 8) + ' m → wedges ' + sg(SHAPE_K[S.shape] * 2) + ' m)</div>'); }
 function renderBag() { const rc = st.calc && st.calc.rec;
   $('bagcard').innerHTML = '<div class="ctl"><label>Hand</label><div class="seg" id="seg-hand"><button data-hand="R" class="' + (S.hand !== 'L' ? 'on' : '') + '">Right</button><button data-hand="L" class="' + (S.hand === 'L' ? 'on' : '') + '">Left</button></div></div>' +
     '<div class="ctl stack"><label>Shot shape</label><div class="seg" id="seg-shape">' + Object.keys(SHAPES).map(s => '<button data-shape="' + s + '" class="' + (S.shape === s ? 'on' : '') + '">' + SHAPES[s] + '</button>').join('') + '</div></div>' +
@@ -1334,6 +1379,7 @@ function renderWxSum() { const el = $('wxsum'); if (!el) return; const w = windN
   el.innerHTML = '<div class="row"><span>Mode</span><b class="' + (auto ? 'gold' : '') + '">' + (auto ? 'Automatic' : 'Manual override') + '</b></div>' +
     '<div class="row"><span>Wind</span><b>' + (w.src === 'none' ? '–' : fmt(wU(w.ms)) + ' ' + wUnit() + ' from ' + compass(w.from).split(' ')[0]) + '</b></div>' +
     '<div class="row"><span>Air temperature</span><b>' + (a.known ? Math.round(a.c) + '°C' : '–') + '</b></div>' +
+    '<div class="row"><span>Greens</span><b>' + greenPace().label + '</b></div>' +
     '<div class="row"><span>Course</span><b>' + cap(condNow()) + (r.mm != null ? ' <span class="dim">· ' + fmt(r.mm, r.mm < 10 ? 1 : 0) + ' mm / 48 h</span>' : '') + '</b></div>' +
     (auto ? '' : '<div class="ctl"><button id="btn-wxauto" class="primary2">Back to automatic</button></div>'); }
 function renderSetup() { renderWxSum(); renderCond(); renderWind(); renderBag(); renderOpts(); }
@@ -1360,9 +1406,17 @@ function useGps(p) {
   const [x, y] = ll2xy(p.coords.latitude, p.coords.longitude); st.gps = { x, y, acc: p.coords.accuracy };
   let best = null; HOLES.forEach(h => { const d = project(h.line, h.cum, x, y).d; if (!best || d < best.d) best = { h, d }; });
   st.gpsValid = best.d < 120; let moved = false;
-  if (st.gpsValid && S.autoHole && !st.test && !hdOf(S.hole).shots.length && !hdOf(S.hole).done) { const cd = project(curHole().line, curHole().cum, x, y).d; if (best.h.ref !== S.hole && (cd > 45 || best.d < cd - 20)) { S.hole = best.h.ref; saveS(); st.target = null; st.club = null; st.ball = lieOf(S.hole); moved = true; } }
+  /* v56: high-confidence only. Advance needs GPS accuracy <= 15 m AND (standing on a verified tee, or the current hole is finished and you are close to the next tee). Never jumps to a wrong / unverified tee. */
+  if (st.gpsValid && S.autoHole && !st.test && st.gps.acc <= 15) { const o = hdOf(S.hole), nx = nextTeeOk(x, y);
+    const tgt = !o.shots.length && !o.done ? teeNearGps(x, y) : o.done ? nx : null;
+    if (tgt && tgt.ref !== S.hole) { S.hole = tgt.ref; saveS(); st.target = null; st.club = null; st.ball = lieOf(S.hole); moved = true; } }
   if (!st.test) st.cur = curFromGps();
   autoLie(); update(); }
+const GPS_OK = 15;
+const teeVerified = h => !!h && h.tee && (h.teeSrc === 'gps' || h.teeSrc === 'pin' || (h.tee0 && h.tee0.length === 2));
+function teeNearGps(x, y) { let b = null; for (const h of HOLES) { if (!teeVerified(h)) continue; const d = hyp(x - h.tee[0], y - h.tee[1]); if (d <= 35 && (!b || d < b.d)) b = { h, d }; } return b ? b.h : null; }   // standing on a mapped tee
+function nextTeeOk(x, y) { const n = HOLES[S.hole % HOLES.length]; return n && n.ref !== S.hole && teeVerified(n) && hyp(x - n.tee[0], y - n.tee[1]) <= 70 ? n : null; }   // hole finished + close to the next tee
+const gpsSure = () => !!(st.gps && st.gpsValid && st.gps.acc <= GPS_OK);
 let watchId = null;
 function startGps() { if (!navigator.geolocation || watchId != null) return; watchId = navigator.geolocation.watchPosition(useGps, e => { st.gps = null; st.gpsValid = false; update(); }, { enableHighAccuracy: true, maximumAge: 2000, timeout: 20000 }); }
 function stopGps() { if (watchId != null) navigator.geolocation.clearWatch(watchId); watchId = null; st.gpsValid = false; }
@@ -1386,7 +1440,7 @@ function logShot(quiet) { const o = hdOf(S.hole); if (o.done) { toast('This hole
   const w = hdW(), club = st.club || (st.calc.rec ? st.calc.rec.n : '?'), src = st.cur.src;
   const landed = detectLand(st.cur.x, st.cur.y), from = w.shots.length ? (st.lie || 'fairway') : 'tee';
   const tb = st.calc.bear, bx_ = Math.cos(tb * Math.PI / 180), by_ = -Math.sin(tb * Math.PI / 180), lat = m >= 15 ? +((st.cur.x - st.ball.x) * bx_ + (st.cur.y - st.ball.y) * by_).toFixed(1) : undefined; // +right / -left of the intended target line
-  w.shots.push({ n: w.shots.length + 1, club, lie: from, landed, fx: st.ball.x, fy: st.ball.y, tx: st.cur.x, ty: st.cur.y, m, tb: +tb.toFixed(1), lat, src, t: Date.now() }); w.act.push('s'); saveR();
+  w.shots.push({ n: w.shots.length + 1, club, lie: from, landed, fx: st.ball.x, fy: st.ball.y, tx: st.cur.x, ty: st.cur.y, m, tb: +tb.toFixed(1), lat, src, t: Date.now() }); { const rk = st.calc && st.calc.risk, lp = w.shots[w.shots.length - 1]; if (rk && rk.save && (!st.club || (st.calc.rec && st.club === st.calc.rec.n))) lp.sv = +rk.save.toFixed(2); } w.act.push('s'); saveR();
   st.ball = { x: st.cur.x, y: st.cur.y, src: 'mark' }; st.lie = landed === 'green' ? 'fairway' : landed; st.lieMan = null; st.test = false; st.cur = curFromGps(); if (st.cur && hyp(st.cur.x - st.ball.x, st.cur.y - st.ball.y) > 3) st.cur = null; st.target = null; st.club = null; update();
   if (!quiet) toast('Shot ' + w.shots.length + ' logged · ' + abbr(club) + ' · ' + fmt(dU(m)) + ' ' + dUnit()); return { club, m }; }
 const markBall = () => { logShot(false); };
@@ -1483,8 +1537,10 @@ function renderScore() { const el = $('v-score'); if (!el || !HOLES.length) retu
   cur.forEach(n => R.holes[n].shots.forEach((s, i) => rows.push('<tr class="' + (s.bad ? 'badrow' : n === S.hole ? 'act' : '') + '"><td>' + n + '</td><td>' + s.n + '</td><td>' + s.club + '</td><td>' + (s.lie ? cap(s.lie) : '–') + '</td><td>' + fmt(dU(s.m)) + ' ' + dUnit() + (typeof s.lat === 'number' && Math.abs(s.lat) >= 1 ? ' <span class="dim">' + fmt(dU(Math.abs(s.lat))) + (s.lat > 0 ? 'R' : 'L') + '</span>' : '') + '</td><td><button class="badbtn' + (s.bad ? ' on' : '') + '" data-bad="' + n + ':' + i + '" aria-pressed="' + !!s.bad + '">' + (s.bad ? 'Bad' : 'Bad shot') + '</button></td></tr>')));
   html += '<h2>Shot log</h2><div class="card" id="shotlog">' + (rows.length ? '<table class="slog"><tr><th>Hole</th><th>Shot</th><th>Club</th><th>Lie</th><th>Dist</th><th></th></tr>' + rows.join('') + '</table><div class="dim" style="font-size:12px;margin-top:4px">Bad shots still count on the scorecard but are left out of club averages.</div>' : '<div class="dim">No shots logged yet. Tap Mark Ball after each shot.</div>') + '</div>';
   const L = learned(), ar = bag.filter(k => L[k.n]).map(k => { const a = L[k.n], g = a.good.length, eff = S.learn && g >= MIN_LEARN;
-    return '<tr><td>' + k.n + '</td><td><b>' + (g ? fmt(dU(a.avg)) : '–') + '</b> <span class="dim">' + dUnit() + '</span></td><td>' + g + ' good' + (a.bad ? ', ' + a.bad + ' bad' : '') + (a.rec ? ', ' + a.rec + ' rough/bunker' : '') + (a.bad || a.rec ? ' excl.' : '') + '</td><td>' + (eff ? '<span class="lrn">in use</span>' : fmt(dU(k.c / YD))) + '</td></tr>' + (a.lat.length >= MIN_LEARN ? '<tr><td></td><td colspan="3" class="dim">miss ' + latTxt(a) + '</td></tr>' : ''); });
-  html += '<h2>Club averages</h2><div class="card" id="clubavg">' + learnCtl() + (ar.length ? '<table class="slog"><tr><th>Club</th><th>Learned avg</th><th>From</th><th>Bag</th></tr>' + ar.join('') + '</table><div class="dim" style="font-size:12px;margin-top:4px">Shots from rough/bunker and bad shots are excluded. A club needs ' + MIN_LEARN + ' good shots before the caddie uses its average.</div>' : '<div class="dim">Averages appear once shots are logged.</div>') + '</div>';
+    return '<tr><td>' + k.n + '</td><td><b>' + (g ? fmt(dU(a.avg)) : '–') + '</b> <span class="dim">' + dUnit() + '</span></td><td class="dim">' + totTxt(a) + '</td><td>' + (eff ? '<span class="lrn">in use</span>' : fmt(dU(k.c / YD))) + '</td></tr>' + ''; });
+  { const sv = ss.reduce((t, x) => t + (x.sv || 0), 0), nsv = ss.filter(x => x.sv).length;
+    html += '<h2>Round recap</h2><div class="card recap" id="recap">' + (nsv ? '<div class="big">About ' + fmt(sv, 1) + ' strokes saved</div><div class="dim">By playing safe on ' + nsv + (nsv === 1 ? ' hole' : ' holes') + ' (tighter club or aim away from trouble)</div>' : '<div class="dim">Safe-play savings appear here as you log tee shots.</div>') + '</div>'; }
+  html += '<h2>Club averages</h2><div class="card" id="clubavg">' + learnCtl() + (ar.length ? '<table class="slog"><tr><th>Club</th><th>Clean</th><th>All shots</th><th>Bag</th></tr>' + ar.join('') + '</table><div class="dim" style="font-size:12px;margin-top:4px">Shots from rough/bunker and bad shots are excluded. Clean is the number the caddie plays to. All shots includes every miss.</div>' : '<div class="dim">Averages appear once shots are logged.</div>') + '</div>';
   html += '<h2>Past rounds</h2><div class="card" id="past">' + (PAST.length ? PAST.map(r => '<div class="row"><span>' + new Date(r.start).toLocaleDateString('en-NZ', { day: 'numeric', month: 'short' }) + ' · ' + r.thru + (r.thru === 1 ? ' hole' : ' holes') + '</span><b>' + r.sc + ' (' + (r.thru ? relStr(r.sc - r.par) : '–') + ')</b></div>').join('') : '<div class="dim">No past rounds yet.</div>') + '</div>' +
     '<div style="padding:0 8px"><button id="btn-newround" style="width:100%">New round</button></div>';
   el.innerHTML = html; }
@@ -1713,6 +1769,23 @@ async function fetchPack(c) { const [cj, buf] = await Promise.all([fetch(packUrl
 async function saveOffline() { const near = lastLL ? COURSES.filter(c => kmTo(c) <= 60) : [], list = near.length ? near : [curCourse()]; let n = 0;
   for (const c of list) { try { toast('Saving ' + c.name + ' (' + (++n) + '/' + list.length + ')…', 4000); await fetchPack(c); } catch (e) { console.warn(e); } }
   toast(list.length + ' course' + (list.length === 1 ? '' : 's') + ' saved for offline play'); renderCourseUI(); }
+/* v56: 1-tap offline pack for the active course: course.json, dem.bin, greens_hd.bin, trees.json (kaddify-maps-v1) + overview and green aerial tiles (kaddify-tiles-v1) */
+let OFFX = LS.get('offline-full', {}), OFFP = null;
+function offBtn() { const c = curCourse(); if (!c) return ''; const busy = OFFP && OFFP.id === c.id, done = !busy && OFFX[c.id] === packRev(c) && OFFX[c.id] !== undefined;
+  return '<button class="sec offbtn' + (done ? ' done' : '') + '" data-offl="1"' + (busy ? ' disabled' : '') + '>' + ico(done ? 'check' : 'down') + (busy ? 'Saving ' + OFFP.p + '%' : done ? 'Saved offline' : 'Save offline') + '</button>' + (busy ? '<div class="offprog"><i style="width:' + OFFP.p + '%"></i></div>' : ''); }
+function offRefresh() { renderCourseUI(); const e = $('offpick'); if (e) e.innerHTML = offBtn(); }
+async function saveOfflinePack() { if (OFFP || !C || !window.caches) { if (!window.caches) toast('Offline saving is not available here'); return; } const c = curCourse(); OFFP = { id: c.id, p: 0 }; offRefresh();
+  try { const mc = await caches.open('kaddify-maps-v1'), tc = await caches.open('kaddify-tiles-v1'), abs = u => new URL(u, location.href).href;
+    const files = [[packUrl(c, 'course'), true], [packUrl(c, 'dem'), true], [ghdUrl(c), false], [treeUrl(c), false]], tiles = [], seen = new Set();
+    const add = t => { const k = t.join('/'); if (!seen.has(k)) { seen.add(k); tiles.push(t); } };
+    for (const h of HOLES) { greenDetailTiles(h).forEach(add); } try { const pl = planCourseTiles(); if (pl) pl.list.forEach(add); } catch (e) {}
+    const total = files.length + tiles.length; let n = 0; const tick = () => { n++; const p = Math.min(99, Math.round(n * 100 / total)); if (p !== OFFP.p) { OFFP.p = p; offRefresh(); } };
+    for (const [u, req] of files) { try { const k = abs(u); if (!(await mc.match(k))) { const r = await fetch(u); if (r.ok) await mc.put(k, r); else if (req) throw new Error('HTTP ' + r.status); } } catch (e) { if (req) throw e; } tick(); }
+    await pool(tiles, 6, async ([z, x, y]) => { try { const u = new URL(tileUrl(z, x, y), location.href), key = u.origin + u.pathname + (TILE_US ? u.search : ''); if (!(await tc.match(key))) { const r = await fetch(TILE_US ? key : key + u.search, { mode: 'cors', credentials: 'omit' }); if (r.ok) await tc.put(key, r); } } catch (e) {} tick(); });
+    OFFX[c.id] = packRev(c); LS.set('offline-full', OFFX); OFF[c.id] = packRev(c); LS.set('offline', OFF); toast('Saved offline'); }
+  catch (e) { console.warn(e); toast('Could not save. Check your signal and try again'); }
+  OFFP = null; offRefresh(); }
+document.addEventListener('click', e => { if (e.target.closest && e.target.closest('[data-offl]')) saveOfflinePack(); });
 const nearestCourse = (lat, lon) => { let b = null; COURSES.forEach(c => { const d = hyp((lon - c.center[1]) * 111320 * Math.cos(c.center[0] * Math.PI / 180), (lat - c.center[0]) * 110574); if (!b || d < b.d) b = { c, d }; }); return b; };
 function setImagery(cd) { const us = ctryOf(cd) === 'United States'; if (us !== TILE_US) TILES.clear(); TILE_US = us;
   const mc = $('mapcredit'); if (mc) mc.innerHTML = us ? '<a href="https://www.usgs.gov/centers/eros/science/usgs-eros-archive-aerial-photography-national-agriculture-imagery-program-naip" target="_blank" rel="noopener">USGS NAIP</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>' : '<a href="https://www.linz.govt.nz/data/linz-data/linz-basemaps/data-attribution" target="_blank" rel="noopener">© LINZ CC BY 4.0</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>'; }
@@ -1824,11 +1897,11 @@ function crsListHtml() {
   return L.length ? L.slice(0, 200).map(x => crsRow(x.c, lastLL ? x.km : null)).join('') + (L.length > 200 ? '<div class="dim crsmore">Showing 200 of ' + L.length + ' · refine search</div>' : '') : '<div class="dim crsmore">No courses match</div>'; }
 function refreshCourses() { const l = $('crsl'); if (l) l.innerHTML = crsListHtml(); const p = $('crspills'); if (p) p.innerHTML = crsPills(); const k = $('crscty'); if (k) k.innerHTML = ctyPills(); }
 function openCourses() { sh = { t: 'course' }; if (cReg === 'Nearby' && !lastLL) cReg = 'All';
-  openSheet('<h2>Courses <small class="dim">' + COURSES.length + '</small></h2><input id="crsq" class="crsq" type="search" placeholder="Search courses..." autocomplete="off" autocapitalize="off" spellcheck="false" value="' + esc(cq) + '">' + (countriesPresent().length > 1 ? '<div class="crspills" id="crscty">' + ctyPills() + '</div>' : '') + '<div class="crspills" id="crspills">' + crsPills() + '</div><div class="crslist crsscroll" id="crsl">' + crsListHtml() + '</div><details class="helps helps-sheet"><summary>How Kaddify helps</summary><div class="helps-body"><h3 class="helps-title">Your caddie on every shot</h3><p class="helps-intro">Kaddify reads the slopes, greens, trees, and wind on every hole and gives you one clear play.</p><ul class="helps-list"><li><b>Plays-like distance.</b> <span>Accounts for uphill and downhill slopes, live wind, and tree shelter.</span></li><li><b>Club and aim line.</b> <span>Uses your club distances and shot shape to pick the right club, target, and safe miss.</span></li><li><b>Green reads.</b> <span>Shows how the green breaks and where to land your approach for an uphill putt.</span></li><li><b>Adapts to your game.</b> <span>Learns how far and how straight you hit each club. On tight holes it clubs you down or shifts your aim to keep big misses out of trouble, then shows where you saved or lost strokes after the round.</span></li></ul><p class="helps-close"><i>One distance, one club, one target.</i></p></div></details><button class="sec crsclose" data-act="close">Close</button>');
+  openSheet('<h2>Courses <small class="dim">' + COURSES.length + '</small></h2><input id="crsq" class="crsq" type="search" placeholder="Search courses..." autocomplete="off" autocapitalize="off" spellcheck="false" value="' + esc(cq) + '">' + (countriesPresent().length > 1 ? '<div class="crspills" id="crscty">' + ctyPills() + '</div>' : '') + '<div class="crspills" id="crspills">' + crsPills() + '</div><div class="crslist crsscroll" id="crsl">' + crsListHtml() + '</div><div class="ctl" id="offpick">' + offBtn() + '</div><details class="helps helps-sheet"><summary>How Kaddify helps</summary><div class="helps-body"><h3 class="helps-title">Your caddie on every shot</h3><p class="helps-intro">Kaddify reads the slopes, greens, trees, and wind on every hole and gives you one clear play.</p><ul class="helps-list"><li><b>Plays-like distance.</b> <span>Accounts for uphill and downhill slopes, live wind, and tree shelter.</span></li><li><b>Club and aim line.</b> <span>Uses your club distances and shot shape to pick the right club, target, and safe miss.</span></li><li><b>Green reads.</b> <span>Shows how the green breaks and where to land your approach for an uphill putt.</span></li><li><b>Adapts to your game.</b> <span>Learns how far and how straight you hit each club. On tight holes it clubs you down or shifts your aim to keep big misses out of trouble, then shows where you saved or lost strokes after the round.</span></li></ul><p class="helps-close"><i>One distance, one club, one target.</i></p></div></details><button class="sec crsclose" data-act="close">Close</button>');
   $('spanel').classList.add('crspanel'); }
 function renderCourseUI() { const cp = $('cpill'); if (cp && COURSES.length) cp.innerHTML = esc(curCourse().name) + (COURSES.length > 1 ? ico('chevD', 'chev') : ''); const cc = $('coursecard'); if (cc) { const o = offlineStatus();
   cc.innerHTML = '<button class="crsrow" data-act="courses" aria-label="Switch course"><span>' + COURSES.length + ' courses</span><b>' + esc(curCourse().name) + ico('chevR') + '</b></button>' +
-    '<div class="ctl"><button class="sec" data-act="offline">' + ico('down') + 'Save nearby courses offline</button></div><div class="dim" style="font-size:12px">' + o.n + ' saved on this device' + (o.stale ? ' · ' + o.stale + ' updated since (refreshes next time you open them online)' : '') + '</div>'; } }
+    '<div class="ctl">' + offBtn() + '</div><div class="dim" style="font-size:12px">' + o.n + ' saved on this device' + (o.stale ? ' · ' + o.stale + ' updated since (refreshes next time you open them online)' : '') + '</div>'; } }
 
 /* ---------- hooks for auth.js (Supabase cloud sync + admin).  Nothing here talks to a server. ---------- */
 function exportData() { const L = learned(), rounds = [];

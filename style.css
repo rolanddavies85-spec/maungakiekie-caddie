@@ -820,3 +820,11 @@ button.v3pill:active{transform:scale(.95)}
 .mapcredit:hover,.mapcredit:focus-within{opacity:.8}
 #btn-course{right:auto;left:50%;top:auto;bottom:54px;transform:translateX(-50%);width:auto;padding:0 16px;z-index:4}
 #btn-course[hidden]{display:none}
+
+/* v56 on-course intelligence */
+.notes .tr.blind{color:#f8fafc}.notes .tr.blind::before{background:var(--amber);border-radius:2px;transform:rotate(45deg)}
+.notes .tr.risk{color:#f6e3a1}.notes .tr.risk::before{background:var(--gold);border-radius:2px}
+.notes .tr.miss{color:#cfe3ff}.notes .tr.miss::before{background:#7fb4ff}
+.dual{display:flex;gap:10px;font-size:13px;margin:2px 0 6px}.dual span{flex:1}.dual b{display:block;font-size:17px}
+.recap{padding:2px 0}.recap .big{font-size:22px;font-weight:700;color:var(--gold)}
+.offbtn{width:100%}.offbtn.done{opacity:.85}.offprog{height:4px;border-radius:2px;background:rgba(255,255,255,.15);margin-top:6px;overflow:hidden}.offprog i{display:block;height:100%;width:0;background:var(--gold);transition:width .2s}
