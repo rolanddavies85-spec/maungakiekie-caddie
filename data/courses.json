@@ -1,6 +1,6 @@
 {
  "schemaVersion": 1,
- "updatedAt": "2026-12-19T16:18:40Z",
+ "updatedAt": "2026-12-19T17:05:12Z",
  "courses": [
   {
    "id": "maungakiekie",
@@ -5624,6 +5624,2020 @@
    "schemaVersion": 1,
    "rev": "758d3b2205",
    "bytes": 1896823
+  },
+  {
+   "id": "12-oaks",
+   "name": "12 Oaks",
+   "short": "12 Oaks",
+   "holes": 8,
+   "course": "data/12-oaks/course.json",
+   "dem": "data/12-oaks/dem.bin",
+   "center": [
+    -45.8649,
+    170.3225
+   ],
+   "region": "Otago & Southland",
+   "lidar": false,
+   "terrain_source": "satellite-fusion",
+   "updatedAt": "2026-12-19T17:05:12Z",
+   "schemaVersion": 1,
+   "rev": "6a520e5dcf",
+   "bytes": 140347
+  },
+  {
+   "id": "allan-grange",
+   "name": "Allan Grange",
+   "short": "Allan Grange",
+   "holes": 9,
+   "course": "data/allan-grange/course.json",
+   "dem": "data/allan-grange/dem.bin",
+   "center": [
+    -46.0936,
+    169.5405
+   ],
+   "region": "Otago & Southland",
+   "lidar": false,
+   "terrain_source": "satellite-fusion",
+   "updatedAt": "2026-12-19T17:05:12Z",
+   "schemaVersion": 1,
+   "rev": "4a2134ddb3",
+   "bytes": 97979
+  },
+  {
+   "id": "amuri",
+   "name": "Amuri",
+   "short": "Amuri",
+   "holes": 9,
+   "course": "data/amuri/course.json",
+   "dem": "data/amuri/dem.bin",
+   "center": [
+    -42.6589,
+    172.9844
+   ],
+   "region": "Canterbury",
+   "lidar": false,
+   "terrain_source": "satellite-fusion",
+   "updatedAt": "2026-12-19T17:05:12Z",
+   "schemaVersion": 1,
+   "rev": "a67c7a854b",
+   "bytes": 262382
+  },
+  {
+   "id": "awhitu",
+   "name": "Awhitu",
+   "short": "Awhitu",
+   "holes": 6,
+   "course": "data/awhitu/course.json",
+   "dem": "data/awhitu/dem.bin",
+   "center": [
+    -37.09,
+    174.6468
+   ],
+   "region": "Auckland",
+   "lidar": false,
+   "terrain_source": "satellite-fusion",
+   "updatedAt": "2026-12-19T17:05:12Z",
+   "schemaVersion": 1,
+   "rev": "0da1cd42a9",
+   "bytes": 82508
+  },
+  {
+   "id": "ben-ohau",
+   "name": "Ben Ohau",
+   "short": "Ben Ohau",
+   "holes": 14,
+   "course": "data/ben-ohau/course.json",
+   "dem": "data/ben-ohau/dem.bin",
+   "center": [
+    -44.2615,
+    170.0932
+   ],
+   "region": "Canterbury",
+   "lidar": false,
+   "terrain_source": "satellite-fusion",
+   "updatedAt": "2026-12-19T17:05:12Z",
+   "schemaVersion": 1,
+   "rev": "d87b888d66",
+   "bytes": 137109
+  },
+  {
+   "id": "blenheim",
+   "name": "Blenheim",
+   "short": "Blenheim",
+   "holes": 16,
+   "course": "data/blenheim/course.json",
+   "dem": "data/blenheim/dem.bin",
+   "center": [
+    -41.5048,
+    173.9501
+   ],
+   "region": "Top of South",
+   "lidar": false,
+   "terrain_source": "satellite-fusion",
+   "updatedAt": "2026-12-19T17:05:12Z",
+   "schemaVersion": 1,
+   "rev": "a78e90809e",
+   "bytes": 96922
+  },
+  {
+   "id": "buckley",
+   "name": "Buckley",
+   "short": "Buckley",
+   "holes": 14,
+   "course": "data/buckley/course.json",
+   "dem": "data/buckley/dem.bin",
+   "center": [
+    -40.5616,
+    175.4197
+   ],
+   "region": "Taranaki & Manawatū",
+   "lidar": false,
+   "terrain_source": "satellite-fusion",
+   "updatedAt": "2026-12-19T17:05:12Z",
+   "schemaVersion": 1,
+   "rev": "538dbcfcfa",
+   "bytes": 215002
+  },
+  {
+   "id": "callum-brae-family",
+   "name": "Callum Brae Family",
+   "short": "Callum Brae Family",
+   "holes": 16,
+   "course": "data/callum-brae-family/course.json",
+   "dem": "data/callum-brae-family/dem.bin",
+   "center": [
+    -37.751,
+    175.2615
+   ],
+   "region": "Waikato",
+   "lidar": false,
+   "terrain_source": "satellite-fusion",
+   "updatedAt": "2026-12-19T17:05:12Z",
+   "schemaVersion": 1,
+   "rev": "c6504e9cbb",
+   "bytes": 211539
+  },
+  {
+   "id": "cambridge",
+   "name": "Cambridge",
+   "short": "Cambridge",
+   "holes": 18,
+   "course": "data/cambridge/course.json",
+   "dem": "data/cambridge/dem.bin",
+   "center": [
+    -37.8972,
+    175.493
+   ],
+   "region": "Waikato",
+   "lidar": false,
+   "terrain_source": "satellite-fusion",
+   "updatedAt": "2026-12-19T17:05:12Z",
+   "schemaVersion": 1,
+   "rev": "bc0a555f97",
+   "bytes": 247585
+  },
+  {
+   "id": "castlepoint",
+   "name": "Castlepoint",
+   "short": "Castlepoint",
+   "holes": 4,
+   "course": "data/castlepoint/course.json",
+   "dem": "data/castlepoint/dem.bin",
+   "center": [
+    -40.863,
+    176.2137
+   ],
+   "region": "Wellington",
+   "lidar": false,
+   "terrain_source": "satellite-fusion",
+   "updatedAt": "2026-12-19T17:05:12Z",
+   "schemaVersion": 1,
+   "rev": "853b65c26c",
+   "bytes": 72440
+  },
+  {
+   "id": "chateris-bay",
+   "name": "Chateris Bay",
+   "short": "Chateris Bay",
+   "holes": 6,
+   "course": "data/chateris-bay/course.json",
+   "dem": "data/chateris-bay/dem.bin",
+   "center": [
+    -43.6584,
+    172.701
+   ],
+   "region": "Canterbury",
+   "lidar": false,
+   "terrain_source": "satellite-fusion",
+   "updatedAt": "2026-12-19T17:05:12Z",
+   "schemaVersion": 1,
+   "rev": "38e4445715",
+   "bytes": 93032
+  },
+  {
+   "id": "cheviot",
+   "name": "Cheviot",
+   "short": "Cheviot",
+   "holes": 6,
+   "course": "data/cheviot/course.json",
+   "dem": "data/cheviot/dem.bin",
+   "center": [
+    -42.8142,
+    173.2325
+   ],
+   "region": "Canterbury",
+   "lidar": false,
+   "terrain_source": "satellite-fusion",
+   "updatedAt": "2026-12-19T17:05:12Z",
+   "schemaVersion": 1,
+   "rev": "ebcabe20f9",
+   "bytes": 77762
+  },
+  {
+   "id": "chisholm-park",
+   "name": "Chisholm Park",
+   "short": "Chisholm Park",
+   "holes": 18,
+   "course": "data/chisholm-park/course.json",
+   "dem": "data/chisholm-park/dem.bin",
+   "center": [
+    -45.9061,
+    170.5265
+   ],
+   "region": "Otago & Southland",
+   "lidar": false,
+   "terrain_source": "satellite-fusion",
+   "updatedAt": "2026-12-19T17:05:12Z",
+   "schemaVersion": 1,
+   "rev": "8ff39b0311",
+   "bytes": 265990
+  },
+  {
+   "id": "clinton",
+   "name": "Clinton",
+   "short": "Clinton",
+   "holes": 9,
+   "course": "data/clinton/course.json",
+   "dem": "data/clinton/dem.bin",
+   "center": [
+    -46.2013,
+    169.3678
+   ],
+   "region": "Otago & Southland",
+   "lidar": false,
+   "terrain_source": "satellite-fusion",
+   "updatedAt": "2026-12-19T17:05:12Z",
+   "schemaVersion": 1,
+   "rev": "bc40bae4d6",
+   "bytes": 82545
+  },
+  {
+   "id": "coromandel",
+   "name": "Coromandel",
+   "short": "Coromandel",
+   "holes": 4,
+   "course": "data/coromandel/course.json",
+   "dem": "data/coromandel/dem.bin",
+   "center": [
+    -36.7486,
+    175.4927
+   ],
+   "region": "Auckland",
+   "lidar": false,
+   "terrain_source": "satellite-fusion",
+   "updatedAt": "2026-12-19T17:05:12Z",
+   "schemaVersion": 1,
+   "rev": "325584fc5b",
+   "bytes": 122737
+  },
+  {
+   "id": "cromwell",
+   "name": "Cromwell",
+   "short": "Cromwell",
+   "holes": 18,
+   "course": "data/cromwell/course.json",
+   "dem": "data/cromwell/dem.bin",
+   "center": [
+    -45.0385,
+    169.2063
+   ],
+   "region": "Otago & Southland",
+   "lidar": false,
+   "terrain_source": "satellite-fusion",
+   "updatedAt": "2026-12-19T17:05:12Z",
+   "schemaVersion": 1,
+   "rev": "ad41ef5bd7",
+   "bytes": 286038
+  },
+  {
+   "id": "culverden",
+   "name": "Culverden",
+   "short": "Culverden",
+   "holes": 8,
+   "course": "data/culverden/course.json",
+   "dem": "data/culverden/dem.bin",
+   "center": [
+    -42.7671,
+    172.851
+   ],
+   "region": "Canterbury",
+   "lidar": false,
+   "terrain_source": "satellite-fusion",
+   "updatedAt": "2026-12-19T17:05:12Z",
+   "schemaVersion": 1,
+   "rev": "f09b89a2e6",
+   "bytes": 83416
+  },
+  {
+   "id": "eketahuna",
+   "name": "Eketahuna",
+   "short": "Eketahuna",
+   "holes": 18,
+   "course": "data/eketahuna/course.json",
+   "dem": "data/eketahuna/dem.bin",
+   "center": [
+    -40.6403,
+    175.7023
+   ],
+   "region": "Taranaki & Manawatū",
+   "lidar": false,
+   "terrain_source": "satellite-fusion",
+   "updatedAt": "2026-12-19T17:05:12Z",
+   "schemaVersion": 1,
+   "rev": "425f444465",
+   "bytes": 190375
+  },
+  {
+   "id": "eltham",
+   "name": "Eltham",
+   "short": "Eltham",
+   "holes": 6,
+   "course": "data/eltham/course.json",
+   "dem": "data/eltham/dem.bin",
+   "center": [
+    -39.4368,
+    174.2962
+   ],
+   "region": "Taranaki & Manawatū",
+   "lidar": false,
+   "terrain_source": "satellite-fusion",
+   "updatedAt": "2026-12-19T17:05:12Z",
+   "schemaVersion": 1,
+   "rev": "a97f66d8d2",
+   "bytes": 94542
+  },
+  {
+   "id": "everglades-country",
+   "name": "Everglades Country",
+   "short": "Everglades Country",
+   "holes": 9,
+   "course": "data/everglades-country/course.json",
+   "dem": "data/everglades-country/dem.bin",
+   "center": [
+    -43.4486,
+    172.6533
+   ],
+   "region": "Canterbury",
+   "lidar": false,
+   "terrain_source": "satellite-fusion",
+   "updatedAt": "2026-12-19T17:05:12Z",
+   "schemaVersion": 1,
+   "rev": "e1b6d38dde",
+   "bytes": 86862
+  },
+  {
+   "id": "feilding",
+   "name": "Feilding",
+   "short": "Feilding",
+   "holes": 18,
+   "course": "data/feilding/course.json",
+   "dem": "data/feilding/dem.bin",
+   "center": [
+    -40.2433,
+    175.5741
+   ],
+   "region": "Taranaki & Manawatū",
+   "lidar": false,
+   "terrain_source": "satellite-fusion",
+   "updatedAt": "2026-12-19T17:05:12Z",
+   "schemaVersion": 1,
+   "rev": "48eda08c40",
+   "bytes": 275826
+  },
+  {
+   "id": "fitzroy",
+   "name": "Fitzroy",
+   "short": "Fitzroy",
+   "holes": 18,
+   "course": "data/fitzroy/course.json",
+   "dem": "data/fitzroy/dem.bin",
+   "center": [
+    -39.0394,
+    174.1127
+   ],
+   "region": "Taranaki & Manawatū",
+   "lidar": false,
+   "terrain_source": "satellite-fusion",
+   "updatedAt": "2026-12-19T17:05:12Z",
+   "schemaVersion": 1,
+   "rev": "1c925a62c9",
+   "bytes": 295668
+  },
+  {
+   "id": "gleniti",
+   "name": "Gleniti",
+   "short": "Gleniti",
+   "holes": 18,
+   "course": "data/gleniti/course.json",
+   "dem": "data/gleniti/dem.bin",
+   "center": [
+    -44.3738,
+    171.1826
+   ],
+   "region": "Canterbury",
+   "lidar": false,
+   "terrain_source": "satellite-fusion",
+   "updatedAt": "2026-12-19T17:05:12Z",
+   "schemaVersion": 1,
+   "rev": "aeed228ca4",
+   "bytes": 301357
+  },
+  {
+   "id": "glenorchy",
+   "name": "Glenorchy",
+   "short": "Glenorchy",
+   "holes": 9,
+   "course": "data/glenorchy/course.json",
+   "dem": "data/glenorchy/dem.bin",
+   "center": [
+    -44.8474,
+    168.3901
+   ],
+   "region": "Otago & Southland",
+   "lidar": false,
+   "terrain_source": "satellite-fusion",
+   "updatedAt": "2026-12-19T17:05:12Z",
+   "schemaVersion": 1,
+   "rev": "e5c5c7b191",
+   "bytes": 262144
+  },
+  {
+   "id": "grande-vue",
+   "name": "Grande Vue",
+   "short": "Grande Vue",
+   "holes": 14,
+   "course": "data/grande-vue/course.json",
+   "dem": "data/grande-vue/dem.bin",
+   "center": [
+    -44.1023,
+    171.2303
+   ],
+   "region": "Canterbury",
+   "lidar": false,
+   "terrain_source": "satellite-fusion",
+   "updatedAt": "2026-12-19T17:05:12Z",
+   "schemaVersion": 1,
+   "rev": "94b73e271a",
+   "bytes": 81828
+  },
+  {
+   "id": "hagley",
+   "name": "Hagley",
+   "short": "Hagley",
+   "holes": 8,
+   "course": "data/hagley/course.json",
+   "dem": "data/hagley/dem.bin",
+   "center": [
+    -43.5257,
+    172.6179
+   ],
+   "region": "Canterbury",
+   "lidar": false,
+   "terrain_source": "satellite-fusion",
+   "updatedAt": "2026-12-19T17:05:12Z",
+   "schemaVersion": 1,
+   "rev": "f3e4084632",
+   "bytes": 161959
+  },
+  {
+   "id": "hawarden",
+   "name": "Hawarden",
+   "short": "Hawarden",
+   "holes": 18,
+   "course": "data/hawarden/course.json",
+   "dem": "data/hawarden/dem.bin",
+   "center": [
+    -42.9181,
+    172.6365
+   ],
+   "region": "Canterbury",
+   "lidar": false,
+   "terrain_source": "satellite-fusion",
+   "updatedAt": "2026-12-19T17:05:12Z",
+   "schemaVersion": 1,
+   "rev": "da17c327d8",
+   "bytes": 81190
+  },
+  {
+   "id": "hawera",
+   "name": "Hawera",
+   "short": "Hawera",
+   "holes": 18,
+   "course": "data/hawera/course.json",
+   "dem": "data/hawera/dem.bin",
+   "center": [
+    -39.6142,
+    174.2624
+   ],
+   "region": "Taranaki & Manawatū",
+   "lidar": false,
+   "terrain_source": "satellite-fusion",
+   "updatedAt": "2026-12-19T17:05:12Z",
+   "schemaVersion": 1,
+   "rev": "c50bd5f548",
+   "bytes": 192227
+  },
+  {
+   "id": "heriot",
+   "name": "Heriot",
+   "short": "Heriot",
+   "holes": 9,
+   "course": "data/heriot/course.json",
+   "dem": "data/heriot/dem.bin",
+   "center": [
+    -45.8426,
+    169.2657
+   ],
+   "region": "Otago & Southland",
+   "lidar": false,
+   "terrain_source": "satellite-fusion",
+   "updatedAt": "2026-12-19T17:05:12Z",
+   "schemaVersion": 1,
+   "rev": "e739e4bc31",
+   "bytes": 117335
+  },
+  {
+   "id": "highfield",
+   "name": "Highfield",
+   "short": "Highfield",
+   "holes": 16,
+   "course": "data/highfield/course.json",
+   "dem": "data/highfield/dem.bin",
+   "center": [
+    -44.3836,
+    171.2223
+   ],
+   "region": "Canterbury",
+   "lidar": false,
+   "terrain_source": "satellite-fusion",
+   "updatedAt": "2026-12-19T17:05:12Z",
+   "schemaVersion": 1,
+   "rev": "72ef2b97f0",
+   "bytes": 182245
+  },
+  {
+   "id": "horsham-downs",
+   "name": "Horsham Downs",
+   "short": "Horsham Downs",
+   "holes": 3,
+   "course": "data/horsham-downs/course.json",
+   "dem": "data/horsham-downs/dem.bin",
+   "center": [
+    -37.7179,
+    175.2234
+   ],
+   "region": "Waikato",
+   "lidar": false,
+   "terrain_source": "satellite-fusion",
+   "updatedAt": "2026-12-19T17:05:12Z",
+   "schemaVersion": 1,
+   "rev": "6fa7049921",
+   "bytes": 109099
+  },
+  {
+   "id": "hukanui",
+   "name": "Hukanui",
+   "short": "Hukanui",
+   "holes": 8,
+   "course": "data/hukanui/course.json",
+   "dem": "data/hukanui/dem.bin",
+   "center": [
+    -37.6439,
+    175.2614
+   ],
+   "region": "Waikato",
+   "lidar": false,
+   "terrain_source": "satellite-fusion",
+   "updatedAt": "2026-12-19T17:05:12Z",
+   "schemaVersion": 1,
+   "rev": "27002ab3d1",
+   "bytes": 129531
+  },
+  {
+   "id": "island-park",
+   "name": "Island Park",
+   "short": "Island Park",
+   "holes": 12,
+   "course": "data/island-park/course.json",
+   "dem": "data/island-park/dem.bin",
+   "center": [
+    -45.9203,
+    170.4014
+   ],
+   "region": "Otago & Southland",
+   "lidar": false,
+   "terrain_source": "satellite-fusion",
+   "updatedAt": "2026-12-19T17:05:12Z",
+   "schemaVersion": 1,
+   "rev": "399ad2569a",
+   "bytes": 257595
+  },
+  {
+   "id": "kaituna",
+   "name": "Kaituna",
+   "short": "Kaituna",
+   "holes": 14,
+   "course": "data/kaituna/course.json",
+   "dem": "data/kaituna/dem.bin",
+   "center": [
+    -43.8132,
+    172.6773
+   ],
+   "region": "Canterbury",
+   "lidar": false,
+   "terrain_source": "satellite-fusion",
+   "updatedAt": "2026-12-19T17:05:12Z",
+   "schemaVersion": 1,
+   "rev": "03bd48b48e",
+   "bytes": 154742
+  },
+  {
+   "id": "kamo-9-hole",
+   "name": "Kamo 9 Hole",
+   "short": "Kamo 9 Hole",
+   "holes": 11,
+   "course": "data/kamo-9-hole/course.json",
+   "dem": "data/kamo-9-hole/dem.bin",
+   "center": [
+    -35.6863,
+    174.2784
+   ],
+   "region": "Northland",
+   "lidar": false,
+   "terrain_source": "satellite-fusion",
+   "updatedAt": "2026-12-19T17:05:12Z",
+   "schemaVersion": 1,
+   "rev": "9c37090124",
+   "bytes": 184300
+  },
+  {
+   "id": "kapiti",
+   "name": "Kapiti",
+   "short": "Kapiti",
+   "holes": 16,
+   "course": "data/kapiti/course.json",
+   "dem": "data/kapiti/dem.bin",
+   "center": [
+    -40.9303,
+    175.0089
+   ],
+   "region": "Wellington",
+   "lidar": false,
+   "terrain_source": "satellite-fusion",
+   "updatedAt": "2026-12-19T17:05:12Z",
+   "schemaVersion": 1,
+   "rev": "c977741117",
+   "bytes": 96257
+  },
+  {
+   "id": "karamea",
+   "name": "Karamea",
+   "short": "Karamea",
+   "holes": 12,
+   "course": "data/karamea/course.json",
+   "dem": "data/karamea/dem.bin",
+   "center": [
+    -41.2335,
+    172.1006
+   ],
+   "region": "West Coast",
+   "lidar": false,
+   "terrain_source": "satellite-fusion",
+   "updatedAt": "2026-12-19T17:05:12Z",
+   "schemaVersion": 1,
+   "rev": "4a4520766e",
+   "bytes": 85258
+  },
+  {
+   "id": "karamu",
+   "name": "Karamu",
+   "short": "Karamu",
+   "holes": 12,
+   "course": "data/karamu/course.json",
+   "dem": "data/karamu/dem.bin",
+   "center": [
+    -39.6204,
+    176.8847
+   ],
+   "region": "Gisborne & Hawke's Bay",
+   "lidar": false,
+   "terrain_source": "satellite-fusion",
+   "updatedAt": "2026-12-19T17:05:12Z",
+   "schemaVersion": 1,
+   "rev": "6114bc9184",
+   "bytes": 108047
+  },
+  {
+   "id": "kauri-cliffs",
+   "name": "Kauri Cliffs",
+   "short": "Kauri Cliffs",
+   "holes": 18,
+   "course": "data/kauri-cliffs/course.json",
+   "dem": "data/kauri-cliffs/dem.bin",
+   "center": [
+    -35.076,
+    173.925
+   ],
+   "region": "Northland",
+   "lidar": false,
+   "terrain_source": "satellite-fusion",
+   "updatedAt": "2026-12-19T17:05:12Z",
+   "schemaVersion": 1,
+   "rev": "b417c2ee45",
+   "bytes": 388160
+  },
+  {
+   "id": "kurow",
+   "name": "Kurow",
+   "short": "Kurow",
+   "holes": 4,
+   "course": "data/kurow/course.json",
+   "dem": "data/kurow/dem.bin",
+   "center": [
+    -44.7388,
+    170.4677
+   ],
+   "region": "Otago & Southland",
+   "lidar": false,
+   "terrain_source": "satellite-fusion",
+   "updatedAt": "2026-12-19T17:05:12Z",
+   "schemaVersion": 1,
+   "rev": "3b261332de",
+   "bytes": 155212
+  },
+  {
+   "id": "lake-hawea",
+   "name": "Lake Hawea",
+   "short": "Lake Hawea",
+   "holes": 9,
+   "course": "data/lake-hawea/course.json",
+   "dem": "data/lake-hawea/dem.bin",
+   "center": [
+    -44.6182,
+    169.2469
+   ],
+   "region": "Otago & Southland",
+   "lidar": false,
+   "terrain_source": "satellite-fusion",
+   "updatedAt": "2026-12-19T17:05:12Z",
+   "schemaVersion": 1,
+   "rev": "eda1d21f83",
+   "bytes": 83684
+  },
+  {
+   "id": "lake-rotoiti",
+   "name": "Lake Rotoiti",
+   "short": "Lake Rotoiti",
+   "holes": 2,
+   "course": "data/lake-rotoiti/course.json",
+   "dem": "data/lake-rotoiti/dem.bin",
+   "center": [
+    -38.045,
+    176.4112
+   ],
+   "region": "Bay of Plenty",
+   "lidar": false,
+   "terrain_source": "satellite-fusion",
+   "updatedAt": "2026-12-19T17:05:12Z",
+   "schemaVersion": 1,
+   "rev": "c614059c8c",
+   "bytes": 137747
+  },
+  {
+   "id": "lawrence",
+   "name": "Lawrence",
+   "short": "Lawrence",
+   "holes": 9,
+   "course": "data/lawrence/course.json",
+   "dem": "data/lawrence/dem.bin",
+   "center": [
+    -45.9062,
+    169.6997
+   ],
+   "region": "Otago & Southland",
+   "lidar": false,
+   "terrain_source": "satellite-fusion",
+   "updatedAt": "2026-12-19T17:05:12Z",
+   "schemaVersion": 1,
+   "rev": "8504858443",
+   "bytes": 109193
+  },
+  {
+   "id": "lincoln",
+   "name": "Lincoln",
+   "short": "Lincoln",
+   "holes": 8,
+   "course": "data/lincoln/course.json",
+   "dem": "data/lincoln/dem.bin",
+   "center": [
+    -43.6309,
+    172.4842
+   ],
+   "region": "Canterbury",
+   "lidar": false,
+   "terrain_source": "satellite-fusion",
+   "updatedAt": "2026-12-19T17:05:12Z",
+   "schemaVersion": 1,
+   "rev": "519fca1bd1",
+   "bytes": 89258
+  },
+  {
+   "id": "mahia",
+   "name": "Māhia",
+   "short": "Māhia",
+   "holes": 11,
+   "course": "data/mahia/course.json",
+   "dem": "data/mahia/dem.bin",
+   "center": [
+    -39.0632,
+    177.8607
+   ],
+   "region": "Gisborne & Hawke's Bay",
+   "lidar": false,
+   "terrain_source": "satellite-fusion",
+   "updatedAt": "2026-12-19T17:05:12Z",
+   "schemaVersion": 1,
+   "rev": "bee57f7bba",
+   "bytes": 161822
+  },
+  {
+   "id": "mahunga",
+   "name": "Mahunga",
+   "short": "Mahunga",
+   "holes": 18,
+   "course": "data/mahunga/course.json",
+   "dem": "data/mahunga/dem.bin",
+   "center": [
+    -40.93,
+    175.6588
+   ],
+   "region": "Wellington",
+   "lidar": false,
+   "terrain_source": "satellite-fusion",
+   "updatedAt": "2026-12-19T17:05:12Z",
+   "schemaVersion": 1,
+   "rev": "b9ef6e2f0c",
+   "bytes": 227317
+  },
+  {
+   "id": "mangakino",
+   "name": "Mangakino",
+   "short": "Mangakino",
+   "holes": 18,
+   "course": "data/mangakino/course.json",
+   "dem": "data/mangakino/dem.bin",
+   "center": [
+    -38.3716,
+    175.7797
+   ],
+   "region": "Waikato",
+   "lidar": false,
+   "terrain_source": "satellite-fusion",
+   "updatedAt": "2026-12-19T17:05:12Z",
+   "schemaVersion": 1,
+   "rev": "03ae7f35b2",
+   "bytes": 154322
+  },
+  {
+   "id": "maniototo",
+   "name": "Maniototo",
+   "short": "Maniototo",
+   "holes": 9,
+   "course": "data/maniototo/course.json",
+   "dem": "data/maniototo/dem.bin",
+   "center": [
+    -45.1221,
+    170.1158
+   ],
+   "region": "Otago & Southland",
+   "lidar": false,
+   "terrain_source": "satellite-fusion",
+   "updatedAt": "2026-12-19T17:05:12Z",
+   "schemaVersion": 1,
+   "rev": "abe0fc410e",
+   "bytes": 112274
+  },
+  {
+   "id": "millbrook",
+   "name": "Millbrook",
+   "short": "Millbrook",
+   "holes": 18,
+   "course": "data/millbrook/course.json",
+   "dem": "data/millbrook/dem.bin",
+   "center": [
+    -44.9506,
+    168.7974
+   ],
+   "region": "Otago & Southland",
+   "lidar": false,
+   "terrain_source": "satellite-fusion",
+   "updatedAt": "2026-12-19T17:05:12Z",
+   "schemaVersion": 1,
+   "rev": "642eb22dcf",
+   "bytes": 328640
+  },
+  {
+   "id": "miramar",
+   "name": "Miramar",
+   "short": "Miramar",
+   "holes": 9,
+   "course": "data/miramar/course.json",
+   "dem": "data/miramar/dem.bin",
+   "center": [
+    -41.3282,
+    174.8151
+   ],
+   "region": "Wellington",
+   "lidar": false,
+   "terrain_source": "satellite-fusion",
+   "updatedAt": "2026-12-19T17:05:12Z",
+   "schemaVersion": 1,
+   "rev": "438effd2ff",
+   "bytes": 117247
+  },
+  {
+   "id": "mossburn",
+   "name": "Mossburn",
+   "short": "Mossburn",
+   "holes": 12,
+   "course": "data/mossburn/course.json",
+   "dem": "data/mossburn/dem.bin",
+   "center": [
+    -45.665,
+    168.2381
+   ],
+   "region": "Otago & Southland",
+   "lidar": false,
+   "terrain_source": "satellite-fusion",
+   "updatedAt": "2026-12-19T17:05:12Z",
+   "schemaVersion": 1,
+   "rev": "31d6615656",
+   "bytes": 129344
+  },
+  {
+   "id": "mount-nessing",
+   "name": "Mount Nessing",
+   "short": "Mount Nessing",
+   "holes": 10,
+   "course": "data/mount-nessing/course.json",
+   "dem": "data/mount-nessing/dem.bin",
+   "center": [
+    -44.2797,
+    170.7654
+   ],
+   "region": "Canterbury",
+   "lidar": false,
+   "terrain_source": "satellite-fusion",
+   "updatedAt": "2026-12-19T17:05:12Z",
+   "schemaVersion": 1,
+   "rev": "c65ffdc6a4",
+   "bytes": 180439
+  },
+  {
+   "id": "murchison",
+   "name": "Murchison",
+   "short": "Murchison",
+   "holes": 4,
+   "course": "data/murchison/course.json",
+   "dem": "data/murchison/dem.bin",
+   "center": [
+    -41.7949,
+    172.3482
+   ],
+   "region": "Top of South",
+   "lidar": false,
+   "terrain_source": "satellite-fusion",
+   "updatedAt": "2026-12-19T17:05:12Z",
+   "schemaVersion": 1,
+   "rev": "77d497edf9",
+   "bytes": 81815
+  },
+  {
+   "id": "murupara",
+   "name": "Murupara",
+   "short": "Murupara",
+   "holes": 1,
+   "course": "data/murupara/course.json",
+   "dem": "data/murupara/dem.bin",
+   "center": [
+    -38.4846,
+    176.7082
+   ],
+   "region": "Bay of Plenty",
+   "lidar": false,
+   "terrain_source": "satellite-fusion",
+   "updatedAt": "2026-12-19T17:05:12Z",
+   "schemaVersion": 1,
+   "rev": "9140831244",
+   "bytes": 104354
+  },
+  {
+   "id": "naseby",
+   "name": "Naseby",
+   "short": "Naseby",
+   "holes": 9,
+   "course": "data/naseby/course.json",
+   "dem": "data/naseby/dem.bin",
+   "center": [
+    -45.0439,
+    170.1174
+   ],
+   "region": "Otago & Southland",
+   "lidar": false,
+   "terrain_source": "satellite-fusion",
+   "updatedAt": "2026-12-19T17:05:12Z",
+   "schemaVersion": 1,
+   "rev": "8309203bb0",
+   "bytes": 91943
+  },
+  {
+   "id": "new-plymouth",
+   "name": "New Plymouth",
+   "short": "New Plymouth",
+   "holes": 18,
+   "course": "data/new-plymouth/course.json",
+   "dem": "data/new-plymouth/dem.bin",
+   "center": [
+    -39.0388,
+    174.1161
+   ],
+   "region": "Taranaki & Manawatū",
+   "lidar": false,
+   "terrain_source": "satellite-fusion",
+   "updatedAt": "2026-12-19T17:05:12Z",
+   "schemaVersion": 1,
+   "rev": "de6bd3557e",
+   "bytes": 305484
+  },
+  {
+   "id": "norsewood",
+   "name": "Norsewood",
+   "short": "Norsewood",
+   "holes": 14,
+   "course": "data/norsewood/course.json",
+   "dem": "data/norsewood/dem.bin",
+   "center": [
+    -40.0572,
+    176.2381
+   ],
+   "region": "Gisborne & Hawke's Bay",
+   "lidar": false,
+   "terrain_source": "satellite-fusion",
+   "updatedAt": "2026-12-19T17:05:12Z",
+   "schemaVersion": 1,
+   "rev": "9ab3c2460f",
+   "bytes": 111516
+  },
+  {
+   "id": "north-otago",
+   "name": "North Otago",
+   "short": "North Otago",
+   "holes": 18,
+   "course": "data/north-otago/course.json",
+   "dem": "data/north-otago/dem.bin",
+   "center": [
+    -45.123,
+    170.955
+   ],
+   "region": "Otago & Southland",
+   "lidar": false,
+   "terrain_source": "satellite-fusion",
+   "updatedAt": "2026-12-19T17:05:12Z",
+   "schemaVersion": 1,
+   "rev": "72bbf02fe2",
+   "bytes": 309434
+  },
+  {
+   "id": "northridge-country-lodge",
+   "name": "Northridge Country Lodge",
+   "short": "Northridge Country Lodge",
+   "holes": 9,
+   "course": "data/northridge-country-lodge/course.json",
+   "dem": "data/northridge-country-lodge/dem.bin",
+   "center": [
+    -36.5999,
+    174.6552
+   ],
+   "region": "Auckland",
+   "lidar": false,
+   "terrain_source": "satellite-fusion",
+   "updatedAt": "2026-12-19T17:05:12Z",
+   "schemaVersion": 1,
+   "rev": "3a5720d3ba",
+   "bytes": 91055
+  },
+  {
+   "id": "ohariu-valley",
+   "name": "Ohariu Valley",
+   "short": "Ohariu Valley",
+   "holes": 12,
+   "course": "data/ohariu-valley/course.json",
+   "dem": "data/ohariu-valley/dem.bin",
+   "center": [
+    -41.1947,
+    174.7866
+   ],
+   "region": "Wellington",
+   "lidar": false,
+   "terrain_source": "satellite-fusion",
+   "updatedAt": "2026-12-19T17:05:12Z",
+   "schemaVersion": 1,
+   "rev": "26158bedf5",
+   "bytes": 97026
+  },
+  {
+   "id": "omaha-beach",
+   "name": "Omaha Beach",
+   "short": "Omaha Beach",
+   "holes": 18,
+   "course": "data/omaha-beach/course.json",
+   "dem": "data/omaha-beach/dem.bin",
+   "center": [
+    -36.3419,
+    174.7757
+   ],
+   "region": "Auckland",
+   "lidar": false,
+   "terrain_source": "satellite-fusion",
+   "updatedAt": "2026-12-19T17:05:12Z",
+   "schemaVersion": 1,
+   "rev": "524ba1dccc",
+   "bytes": 373159
+  },
+  {
+   "id": "omarama",
+   "name": "Omarama",
+   "short": "Omarama",
+   "holes": 12,
+   "course": "data/omarama/course.json",
+   "dem": "data/omarama/dem.bin",
+   "center": [
+    -44.4815,
+    169.9695
+   ],
+   "region": "Otago & Southland",
+   "lidar": false,
+   "terrain_source": "satellite-fusion",
+   "updatedAt": "2026-12-19T17:05:12Z",
+   "schemaVersion": 1,
+   "rev": "51f44f411b",
+   "bytes": 144014
+  },
+  {
+   "id": "otematata",
+   "name": "Otematata",
+   "short": "Otematata",
+   "holes": 12,
+   "course": "data/otematata/course.json",
+   "dem": "data/otematata/dem.bin",
+   "center": [
+    -44.6014,
+    170.194
+   ],
+   "region": "Otago & Southland",
+   "lidar": false,
+   "terrain_source": "satellite-fusion",
+   "updatedAt": "2026-12-19T17:05:12Z",
+   "schemaVersion": 1,
+   "rev": "1078550833",
+   "bytes": 115119
+  },
+  {
+   "id": "otumoetai",
+   "name": "Otumoetai",
+   "short": "Otumoetai",
+   "holes": 9,
+   "course": "data/otumoetai/course.json",
+   "dem": "data/otumoetai/dem.bin",
+   "center": [
+    -37.6692,
+    176.1491
+   ],
+   "region": "Bay of Plenty",
+   "lidar": false,
+   "terrain_source": "satellite-fusion",
+   "updatedAt": "2026-12-19T17:05:12Z",
+   "schemaVersion": 1,
+   "rev": "b8ffeb5f84",
+   "bytes": 94331
+  },
+  {
+   "id": "paparoa",
+   "name": "Paparoa",
+   "short": "Paparoa",
+   "holes": 2,
+   "course": "data/paparoa/course.json",
+   "dem": "data/paparoa/dem.bin",
+   "center": [
+    -36.0579,
+    174.3303
+   ],
+   "region": "Northland",
+   "lidar": false,
+   "terrain_source": "satellite-fusion",
+   "updatedAt": "2026-12-19T17:05:12Z",
+   "schemaVersion": 1,
+   "rev": "bb0120f40e",
+   "bytes": 42959
+  },
+  {
+   "id": "patea",
+   "name": "Patea",
+   "short": "Patea",
+   "holes": 18,
+   "course": "data/patea/course.json",
+   "dem": "data/patea/dem.bin",
+   "center": [
+    -39.763,
+    174.4774
+   ],
+   "region": "Taranaki & Manawatū",
+   "lidar": false,
+   "terrain_source": "satellite-fusion",
+   "updatedAt": "2026-12-19T17:05:12Z",
+   "schemaVersion": 1,
+   "rev": "7ca0520d09",
+   "bytes": 197900
+  },
+  {
+   "id": "patearoa",
+   "name": "Patearoa",
+   "short": "Patearoa",
+   "holes": 9,
+   "course": "data/patearoa/course.json",
+   "dem": "data/patearoa/dem.bin",
+   "center": [
+    -45.2637,
+    170.0552
+   ],
+   "region": "Otago & Southland",
+   "lidar": false,
+   "terrain_source": "satellite-fusion",
+   "updatedAt": "2026-12-19T17:05:12Z",
+   "schemaVersion": 1,
+   "rev": "1a55fe1f43",
+   "bytes": 112115
+  },
+  {
+   "id": "pauanui-pines",
+   "name": "Pauanui Pines",
+   "short": "Pauanui Pines",
+   "holes": 2,
+   "course": "data/pauanui-pines/course.json",
+   "dem": "data/pauanui-pines/dem.bin",
+   "center": [
+    -37.0206,
+    175.8606
+   ],
+   "region": "Waikato",
+   "lidar": false,
+   "terrain_source": "satellite-fusion",
+   "updatedAt": "2026-12-19T17:05:12Z",
+   "schemaVersion": 1,
+   "rev": "6e295208b4",
+   "bytes": 49413
+  },
+  {
+   "id": "picton",
+   "name": "Picton",
+   "short": "Picton",
+   "holes": 16,
+   "course": "data/picton/course.json",
+   "dem": "data/picton/dem.bin",
+   "center": [
+    -41.3381,
+    173.9689
+   ],
+   "region": "Top of South",
+   "lidar": false,
+   "terrain_source": "satellite-fusion",
+   "updatedAt": "2026-12-19T17:05:12Z",
+   "schemaVersion": 1,
+   "rev": "3f6104b9e5",
+   "bytes": 119927
+  },
+  {
+   "id": "puketitiri",
+   "name": "Puketitiri",
+   "short": "Puketitiri",
+   "holes": 14,
+   "course": "data/puketitiri/course.json",
+   "dem": "data/puketitiri/dem.bin",
+   "center": [
+    -39.2779,
+    176.55
+   ],
+   "region": "Gisborne & Hawke's Bay",
+   "lidar": false,
+   "terrain_source": "satellite-fusion",
+   "updatedAt": "2026-12-19T17:05:12Z",
+   "schemaVersion": 1,
+   "rev": "0ed9c3f4c2",
+   "bytes": 94646
+  },
+  {
+   "id": "queenstown",
+   "name": "Queenstown",
+   "short": "Queenstown",
+   "holes": 18,
+   "course": "data/queenstown/course.json",
+   "dem": "data/queenstown/dem.bin",
+   "center": [
+    -45.044,
+    168.6726
+   ],
+   "region": "Otago & Southland",
+   "lidar": false,
+   "terrain_source": "satellite-fusion",
+   "updatedAt": "2026-12-19T17:05:12Z",
+   "schemaVersion": 1,
+   "rev": "fbf6a447d1",
+   "bytes": 292407
+  },
+  {
+   "id": "rarangi",
+   "name": "Rarangi",
+   "short": "Rarangi",
+   "holes": 18,
+   "course": "data/rarangi/course.json",
+   "dem": "data/rarangi/dem.bin",
+   "center": [
+    -41.4014,
+    174.0385
+   ],
+   "region": "Top of South",
+   "lidar": false,
+   "terrain_source": "satellite-fusion",
+   "updatedAt": "2026-12-19T17:05:12Z",
+   "schemaVersion": 1,
+   "rev": "7b46cbfdc9",
+   "bytes": 246932
+  },
+  {
+   "id": "redstone",
+   "name": "Redstone",
+   "short": "Redstone",
+   "holes": 2,
+   "course": "data/redstone/course.json",
+   "dem": "data/redstone/dem.bin",
+   "center": [
+    -41.4811,
+    172.952
+   ],
+   "region": "Top of South",
+   "lidar": false,
+   "terrain_source": "satellite-fusion",
+   "updatedAt": "2026-12-19T17:05:12Z",
+   "schemaVersion": 1,
+   "rev": "2591702c3c",
+   "bytes": 41899
+  },
+  {
+   "id": "reefton",
+   "name": "Reefton",
+   "short": "Reefton",
+   "holes": 16,
+   "course": "data/reefton/course.json",
+   "dem": "data/reefton/dem.bin",
+   "center": [
+    -42.1054,
+    171.8424
+   ],
+   "region": "West Coast",
+   "lidar": false,
+   "terrain_source": "satellite-fusion",
+   "updatedAt": "2026-12-19T17:05:12Z",
+   "schemaVersion": 1,
+   "rev": "d8fdc46ae7",
+   "bytes": 121674
+  },
+  {
+   "id": "renner-park",
+   "name": "Renner Park",
+   "short": "Renner Park",
+   "holes": 3,
+   "course": "data/renner-park/course.json",
+   "dem": "data/renner-park/dem.bin",
+   "center": [
+    -37.7329,
+    176.1222
+   ],
+   "region": "Bay of Plenty",
+   "lidar": false,
+   "terrain_source": "satellite-fusion",
+   "updatedAt": "2026-12-19T17:05:12Z",
+   "schemaVersion": 1,
+   "rev": "988fd6e58e",
+   "bytes": 95391
+  },
+  {
+   "id": "scargill",
+   "name": "Scargill",
+   "short": "Scargill",
+   "holes": 10,
+   "course": "data/scargill/course.json",
+   "dem": "data/scargill/dem.bin",
+   "center": [
+    -42.9475,
+    172.9467
+   ],
+   "region": "Canterbury",
+   "lidar": false,
+   "terrain_source": "satellite-fusion",
+   "updatedAt": "2026-12-19T17:05:12Z",
+   "schemaVersion": 1,
+   "rev": "55d3cdc62a",
+   "bytes": 97922
+  },
+  {
+   "id": "tahunga",
+   "name": "Tahunga",
+   "short": "Tahunga",
+   "holes": 1,
+   "course": "data/tahunga/course.json",
+   "dem": "data/tahunga/dem.bin",
+   "center": [
+    -38.6182,
+    177.5003
+   ],
+   "region": "Gisborne & Hawke's Bay",
+   "lidar": false,
+   "terrain_source": "satellite-fusion",
+   "updatedAt": "2026-12-19T17:05:12Z",
+   "schemaVersion": 1,
+   "rev": "72b0095737",
+   "bytes": 91446
+  },
+  {
+   "id": "tai-tapu",
+   "name": "Tai Tapu",
+   "short": "Tai Tapu",
+   "holes": 14,
+   "course": "data/tai-tapu/course.json",
+   "dem": "data/tai-tapu/dem.bin",
+   "center": [
+    -43.6544,
+    172.5548
+   ],
+   "region": "Canterbury",
+   "lidar": false,
+   "terrain_source": "satellite-fusion",
+   "updatedAt": "2026-12-19T17:05:12Z",
+   "schemaVersion": 1,
+   "rev": "fa8f324597",
+   "bytes": 107911
+  },
+  {
+   "id": "taihape",
+   "name": "Taihape",
+   "short": "Taihape",
+   "holes": 18,
+   "course": "data/taihape/course.json",
+   "dem": "data/taihape/dem.bin",
+   "center": [
+    -39.6365,
+    175.7618
+   ],
+   "region": "Taranaki & Manawatū",
+   "lidar": false,
+   "terrain_source": "satellite-fusion",
+   "updatedAt": "2026-12-19T17:05:12Z",
+   "schemaVersion": 1,
+   "rev": "7c4bd10d6b",
+   "bytes": 191581
+  },
+  {
+   "id": "takaka",
+   "name": "Takaka",
+   "short": "Takaka",
+   "holes": 8,
+   "course": "data/takaka/course.json",
+   "dem": "data/takaka/dem.bin",
+   "center": [
+    -40.8331,
+    172.8628
+   ],
+   "region": "Top of South",
+   "lidar": false,
+   "terrain_source": "satellite-fusion",
+   "updatedAt": "2026-12-19T17:05:12Z",
+   "schemaVersion": 1,
+   "rev": "2cb8209def",
+   "bytes": 80974
+  },
+  {
+   "id": "takapau",
+   "name": "Takapau",
+   "short": "Takapau",
+   "holes": 6,
+   "course": "data/takapau/course.json",
+   "dem": "data/takapau/dem.bin",
+   "center": [
+    -40.0235,
+    176.3558
+   ],
+   "region": "Gisborne & Hawke's Bay",
+   "lidar": false,
+   "terrain_source": "satellite-fusion",
+   "updatedAt": "2026-12-19T17:05:12Z",
+   "schemaVersion": 1,
+   "rev": "3c9c5290e1",
+   "bytes": 90340
+  },
+  {
+   "id": "tapanui",
+   "name": "Tapanui",
+   "short": "Tapanui",
+   "holes": 18,
+   "course": "data/tapanui/course.json",
+   "dem": "data/tapanui/dem.bin",
+   "center": [
+    -45.9361,
+    169.2615
+   ],
+   "region": "Otago & Southland",
+   "lidar": false,
+   "terrain_source": "satellite-fusion",
+   "updatedAt": "2026-12-19T17:05:12Z",
+   "schemaVersion": 1,
+   "rev": "acd409e190",
+   "bytes": 171405
+  },
+  {
+   "id": "tarras",
+   "name": "Tarras",
+   "short": "Tarras",
+   "holes": 4,
+   "course": "data/tarras/course.json",
+   "dem": "data/tarras/dem.bin",
+   "center": [
+    -44.8291,
+    169.4283
+   ],
+   "region": "Otago & Southland",
+   "lidar": false,
+   "terrain_source": "satellite-fusion",
+   "updatedAt": "2026-12-19T17:05:12Z",
+   "schemaVersion": 1,
+   "rev": "e509f3e1a9",
+   "bytes": 120503
+  },
+  {
+   "id": "te-akau",
+   "name": "Te Akau",
+   "short": "Te Akau",
+   "holes": 8,
+   "course": "data/te-akau/course.json",
+   "dem": "data/te-akau/dem.bin",
+   "center": [
+    -37.6562,
+    174.9036
+   ],
+   "region": "Waikato",
+   "lidar": false,
+   "terrain_source": "satellite-fusion",
+   "updatedAt": "2026-12-19T17:05:12Z",
+   "schemaVersion": 1,
+   "rev": "83fb88e88f",
+   "bytes": 137101
+  },
+  {
+   "id": "te-anau",
+   "name": "Te Anau",
+   "short": "Te Anau",
+   "holes": 14,
+   "course": "data/te-anau/course.json",
+   "dem": "data/te-anau/dem.bin",
+   "center": [
+    -45.4445,
+    167.6976
+   ],
+   "region": "Otago & Southland",
+   "lidar": false,
+   "terrain_source": "satellite-fusion",
+   "updatedAt": "2026-12-19T17:05:12Z",
+   "schemaVersion": 1,
+   "rev": "a3e38ece7e",
+   "bytes": 207373
+  },
+  {
+   "id": "te-arai-links",
+   "name": "Te Ārai Links",
+   "short": "Te Ārai",
+   "holes": 18,
+   "course": "data/te-arai-links/course.json",
+   "dem": "data/te-arai-links/dem.bin",
+   "center": [
+    -36.1811,
+    174.6552
+   ],
+   "region": "Auckland",
+   "lidar": false,
+   "terrain_source": "satellite-fusion",
+   "updatedAt": "2026-12-19T17:05:12Z",
+   "schemaVersion": 1,
+   "rev": "b5cacf295d",
+   "bytes": 483231
+  },
+  {
+   "id": "te-pohue",
+   "name": "Te Pōhue",
+   "short": "Te Pōhue",
+   "holes": 10,
+   "course": "data/te-pohue/course.json",
+   "dem": "data/te-pohue/dem.bin",
+   "center": [
+    -39.2582,
+    176.6919
+   ],
+   "region": "Gisborne & Hawke's Bay",
+   "lidar": false,
+   "terrain_source": "satellite-fusion",
+   "updatedAt": "2026-12-19T17:05:12Z",
+   "schemaVersion": 1,
+   "rev": "ef029efbdf",
+   "bytes": 119440
+  },
+  {
+   "id": "te-puia-hot-springs",
+   "name": "Te Puia Hot Springs",
+   "short": "Te Puia Hot Springs",
+   "holes": 16,
+   "course": "data/te-puia-hot-springs/course.json",
+   "dem": "data/te-puia-hot-springs/dem.bin",
+   "center": [
+    -38.0293,
+    178.2956
+   ],
+   "region": "Gisborne & Hawke's Bay",
+   "lidar": false,
+   "terrain_source": "satellite-fusion",
+   "updatedAt": "2026-12-19T17:05:12Z",
+   "schemaVersion": 1,
+   "rev": "6e2cd33e07",
+   "bytes": 178092
+  },
+  {
+   "id": "the-dunes-matarangi",
+   "name": "The Dunes Matarangi",
+   "short": "Dunes Matarangi",
+   "holes": 18,
+   "course": "data/the-dunes-matarangi/course.json",
+   "dem": "data/the-dunes-matarangi/dem.bin",
+   "center": [
+    -36.7287,
+    175.6434
+   ],
+   "region": "Auckland",
+   "lidar": false,
+   "terrain_source": "satellite-fusion",
+   "updatedAt": "2026-12-19T17:05:12Z",
+   "schemaVersion": 1,
+   "rev": "e685c20a3c",
+   "bytes": 313601
+  },
+  {
+   "id": "the-green-pinnacle",
+   "name": "The Green Pinnacle",
+   "short": "Green Pinnacle",
+   "holes": 13,
+   "course": "data/the-green-pinnacle/course.json",
+   "dem": "data/the-green-pinnacle/dem.bin",
+   "center": [
+    -36.8707,
+    174.721
+   ],
+   "region": "Auckland",
+   "lidar": false,
+   "terrain_source": "satellite-fusion",
+   "updatedAt": "2026-12-19T17:05:12Z",
+   "schemaVersion": 1,
+   "rev": "49cc412b7a",
+   "bytes": 145688
+  },
+  {
+   "id": "the-lakes",
+   "name": "The Lakes",
+   "short": "Lakes",
+   "holes": 2,
+   "course": "data/the-lakes/course.json",
+   "dem": "data/the-lakes/dem.bin",
+   "center": [
+    -37.0206,
+    175.8606
+   ],
+   "region": "Waikato",
+   "lidar": false,
+   "terrain_source": "satellite-fusion",
+   "updatedAt": "2026-12-19T17:05:12Z",
+   "schemaVersion": 1,
+   "rev": "f32246fd36",
+   "bytes": 50958
+  },
+  {
+   "id": "tieke-golf-estate",
+   "name": "Tieke Golf Estate",
+   "short": "Tieke Golf Estate",
+   "holes": 18,
+   "course": "data/tieke-golf-estate/course.json",
+   "dem": "data/tieke-golf-estate/dem.bin",
+   "center": [
+    -37.8658,
+    175.3491
+   ],
+   "region": "Waikato",
+   "lidar": false,
+   "terrain_source": "satellite-fusion",
+   "updatedAt": "2026-12-19T17:05:12Z",
+   "schemaVersion": 1,
+   "rev": "45dec1561c",
+   "bytes": 250516
+  },
+  {
+   "id": "tokarahi",
+   "name": "Tokarahi",
+   "short": "Tokarahi",
+   "holes": 4,
+   "course": "data/tokarahi/course.json",
+   "dem": "data/tokarahi/dem.bin",
+   "center": [
+    -44.9367,
+    170.6108
+   ],
+   "region": "Otago & Southland",
+   "lidar": false,
+   "terrain_source": "satellite-fusion",
+   "updatedAt": "2026-12-19T17:05:12Z",
+   "schemaVersion": 1,
+   "rev": "a935944dba",
+   "bytes": 154763
+  },
+  {
+   "id": "tolaga-bay",
+   "name": "Tolaga Bay",
+   "short": "Tolaga Bay",
+   "holes": 10,
+   "course": "data/tolaga-bay/course.json",
+   "dem": "data/tolaga-bay/dem.bin",
+   "center": [
+    -38.3682,
+    178.3015
+   ],
+   "region": "Gisborne & Hawke's Bay",
+   "lidar": false,
+   "terrain_source": "satellite-fusion",
+   "updatedAt": "2026-12-19T17:05:12Z",
+   "schemaVersion": 1,
+   "rev": "671d55ef5f",
+   "bytes": 82647
+  },
+  {
+   "id": "totaradale",
+   "name": "Totaradale",
+   "short": "Totaradale",
+   "holes": 16,
+   "course": "data/totaradale/course.json",
+   "dem": "data/totaradale/dem.bin",
+   "center": [
+    -41.3949,
+    173.0271
+   ],
+   "region": "Top of South",
+   "lidar": false,
+   "terrain_source": "satellite-fusion",
+   "updatedAt": "2026-12-19T17:05:12Z",
+   "schemaVersion": 1,
+   "rev": "9b01b0716c",
+   "bytes": 106993
+  },
+  {
+   "id": "urenui",
+   "name": "Urenui",
+   "short": "Urenui",
+   "holes": 4,
+   "course": "data/urenui/course.json",
+   "dem": "data/urenui/dem.bin",
+   "center": [
+    -38.9917,
+    174.395
+   ],
+   "region": "Taranaki & Manawatū",
+   "lidar": false,
+   "terrain_source": "satellite-fusion",
+   "updatedAt": "2026-12-19T17:05:12Z",
+   "schemaVersion": 1,
+   "rev": "f6c62bef3f",
+   "bytes": 140508
+  },
+  {
+   "id": "waiheke",
+   "name": "Waiheke",
+   "short": "Waiheke",
+   "holes": 16,
+   "course": "data/waiheke/course.json",
+   "dem": "data/waiheke/dem.bin",
+   "center": [
+    -36.8022,
+    175.0718
+   ],
+   "region": "Auckland",
+   "lidar": false,
+   "terrain_source": "satellite-fusion",
+   "updatedAt": "2026-12-19T17:05:12Z",
+   "schemaVersion": 1,
+   "rev": "61c0ada1f7",
+   "bytes": 143565
+  },
+  {
+   "id": "waikaka",
+   "name": "Waikaka",
+   "short": "Waikaka",
+   "holes": 16,
+   "course": "data/waikaka/course.json",
+   "dem": "data/waikaka/dem.bin",
+   "center": [
+    -45.9263,
+    169.0236
+   ],
+   "region": "Otago & Southland",
+   "lidar": false,
+   "terrain_source": "satellite-fusion",
+   "updatedAt": "2026-12-19T17:05:12Z",
+   "schemaVersion": 1,
+   "rev": "9a1cfa1a60",
+   "bytes": 103525
+  },
+  {
+   "id": "waikohu",
+   "name": "Waikohu",
+   "short": "Waikohu",
+   "holes": 7,
+   "course": "data/waikohu/course.json",
+   "dem": "data/waikohu/dem.bin",
+   "center": [
+    -38.4465,
+    177.8271
+   ],
+   "region": "Gisborne & Hawke's Bay",
+   "lidar": false,
+   "terrain_source": "satellite-fusion",
+   "updatedAt": "2026-12-19T17:05:12Z",
+   "schemaVersion": 1,
+   "rev": "823ee49004",
+   "bytes": 124193
+  },
+  {
+   "id": "waiotira",
+   "name": "Waiotira",
+   "short": "Waiotira",
+   "holes": 14,
+   "course": "data/waiotira/course.json",
+   "dem": "data/waiotira/dem.bin",
+   "center": [
+    -35.9383,
+    174.1907
+   ],
+   "region": "Northland",
+   "lidar": false,
+   "terrain_source": "satellite-fusion",
+   "updatedAt": "2026-12-19T17:05:12Z",
+   "schemaVersion": 1,
+   "rev": "f4c79fa43e",
+   "bytes": 121343
+  },
+  {
+   "id": "waipawa",
+   "name": "Waipawa",
+   "short": "Waipawa",
+   "holes": 12,
+   "course": "data/waipawa/course.json",
+   "dem": "data/waipawa/dem.bin",
+   "center": [
+    -39.9511,
+    176.5947
+   ],
+   "region": "Gisborne & Hawke's Bay",
+   "lidar": false,
+   "terrain_source": "satellite-fusion",
+   "updatedAt": "2026-12-19T17:05:12Z",
+   "schemaVersion": 1,
+   "rev": "92e5f9e752",
+   "bytes": 199550
+  },
+  {
+   "id": "waipukurau",
+   "name": "Waipukurau",
+   "short": "Waipukurau",
+   "holes": 18,
+   "course": "data/waipukurau/course.json",
+   "dem": "data/waipukurau/dem.bin",
+   "center": [
+    -39.9848,
+    176.4706
+   ],
+   "region": "Gisborne & Hawke's Bay",
+   "lidar": false,
+   "terrain_source": "satellite-fusion",
+   "updatedAt": "2026-12-19T17:05:12Z",
+   "schemaVersion": 1,
+   "rev": "ef5b99fe60",
+   "bytes": 274524
+  },
+  {
+   "id": "wairoa",
+   "name": "Wairoa",
+   "short": "Wairoa",
+   "holes": 9,
+   "course": "data/wairoa/course.json",
+   "dem": "data/wairoa/dem.bin",
+   "center": [
+    -38.9981,
+    177.408
+   ],
+   "region": "Gisborne & Hawke's Bay",
+   "lidar": false,
+   "terrain_source": "satellite-fusion",
+   "updatedAt": "2026-12-19T17:05:12Z",
+   "schemaVersion": 1,
+   "rev": "17d851daf8",
+   "bytes": 98858
+  },
+  {
+   "id": "waitara",
+   "name": "Waitara",
+   "short": "Waitara",
+   "holes": 18,
+   "course": "data/waitara/course.json",
+   "dem": "data/waitara/dem.bin",
+   "center": [
+    -38.987,
+    174.2389
+   ],
+   "region": "Taranaki & Manawatū",
+   "lidar": false,
+   "terrain_source": "satellite-fusion",
+   "updatedAt": "2026-12-19T17:05:12Z",
+   "schemaVersion": 1,
+   "rev": "2eabdd04c0",
+   "bytes": 192474
+  },
+  {
+   "id": "waitemata",
+   "name": "Waitematā",
+   "short": "Waitematā",
+   "holes": 18,
+   "course": "data/waitemata/course.json",
+   "dem": "data/waitemata/dem.bin",
+   "center": [
+    -36.8185,
+    174.7989
+   ],
+   "region": "Auckland",
+   "lidar": false,
+   "terrain_source": "satellite-fusion",
+   "updatedAt": "2026-12-19T17:05:12Z",
+   "schemaVersion": 1,
+   "rev": "265104077b",
+   "bytes": 170922
+  },
+  {
+   "id": "wattle-downs",
+   "name": "Wattle Downs",
+   "short": "Wattle Downs",
+   "holes": 4,
+   "course": "data/wattle-downs/course.json",
+   "dem": "data/wattle-downs/dem.bin",
+   "center": [
+    -37.0527,
+    174.8846
+   ],
+   "region": "Auckland",
+   "lidar": false,
+   "terrain_source": "satellite-fusion",
+   "updatedAt": "2026-12-19T17:05:12Z",
+   "schemaVersion": 1,
+   "rev": "c6be1d1830",
+   "bytes": 117540
   }
  ]
 }
