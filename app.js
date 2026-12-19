@@ -819,7 +819,7 @@ function scheduleTileRedraw() {
   tileT = setTimeout(() => { tileT = 0; tileLast = performance.now(); if (!st.gx && !st.anim) update(); else st.gxPend = true; }, wait);
 }
 function getTile(z, x, y) { const k = z + '/' + x + '/' + y; let t = TILES.get(k);
-  if (!t) { const img = new Image(); img.crossOrigin = 'anonymous'; t = { img, ok: false, bad: false }; img.onload = () => { t.ok = true; scheduleTileRedraw(); }; img.onerror = () => { t.bad = true; };
+  if (!t) { const img = new Image(); img.crossOrigin = 'anonymous'; t = { img, ok: false, bad: false }; img.onload = () => { t.ok = true; scheduleTileRedraw(); }; img.onerror = () => { if (t.retried || !TILE_US) { t.bad = true; return; } t.retried = true; setTimeout(() => { img.src = tileUrl(z, x, y); }, 1500); };   // USGS ImageServer sheds load with a 5xx now and then: retry a tile once before giving up
     img.src = tileUrl(z, x, y); TILES.set(k, t); }
   return t; }
 function blurCanvas(src, dst, f1) { // guaranteed-everywhere blur: stepped downscale then stepped bilinear upscale (+ ctx.filter polish where supported)

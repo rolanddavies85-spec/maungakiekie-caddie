@@ -8,7 +8,7 @@
   Permissions-Policy: geolocation=(self), camera=(), microphone=(), payment=()
   Strict-Transport-Security: max-age=31536000; includeSubDomains
   Cross-Origin-Opener-Policy: same-origin
-  Content-Security-Policy: default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://basemaps.linz.govt.nz; connect-src 'self' https://api.open-meteo.com https://basemaps.linz.govt.nz https://maps.kaddify.app https://*.supabase.co wss://*.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://basemaps.linz.govt.nz https://imagery.nationalmap.gov; connect-src 'self' https://api.open-meteo.com https://basemaps.linz.govt.nz https://imagery.nationalmap.gov https://maps.kaddify.app https://*.supabase.co wss://*.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'
 
 # App shell: always revalidate so a deploy is live immediately and the service worker can update
 /
