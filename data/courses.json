@@ -990,6 +990,32 @@
    ]
   },
   {
+   "id": "te-aroha",
+   "name": "Te Aroha",
+   "short": "Te Aroha",
+   "region": "Waikato",
+   "holes": 18,
+   "course": "data/te-aroha/course.json",
+   "dem": "data/te-aroha/dem.bin",
+   "center": [
+    -37.5222,
+    175.7097
+   ]
+  },
+  {
+   "id": "te-awamutu",
+   "name": "Te Awamutu",
+   "short": "Te Awamutu",
+   "region": "Waikato",
+   "holes": 18,
+   "course": "data/te-awamutu/course.json",
+   "dem": "data/te-awamutu/dem.bin",
+   "center": [
+    -38.0276,
+    175.3399
+   ]
+  },
+  {
    "id": "arikikapakapa",
    "name": "Arikikapakapa",
    "short": "Arikikapakapa",
@@ -1509,6 +1535,45 @@
    "center": [
     -39.325,
     174.2975
+   ]
+  },
+  {
+   "id": "tawhero",
+   "name": "Tawhero",
+   "short": "Tawhero",
+   "region": "Taranaki & Manawatū",
+   "holes": 9,
+   "course": "data/tawhero/course.json",
+   "dem": "data/tawhero/dem.bin",
+   "center": [
+    -39.9374,
+    175.0225
+   ]
+  },
+  {
+   "id": "te-ngutu",
+   "name": "Te Ngutu",
+   "short": "Te Ngutu",
+   "region": "Taranaki & Manawatū",
+   "holes": 18,
+   "course": "data/te-ngutu/course.json",
+   "dem": "data/te-ngutu/dem.bin",
+   "center": [
+    -39.5283,
+    174.2616
+   ]
+  },
+  {
+   "id": "turangi",
+   "name": "Turangi",
+   "short": "Turangi",
+   "region": "Taranaki & Manawatū",
+   "holes": 18,
+   "course": "data/turangi/course.json",
+   "dem": "data/turangi/dem.bin",
+   "center": [
+    -39.0097,
+    175.8006
    ]
   },
   {
@@ -2104,6 +2169,19 @@
    ]
   },
   {
+   "id": "koura-bay-golf-resort",
+   "name": "Koura Bay Golf Resort",
+   "short": "Koura Bay Golf",
+   "region": "Canterbury",
+   "holes": 9,
+   "course": "data/koura-bay-golf-resort/course.json",
+   "dem": "data/koura-bay-golf-resort/dem.bin",
+   "center": [
+    -42.3354,
+    173.6661
+   ]
+  },
+  {
    "id": "greymouth",
    "name": "Greymouth",
    "short": "Greymouth",
@@ -2360,6 +2438,19 @@
    "center": [
     -45.3352,
     168.7114
+   ]
+  },
+  {
+   "id": "lower-waitaki",
+   "name": "Lower Waitaki",
+   "short": "Lower Waitaki",
+   "region": "Otago & Southland",
+   "holes": 18,
+   "course": "data/lower-waitaki/course.json",
+   "dem": "data/lower-waitaki/dem.bin",
+   "center": [
+    -44.9893,
+    171.0664
    ]
   }
  ]
