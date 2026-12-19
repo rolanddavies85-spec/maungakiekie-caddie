@@ -59,7 +59,7 @@ const st = { ball: null, cur: null, club: null, target: null, test: false, place
 S.gpsOn = true;
 let C = null, DEM = null, HOLES = [], cv, ctx, W = 0, H = 0, DPR = 1, MAP_DPR = 1, bg = null, shade = null, view = null;
 let ov = null, octx = null, baseCtx = null;   // v16: crisp Retina overlay canvas (#ovl) that carries every vector / label and is never CSS-scaled
-window.__caddie = { learned,  S, st, get round() { return R; }, get calc() { return st.calc; }, get bag() { return bag; } };
+window.__caddie = { get coHits() { return CO.hits; }, learned,  S, st, get round() { return R; }, get calc() { return st.calc; }, get bag() { return bag; } };
 
 /* ---------- round / scorecard ---------- */
 const newRound = () => ({ id: Date.now(), start: new Date().toISOString(), holes: {} });
@@ -665,11 +665,101 @@ function compute() {
   st.calc = { mode, B, L, A, A2, dsp, biasAim, gadv, d, dist, distYd, dz, head, cross, windAdj, slopeAdj, tempAdj, lieAdj, condAdj, cond, lie, air, roll, rollWarn, greenside, tip, plays, rec, short, bear, drift, driftYd: drift * YD, crossAdj, tree, bank, shapeMul: shapeMul(cross), pp, pinPt, hz, wind, notes: notes.filter(Boolean), zB, remRoute, clubs, lieS, lieLat, lieSlAdj, aimShift: drift + lieLat, ns, gf, strat, pinTap, ap: ap && { cost: ap.cost, parts: ap.parts } };
 }
 
+/* ---------- v51: Full-Course Overview ("Course" map view) ----------
+   One tap shows the whole course, north-up, on the already-loaded aerial mosaic: every hole numbered, tee-to-green routing,
+   the current hole highlighted, the next tee marked, and the live GPS dot. Tap any number to open that hole. */
+const CO = { hits: [], pulse: 0, savedUV: null, cid: '' };
+const CO_FRAME = { toUV: (x, y) => [x, y], toXY: (u, v) => [u, v] };   // north-up frame
+function coBounds() { let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; const add = p => { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); };
+  for (const h of HOLES) { for (const p of h.line) add(p); if (h.gr) for (const p of h.gr[0]) add(p); if (h.tee) add(h.tee); }
+  return x0 > x1 ? null : [x0, y0, x1, y1]; }
+function coFit() { const b = coBounds() || [-500, -500, 500, 500], pad = 34; const u0 = b[0] - pad, u1 = b[2] + pad, v0 = b[1] - pad, v1 = b[3] + pad;
+  const side = 16, sc = Math.min((W - 2 * side) / (u1 - u0), (H - TOPPAD() - BOTPAD()) / (v1 - v0)), base = { sc, cu: (u0 + u1) / 2, cv: (v0 + v1) / 2 }, z = st.uv || resetUV();
+  view = { sc: sc * z.z, cu: base.cu + z.du, cv: base.cv + z.dv, f: CO_FRAME, yc: YC(), base }; }
+const coPtAt = (h, s) => { const L = h.line; for (let i = 1; i < L.length; i++) if (h.cum[i] >= s || i === L.length - 1) { const t = Math.max(0, Math.min(1, (s - h.cum[i - 1]) / ((h.cum[i] - h.cum[i - 1]) || 1))); return [L[i - 1][0] + (L[i][0] - L[i - 1][0]) * t, L[i - 1][1] + (L[i][1] - L[i - 1][1]) * t]; } return L[0]; };
+const coMid = h => coPtAt(h, h.cum[h.cum.length - 1] / 2);
+function coSyncBtn() { const b = $('btn-course'); if (!b) return; const on = !!st.courseView;
+  b.hidden = !!st.greenView || !!st.pin || !!st.anim || !HOLES.length || !st.calc;
+  const rb = $('resetview'); b.classList.toggle('below-reset', !!rb && !rb.hidden && !on); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  b.setAttribute('aria-label', on ? 'Back to hole ' + S.hole : 'Show the whole course with hole numbers'); b.querySelector('.btxt').textContent = on ? 'Hole ' + S.hole : 'Course';
+  const hint = $('cohint'); if (hint) hint.hidden = !on; $('mapwrap').classList.toggle('co', on); }
+function coLeave() { if (!st.courseView) return; st.courseView = false; cancelAnimationFrame(CO.pulse); CO.pulse = 0;
+  st.uv = CO.savedUV ? Object.assign({}, CO.savedUV) : { z: 1, du: 0, dv: 0 }; CO.savedUV = null; st.bgKey = ''; }
+function setCourseView(on) { on = !!on; if (on === !!st.courseView) return; if (on && (!h_ok() || !W)) return;
+  if (G.on) gxEnd();
+  if (on) { if (st.greenView) setGreenView(false); CO.savedUV = st.uv ? Object.assign({}, st.uv) : null; CO.cid = CID; st.courseView = true; resetUV(); st.bgKey = ''; }
+  else coLeave();
+  computeView(); draw(); renderResetBtn(); }
+function coTap(cx, cy) { const r = $('mapwrap').getBoundingClientRect(), px = cx - r.left, py = cy - r.top; let best = null, bd = 1e9;
+  for (const q of CO.hits) { const d = hyp(q.x - px, q.y - py); if (d < bd) { bd = d; best = q; } }
+  if (best && bd <= Math.max(26, best.r + 12)) { const n = best.n; coLeave(); if (n !== S.hole) setHole(n); else update(); } }
+function coBackdrop(g, RS) { const M = MOS; if (!M.cv || !M.n) return;
+  if (!M.blur) { mosDraw(g, RS, null, true); }   // builds M.blur
+  const src = M.blur || M.cv, xf = mosXform(RS, null), sx = M.cv.width / src.width, sy = M.cv.height / src.height;
+  const A = xf[0] * sx, B = xf[1] * sx, Cc = xf[2] * sy, D = xf[3] * sy, det = Math.abs(A * D - B * Cc) || 1e-9;
+  const kx = Math.hypot(A, B) * src.width, ky = Math.hypot(Cc, D) * src.height;   // mosaic size on the canvas, device px
+  const bw = g.canvas.width, bh = g.canvas.height, k = Math.max(1, (bw * 1.05) / (kx || 1), (bh * 1.05) / (ky || 1)) * 1.6;   // zoom out enough to cover the screen
+  const cx = xf[4] + (A * src.width + Cc * src.height) / 2, cy = xf[5] + (B * src.width + D * src.height) / 2;
+  g.save(); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'medium';
+  g.setTransform(A * k, B * k, Cc * k, D * k, cx - k * (A * src.width + Cc * src.height) / 2, cy - k * (B * src.width + D * src.height) / 2);
+  g.drawImage(src, 0, 0); g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = 'rgba(8,12,16,.5)'; g.fillRect(0, 0, bw, bh); g.restore(); }
+function drawCourseOverview() {
+  if (CO.cid !== CID) { coLeave(); draw(); return; }
+  const NH = HOLES.length, cur = S.hole, nxt = (S.hole % NH) + 1, R = 14, FONT = '-apple-system,BlinkMacSystemFont,"SF Pro Text",Helvetica,sans-serif';
+  ctx.save(); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  ctx.fillStyle = 'rgba(8,12,16,.22)'; ctx.fillRect(0, 0, W, H);   // light veil so lines and numbers read over bright fairways and dark trees alike
+  for (const h of HOLES) { if (!h.gr) continue; polyPath(ctx, h.gr); ctx.fillStyle = h.ref === cur ? 'rgba(52,211,153,.55)' : 'rgba(255,255,255,.22)'; ctx.fill(); ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.stroke(); }
+  const route = h => { ctx.beginPath(); h.line.forEach((p, i) => { const [x, y] = xy2s(p[0], p[1]); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }); };
+  const arrow = (h, col) => { const L = h.cum[h.cum.length - 1]; if (L < 40) return; const a = coPtAt(h, L * 0.78), b = coPtAt(h, Math.min(L - 6, L * 0.78 + 14)), [ax, ay] = xy2s(a[0], a[1]), [bx, by] = xy2s(b[0], b[1]);
+    const an = Math.atan2(by - ay, bx - ax), s = 6; ctx.save(); ctx.translate(bx, by); ctx.rotate(an); ctx.beginPath(); ctx.moveTo(s, 0); ctx.lineTo(-s * .7, s * .75); ctx.lineTo(-s * .7, -s * .75); ctx.closePath();
+    ctx.lineWidth = 2.2; ctx.strokeStyle = 'rgba(0,0,0,.55)'; ctx.stroke(); ctx.fillStyle = col; ctx.fill(); ctx.restore(); };
+  for (const h of HOLES) { if (h.ref === cur) continue; route(h); ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,.45)'; ctx.stroke(); ctx.lineWidth = 1.8; ctx.strokeStyle = 'rgba(255,255,255,.82)'; ctx.stroke(); arrow(h, 'rgba(255,255,255,.95)'); }
+  { const h = curHole(); if (h) { route(h); ctx.lineWidth = 7; ctx.strokeStyle = 'rgba(0,0,0,.5)'; ctx.stroke(); ctx.lineWidth = 3.6; ctx.strokeStyle = '#34d399'; ctx.stroke(); arrow(h, '#34d399');
+      const [tx, ty] = xy2s(h.tee[0], h.tee[1]); ctx.beginPath(); ctx.arc(tx, ty, 4.5, 0, 7); ctx.fillStyle = '#34d399'; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(0,0,0,.6)'; ctx.stroke(); } }
+  let nextTeeScr = null;
+  if (NH > 1) { const h = HOLES[nxt - 1]; if (h && h.ref !== cur) { const [tx, ty] = xy2s(h.tee[0], h.tee[1]); nextTeeScr = [tx, ty]; ctx.beginPath(); ctx.arc(tx, ty, 9, 0, 7); ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,.5)'; ctx.stroke(); ctx.lineWidth = 2.4; ctx.strokeStyle = '#f5c542'; ctx.stroke(); } }
+  // numbered badges at each hole midpoint, pushed apart when they overlap, kept on screen and clear of the map controls
+  const B = HOLES.map(h => { const m = coMid(h), [x, y] = xy2s(m[0], m[1]); return { n: h.ref, x, y, ox: x, oy: y }; });
+  const avoid = ovRects().filter(r => r[4] !== 'lcol' && r[4] !== 'notes');
+  const sep = 2 * R + 5, x0 = R + 6, x1 = W - R - 6, y0 = R + 6, y1 = H - BOTPAD() + 10;
+  for (let it = 0; it < 80; it++) { let moved = false;
+    for (let i = 0; i < B.length; i++) for (let j = i + 1; j < B.length; j++) { const a = B[i], b = B[j]; let dx = b.x - a.x, dy = b.y - a.y, d = hyp(dx, dy);
+      if (d < sep) { if (d < 0.01) { dx = (i % 2) ? 1 : -1; dy = 0.3; d = hyp(dx, dy); } const p = (sep - d) / 2 / d; a.x -= dx * p; a.y -= dy * p; b.x += dx * p; b.y += dy * p; moved = true; } }
+    for (const b of B) { for (const r of avoid) { if (b.x + R > r[0] - 3 && b.x - R < r[2] + 3 && b.y + R > r[1] - 3 && b.y - R < r[3] + 3) {
+          const dl = b.x + R - (r[0] - 3), dr = (r[2] + 3) - (b.x - R), dt = b.y + R - (r[1] - 3), db = (r[3] + 3) - (b.y - R), m = Math.min(dl, dr, dt, db);
+          if (m === db) b.y += db; else if (m === dt) b.y -= dt; else if (m === dl) b.x -= dl; else b.x += dr; moved = true; } }
+      const cx = Math.max(x0, Math.min(x1, b.x)), cy = Math.max(y0, Math.min(y1, b.y)); if (cx !== b.x || cy !== b.y) { b.x = cx; b.y = cy; } }
+    if (!moved) break; }
+  for (const b of B) if (hyp(b.x - b.ox, b.y - b.oy) > R + 3) { ctx.beginPath(); ctx.moveTo(b.ox, b.oy); ctx.lineTo(b.x, b.y); ctx.lineWidth = 1.2; ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.stroke(); }
+  const order = B.slice().sort((a, b) => (a.n === cur) - (b.n === cur));
+  for (const b of order) { const isC = b.n === cur;
+    ctx.beginPath(); ctx.arc(b.x, b.y, R + 1.5, 0, 7); ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.fill();   // soft shadow
+    ctx.beginPath(); ctx.arc(b.x, b.y, isC ? R + 1 : R, 0, 7); ctx.fillStyle = isC ? '#10b981' : 'rgba(12,17,22,.92)'; ctx.fill();
+    ctx.lineWidth = isC ? 2.6 : 1.6; ctx.strokeStyle = isC ? '#f5c542' : 'rgba(255,255,255,.88)'; ctx.stroke();
+    ctx.font = '800 ' + (b.n >= 10 ? 14 : 15) + 'px ' + FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#fff'; ctx.fillText(String(b.n), b.x, b.y + .5); }
+  if (nextTeeScr) { const t = 'Next tee'; ctx.font = '700 11.5px ' + FONT; const w = ctx.measureText(t).width + 12;
+    let lx = nextTeeScr[0], ly = nextTeeScr[1] - 21; lx = Math.max(w / 2 + 4, Math.min(W - w / 2 - 4, lx));
+    const hit = (x, y) => B.some(b => Math.abs(b.x - x) < w / 2 + R + 2 && Math.abs(b.y - y) < 9 + R + 2) || avoid.some(r => x + w / 2 > r[0] && x - w / 2 < r[2] && y + 9 > r[1] && y - 9 < r[3]);
+    if (hit(lx, ly)) ly = nextTeeScr[1] + 21;
+    if (!hit(lx, ly) && ly > 10 && ly < H - 10) { ctx.beginPath(); ctx.roundRect ? ctx.roundRect(lx - w / 2, ly - 9, w, 18, 9) : ctx.rect(lx - w / 2, ly - 9, w, 18); ctx.fillStyle = 'rgba(12,17,22,.88)'; ctx.fill(); ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(245,197,66,.85)'; ctx.stroke();
+      ctx.fillStyle = '#f6e3a1'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(t, lx, ly + .5); } }
+  if (st.gps) { const [gx, gy] = xy2s(st.gps.x, st.gps.y); if (gx > -20 && gx < W + 20 && gy > -20 && gy < H + 20) {
+    const ph = (performance.now() % 1800) / 1800, hr = 9 + ph * 13; ctx.beginPath(); ctx.arc(gx, gy, hr, 0, 7); ctx.fillStyle = 'rgba(10,132,255,' + (0.32 * (1 - ph)).toFixed(3) + ')'; ctx.fill();
+    ctx.beginPath(); ctx.arc(gx, gy, 7.5, 0, 7); ctx.fillStyle = '#fff'; ctx.fill(); ctx.beginPath(); ctx.arc(gx, gy, 5.5, 0, 7); ctx.fillStyle = '#0a84ff'; ctx.fill(); } }
+  ctx.restore();
+  CO.hits = B.map(b => ({ n: b.n, x: b.x, y: b.y, r: R }));
+  if (!CO.pulse && st.gps && !st.gxLive && !matchMedia('(prefers-reduced-motion: reduce)').matches) { let last = 0;
+    const tick = t => { CO.pulse = 0; if (!st.courseView || !st.gps) return; if (t - last > 66 && !st.gx && !G.on && !st.anim) { last = t; draw(); } CO.pulse = requestAnimationFrame(tick); };
+    CO.pulse = requestAnimationFrame(tick); }
+}
+
 /* ---------- map rendering ---------- */
 function fitCanvas() { const r = $('mapwrap').getBoundingClientRect(); DPR = Math.min(window.devicePixelRatio || 1, 2); MAP_DPR = Math.min(window.devicePixelRatio || 1, 1.5); W = Math.round(r.width); H = Math.round(r.height);
   cv.width = Math.round(W * MAP_DPR); cv.height = Math.round(H * MAP_DPR); ctx.setTransform(MAP_DPR, 0, 0, MAP_DPR, 0, 0); st.bgKey = '';
   if (ov) { ov.width = Math.round(W * DPR); ov.height = Math.round(H * DPR); octx.setTransform(DPR, 0, 0, DPR, 0, 0); } }
 function computeView() {
+  if (st.courseView) { coFit(); return; }
   const h = curHole(), f = frame(h); let pts = [];
   if (st.greenView) { for (const p of h.gr[0]) pts.push(f.toUV(p[0], p[1])); }
   else if (S.zoom === 'shot' && st.calc) { const c = st.calc; pts = [c.B, c.L, c.A, c.A2, c.pp.front, c.pp.back].map(p => f.toUV(p[0], p[1])); }
@@ -681,7 +771,7 @@ function computeView() {
   const w = u1 - u0, hh = v1 - v0, sc = Math.min(W / w, (H - TOPPAD() - BOTPAD()) / hh), base = { sc, cu: (u0 + u1) / 2, cv: (v0 + v1) / 2 }, z = st.uv || resetUV();
   view = { sc: sc * z.z, cu: base.cu + z.du, cv: base.cv + z.dv, f, yc: YC(), base }; }   // v14b: st.uv = the golfer's pinch zoom / drag pan on top of the fitted view
 const resetUV = () => (st.uv = { z: 1, du: 0, dv: 0 });
-const TOPPAD = () => st.greenView ? 16 : 54, BOTPAD = () => st.greenView ? 78 : 34, YC = () => TOPPAD() + (H - TOPPAD() - BOTPAD()) / 2;
+const TOPPAD = () => st.courseView ? 14 : st.greenView ? 16 : 54, BOTPAD = () => st.courseView ? 62 : st.greenView ? 78 : 34, YC = () => TOPPAD() + (H - TOPPAD() - BOTPAD()) / 2;
 /* v14b: screen boxes of the HTML overlays on the map (HUD stack, credit, Reset View, caddie notes, pin bar, green callout) so canvas labels never land underneath them */
 function ovRects() { if (st.gxLive && G.ovR) return G.ovR; const w = $('mapwrap'), m = w.getBoundingClientRect(), o = [];
   for (const id of ['lcol', 'mapcredit', 'resetview', 'btn-3d', 'notes', 'pinbar', 'gcall']) { const e = $(id); if (!e || e.hidden) continue; const r = e.getBoundingClientRect(); if (!r.width || !r.height || getComputedStyle(e).display === 'none') continue; o.push([r.left - m.left, r.top - m.top, r.right - m.left, r.bottom - m.top, id]); }
@@ -807,7 +897,9 @@ function renderBg() {
   const M = mosEnsure(), z = M ? M.z : 18, nOk = mosPaint(), key = vkey + '|' + z + '|' + nOk + (drag ? '|d' : '|s'); if (key === st.bgKey && bg) return; st.bgKey = key;
   if (!bg) bg = document.createElement('canvas'); if (bg.width !== bw || bg.height !== bh) { bg.width = bw; bg.height = bh; }
   const g = bg.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0);
-  if (drag || st.greenView) { g.fillStyle = '#18241b'; g.fillRect(0, 0, bw, bh); if (nOk) { st.aerial = true; st.tileZ = z; mosDraw(g, RS); } else if (shade) g.drawImage(shade, 0, 0); return; }
+  if (drag || st.greenView || st.courseView) { g.fillStyle = '#18241b'; g.fillRect(0, 0, bw, bh);
+    if (nOk && st.courseView) coBackdrop(g, RS);   // v51: blurred, dimmed copy of the mosaic fills any letterbox beyond the mosaic edge
+    if (nOk) { st.aerial = true; st.tileZ = z; mosDraw(g, RS); } else if (shade) g.drawImage(shade, 0, 0); return; }
   g.drawImage(shade, 0, 0);
   if (!nOk) { st.aerial = false; st.maskCv = null; return; } st.aerial = true; st.tileZ = z;
   const sharp = document.createElement('canvas'); sharp.width = bw; sharp.height = bh; const gs = sharp.getContext('2d'); gs.drawImage(shade, 0, 0);
@@ -977,7 +1069,7 @@ function draw() {
   if (!C || !DEM || !st.ball || !st.calc || !W || st.anim || st.gx) return; computeView(); renderBg();
   const h = curHole(), c = st.calc, F = C.features; ctx.setTransform(MAP_DPR, 0, 0, MAP_DPR, 0, 0); ctx.clearRect(0, 0, W, H); ctx.drawImage(bg, 0, 0, W, H);
   if (octx) { ctx = octx; ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.clearRect(0, 0, W, H); ov.classList.remove('anim'); }   // v16: vectors + labels go on the crisp overlay layer
-  try { drawVectors(h, c, F); } finally { ctx = baseCtx || ctx; } }
+  try { if (st.courseView) drawCourseOverview(); else drawVectors(h, c, F); } finally { ctx = baseCtx || ctx; } }
 function drawVectors(h, c, F) {
   const fill = (rings, col, stroke, lw) => { polyPath(ctx, rings); ctx.fillStyle = col; ctx.fill('evenodd'); if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw || 1; ctx.stroke(); } };
   const AE = !!st.aerial, GV = !!st.greenView, own = featOwn(h), it = intelFor(h); st.depthPills = 0; st.gvPills = [];
@@ -1262,7 +1354,7 @@ const gvToggle = () => setGreenView(!st.greenView);
 
 /* ---------- events ---------- */
 function curFromGps() { return st.gpsValid && st.gps && !st.test ? { x: st.gps.x, y: st.gps.y, src: 'gps', acc: st.gps.acc } : null; }
-function setHole(n) { if (st.pin) { st.pin = null; cv.style.touchAction = ''; renderPinbar(); } const NH = HOLES.length || 18; S.hole = ((n - 1 + NH) % NH) + 1; saveS(); resetUV(); st.lie = 'fairway'; st.lieMan = null; st.target = null; st.club = null; st.bgKey = ''; st.test = false;
+function setHole(n) { coLeave(); if (st.pin) { st.pin = null; cv.style.touchAction = ''; renderPinbar(); } const NH = HOLES.length || 18; S.hole = ((n - 1 + NH) % NH) + 1; saveS(); resetUV(); st.lie = 'fairway'; st.lieMan = null; st.target = null; st.club = null; st.bgKey = ''; st.test = false;
   st.ball = lieOf(S.hole); st.cur = curFromGps(); update(); preloadHoleDetail(); }
 function useGps(p) {
   lastLL = [p.coords.latitude, p.coords.longitude];
@@ -1278,6 +1370,7 @@ function startGps() { if (!navigator.geolocation || watchId != null) return; wat
 function stopGps() { if (watchId != null) navigator.geolocation.clearWatch(watchId); watchId = null; st.gpsValid = false; }
 function open3D() {
   if (!window.Kaddify3D || !DEM || !st.calc || !curHole()) return;
+  coLeave();
   if (st.greenView) setGreenView(false);
   if (st.pin) { st.pin = null; cv.style.touchAction = ''; renderPinbar(); }
   const h = curHole(), c = st.calc;
@@ -1421,6 +1514,7 @@ function wire() {
   document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => showTab(b.dataset.tab));
   $('resetview').onclick = resetView;
   if ($('btn-3d')) $('btn-3d').onclick = open3D;
+  if ($('btn-course')) $('btn-course').onclick = () => setCourseView(!st.courseView);
   wireGestures();
   cv.addEventListener('click', e => { if (performance.now() - G.lastTap < 800 || G.pts.size) return; mapTap(e.clientX, e.clientY); });   // synthetic / mouse clicks that did not come through the pointer gesture path
   $('lastshot').onclick = e => { if (e.target.closest('#btn-bad')) { const n = hdOf(S.hole).shots.length; if (n) toggleBad(S.hole, n - 1); } else if (e.target.closest('#btn-undo')) undo(); };
@@ -1451,7 +1545,7 @@ function wire() {
     else return; saveS(); update(); });
   setup.addEventListener('change', e => { if (e.target.id === 'wsp' || e.target.id === 'wdir') renderWind(); if (e.target.id === 'tmp') renderCond(); renderWxSum(); });
   $('onboard').addEventListener('click', onboardClick);
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (!$('onboard').hidden) closeOnboard(false); else if (!$('sheet').hidden) closeSheet(); else if (st.greenView) setGreenView(false); else if (!uvIdle()) resetView(); } });   // desktop: Esc backs out
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (!$('onboard').hidden) closeOnboard(false); else if (!$('sheet').hidden) closeSheet(); else if (st.greenView) setGreenView(false); else if (st.courseView) setCourseView(false); else if (!uvIdle()) resetView(); } });   // desktop: Esc backs out
   document.addEventListener('gesturestart', e => e.preventDefault(), { passive: false });   // iOS Safari ignores user-scalable=no: never let a pinch zoom the app chrome
   document.addEventListener('gesturechange', e => e.preventDefault(), { passive: false });
   document.addEventListener('dblclick', e => { if (e.target.closest && e.target.closest('#mapwrap')) e.preventDefault(); }, { passive: false });
@@ -1463,7 +1557,7 @@ function wire() {
 
 /* ---------- v14b: map taps, pinch-to-zoom / drag-pan (Hole + Green View), swipe up to leave Green View ----------
    The gesture moves the last rendered frame with a GPU CSS transform (smooth at 60 fps); on release the new zoom / pan is committed to st.uv and the map re-renders sharp. */
-function mapTap(cx, cy) { if (st.anim || st.pin || !h_ok()) return; const r = $('mapwrap').getBoundingClientRect(), [x, y] = s2xy(cx - r.left, cy - r.top), h = curHole();
+function mapTap(cx, cy) { if (st.anim || st.pin || !h_ok()) return; if (st.courseView) return coTap(cx, cy); const r = $('mapwrap').getBoundingClientRect(), [x, y] = s2xy(cx - r.left, cy - r.top), h = curHole();
   if (st.greenView) {   // Green View: a tap on the green moves the pin there, a tap off it places the ball
     if (inPoly(x, y, h.gr) || edgeDist(h, x, y) < 1) { st.target = { x, y }; update(); toast('Pin set · ' + fmt(dU(hyp(x - st.ball.x, y - st.ball.y))) + ' ' + dUnit(), 1400); }
     else { st.cur = { x, y, src: 'tap' }; st.test = true; autoLie(); update(); }
@@ -1478,8 +1572,8 @@ function mapTap(cx, cy) { if (st.anim || st.pin || !h_ok()) return; const r = $(
    committed into st.uv, ONE sharp render happens and the transform is removed in the same task (same paint = no flash / snap). */
 const G = { pts: new Map(), mode: null, k: 1, tx: 0, ty: 0, k0: 1, f0: [0, 0], d0: 1, lastTap: -1e9, wheelT: 0, settleT: 0, raf: 0, animRaf: 0, on: false, v0: null, gl: null, ox: 0, oy: 0, key: '' };
 const uvIdle = () => !st.uv || (Math.abs(st.uv.z - 1) < 0.02 && Math.abs(st.uv.du) < 1 && Math.abs(st.uv.dv) < 1);
-const zLim = () => st.greenView ? [0.6, 4] : [0.8, 7];
-function renderResetBtn() { const b = $('resetview'); const hideR = uvIdle() || !!st.pin || !!st.anim || G.on; if (b) b.hidden = hideR; const b3 = $('btn-3d'); if (b3) { b3.hidden = !!st.greenView || !!st.pin || !!st.anim || G.on || !DEM || !st.calc; b3.classList.toggle('below-reset', !hideR); } }
+const zLim = () => st.courseView ? [1, 7] : st.greenView ? [0.6, 4] : [0.8, 7];
+function renderResetBtn() { coSyncBtn(); const b = $('resetview'); const hideR = uvIdle() || !!st.pin || !!st.anim || G.on; if (b) b.hidden = hideR; const b3 = $('btn-3d'); if (b3) { b3.hidden = !!st.greenView || !!st.courseView || !!st.pin || !!st.anim || G.on || !DEM || !st.calc; b3.classList.toggle('below-reset', !hideR); } }
 const gxStr = () => G.k === 1 && !G.tx && !G.ty ? '' : 'translate3d(' + G.tx.toFixed(2) + 'px,' + G.ty.toFixed(2) + 'px,0) scale(' + G.k.toFixed(5) + ')';
 /* v16: live view for the overlay layer. Screen point s of the gesture-start frame lands at k * s + t, so the view that
    reproduces it is scale sc*k with the centre shifted by the same formula applyUV() uses when the gesture commits. */
@@ -1492,14 +1586,14 @@ function drawLive() {   // v49: direct GPU mosaic blit on #map + cached vectors/
     if (!mosDraw(ctx, MAP_DPR, swY ? [0, swY] : null) && bg) ctx.drawImage(bg, 0, swY, W, H);
     ctx = octx; ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.clearRect(0, 0, W, H); ov.classList.remove('anim');
     if (swY) ctx.translate(0, swY);
-    drawVectors(h, st.calc, C.features); G.liveN = (G.liveN || 0) + 1; }
+    if (st.courseView) drawCourseOverview(); else drawVectors(h, st.calc, C.features); G.liveN = (G.liveN || 0) + 1; }
   catch (e) { console.warn('live overlay', e); }
   finally { st.gxLive = false; ctx = baseCtx || ctx; view = saved; } }
 const swipeLive = () => G.mode === 'swipe' && !G.on;
 function gxSet() { cv.style.transform = ''; if (G.gl) G.gl.style.transform = '';   // v47: no CSS transforms during gestures
   if (G.on || swipeLive()) { if (swipeLive() && !G.v0 && view) G.v0 = { sc: view.sc, cu: view.cu, cv: view.cv, base: view.base }; drawLive(); } }
 function gxReq() { if (!G.raf) G.raf = requestAnimationFrame(() => { G.raf = 0; gxSet(); }); }   // batch transform writes: at most one per frame
-const gxKey = () => CID + ':' + S.hole + ':' + !!st.greenView;
+const gxKey = () => CID + ':' + S.hole + ':' + !!st.greenView + ':' + !!st.courseView;
 const gxKMin = () => G.gl ? Math.max(W / (W + 2 * G.ox), H / (H + 2 * G.oy)) : 0.05;
 function gxClampPos() { if (!G.gl) return; const k = G.k; G.tx = Math.min(k * G.ox, Math.max(W - k * (W + G.ox), G.tx)); G.ty = Math.min(k * G.oy, Math.max(H - k * (H + G.oy), G.ty)); }   // the viewport always stays inside the overscan layer
 function clampK(k) { const v = G.v0 || view; if (v && v.base) { const [lo, hi] = zLim(), z = v.sc * k / v.base.sc; k = z < lo ? lo * v.base.sc / v.sc : z > hi ? hi * v.base.sc / v.sc : k; } return Math.max(gxKMin(), k); }
@@ -1704,7 +1798,7 @@ async function loadCourse(id) {
   st.lie = 'fairway'; st.lieMan = null; st.target = null; st.club = null; st.test = false; st.bgKey = ''; st.shadeKey = ''; st.maskKey = ''; resetUV(); st.ball = lieOf(S.hole); st.cur = curFromGps(); st.calc = null;
   if (cv && W) setTimeout(() => { if (CID === cd.id) preloadCourse(); }, 60);   // v16: whole-course aerial preload, after the hole has rendered
   window.__caddie.course = CID; if (k.trees === undefined) loadTrees(cd, k); if (k.ghd === undefined) { k.ghd = null; loadGreensHD(cd, k); } renderCourseUI(); if (cv && W) { update(); renderSetup(); if ($('v-score').classList.contains('active')) renderScore(); fetchWind(); } }
-async function switchCourse(id, manual) { if (id === CID) return; if (manual) userSwitched = true; closeSheet();
+async function switchCourse(id, manual) { if (id === CID) return; coLeave(); if (manual) userSwitched = true; closeSheet();
   try { await loadCourse(id); toast((manual ? 'Course: ' : 'GPS: now at ') + curCourse().name); } catch (e) { console.error(e); toast('Could not load course'); } }
 const curCourse = () => COURSES.find(c => c.id === CID) || COURSES[0];
 function roundSummary(id) { const r = id === CID ? R : loadRound(id), n = Object.values(r.holes).filter(o => o.done).length; if (!n) return ''; const hs = (id === CID ? HOLES : (COURSE_CACHE[id] || {}).HOLES), sc = Object.values(r.holes).reduce((a, o) => a + (o.done ? o.strokes : 0), 0);

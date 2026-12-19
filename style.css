@@ -802,3 +802,12 @@ button.v3pill:active{transform:scale(.95)}
 .helps-gate .helps-intro{margin-bottom:10px}
 .helps-gate .helps-list{gap:7px}
 .helps-gate .helps-close{margin-top:10px;padding-top:9px}
+
+/* v51: Full-Course Overview */
+.btncourse{right:10px;top:86px}
+.btncourse.below-reset{top:136px}
+.btncourse .ico{color:#34d399}
+.btncourse.on{background:rgba(16,185,129,.92);border-color:rgba(255,255,255,.35);color:#fff}
+.btncourse.on .ico{color:#fff}
+.mapwrap.co .lcol,.mapwrap.co .notes,.mapwrap.co .pinbar{visibility:hidden}
+.cohint{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:3;pointer-events:none;height:32px;line-height:32px;padding:0 14px;border-radius:16px;font-size:13px;font-weight:600;color:#f8fafc;background:var(--mat);border:1px solid var(--hair);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:0 6px 20px rgba(0,0,0,.35);white-space:nowrap}

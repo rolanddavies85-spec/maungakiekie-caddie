@@ -13,7 +13,7 @@
 <meta name="description" content="Kaddify: LiDAR-powered golf caddie for New Zealand courses. Slope, wind, plays-like distance, bunker depth and the best landing zone.">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
-<link rel="stylesheet" href="style.css?v=50">
+<link rel="stylesheet" href="style.css?v=51">
 <script>/* beta gate: hide instantly for returning testers (no flash of the gate) */
 try{if(localStorage.getItem('kaddify_beta_access_v1')==='ok')document.documentElement.classList.add('beta-ok')}catch(e){}
 </script>
@@ -73,6 +73,8 @@ try{if(localStorage.getItem('kaddify_beta_access_v1')==='ok')document.documentEl
     <div class="pinbar" id="pinbar" hidden></div>
     <div class="notes" id="notes"></div>
     <div class="gcall" id="gcall"><i class="grip" aria-hidden="true"></i><span id="gtext"></span><span class="gvhint" id="gvhint">Swipe up to return to the hole</span></div>
+    <button class="btn3d btncourse" id="btn-course" aria-label="Show the whole course with hole numbers" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4.5 3.5 6.5v13L9 17.5l6 2 5.5-2v-13L15 6.5z"/><path d="M9 4.5v13M15 6.5v13"/></svg><span class="btxt">Course</span></button>
+    <div class="cohint" id="cohint" hidden>Tap any hole to open</div>
     <button class="btn3d" id="btn-3d" aria-label="3D flyover view"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 4 7.8v8.4l8 4.3 8-4.3V7.8z"/><path d="M4 7.8 12 12l8-4.2"/><path d="M12 12v8.5"/></svg>3D</button>
     <button class="resetview" id="resetview" hidden aria-label="Reset map view"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 4.5v4h4"/></svg>Reset view</button>
     <div class="mapcredit" id="mapcredit"><a href="https://www.linz.govt.nz/data/linz-data/linz-basemaps/data-attribution" target="_blank" rel="noopener">© LINZ CC BY 4.0</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a></div>
@@ -119,7 +121,7 @@ try{if(localStorage.getItem('kaddify_beta_access_v1')==='ok')document.documentEl
   <div class="card" id="betacard"><button type="button" id="beta-lock" class="betalock">Lock app / Sign out</button><div class="betalocknote">Locks Kaddify on this device. Your rounds and bag stay saved.</div></div>
 
   <footer class="attr">Aerial imagery &amp; elevation: <a href="https://www.linz.govt.nz/data/linz-data/linz-basemaps/data-attribution" target="_blank" rel="noopener">© LINZ CC BY 4.0</a> (NZ), <a href="https://www.usgs.gov/3d-elevation-program" target="_blank" rel="noopener">USGS NAIP &amp; 3DEP</a> (US, public domain) · Map data: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors, ODbL</a> · Weather: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> · Guidance only</footer>
-  <p class="vtag" id="vtag">Kaddify v50</p>
+  <p class="vtag" id="vtag">Kaddify v51</p>
 </section>
 </main>
 
@@ -133,9 +135,9 @@ try{if(localStorage.getItem('kaddify_beta_access_v1')==='ok')document.documentEl
   <button data-tab="setup"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Settings</span></button>
   <button data-tab="admin" id="tab-admin" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.6-7 9-4-1.4-7-4.5-7-9V6z"/></svg><span>Admin</span></button>
 </nav>
-<script src="view3d.js?v=50"></script>
-<script src="app.js?v=50"></script>
-<script src="auth.js?v=50"></script>
+<script src="view3d.js?v=51"></script>
+<script src="app.js?v=51"></script>
+<script src="auth.js?v=51"></script>
 <script>
 /* Kaddify private beta gate (passcode KADDY26). Self-contained: does not touch app.js / auth.js (auth.js stays ready for Phase 2 accounts). */
 (function () {
